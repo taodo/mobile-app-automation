@@ -9,4 +9,5 @@ pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_se
 @pytest.fixture
 def bank(request):
     with app_session(request) as session:
+        request.config.banking_run = session.run  # the suites build their BankingScreen with it
         yield session.driver

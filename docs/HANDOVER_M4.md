@@ -50,5 +50,8 @@ Claude Sonnet 5.5 reviewed the Codex side (accepted; plan `personas` changed to 
 - An earlier SAUCE-P02 failure (`20261214T1339223956911Z-replay`) was ours: the catalog kept its scroll offset
   after sorting. Fixed in the test; the app was not at fault.
 - Both apps lock portrait, so no case uses `rotate`. SAUCE-P02 takes about 3 minutes (small scroll steps).
+- Offline: `test_run_result.py::test_any_case_id_is_matched_against_the_plan` fails intermittently (about 1 in 6
+  runs) on M3 `main` as well as on this branch; it is an existing runner-stub test, not caused by M4. A clean clone
+  of this commit passed 396/396 on two of three full runs.
 - Sauce chaotic proves the visible outcome (confirmation, empty cart); it cannot see a duplicate order hidden inside
   the app. The banking chaotic case counts postings directly.

@@ -438,6 +438,7 @@ def test_two_apps_confirm_step_candidates_and_observation_counts_stay_isolated(
         run_id=s1_id,
         started_at="2026-12-14T10:00:00.000+00:00",
         app_id="saucelabs",
+        package="com.sauce",
         build=SHARED_BUILD,
         summary=[make_summary_item(SHARED_TEST_NAME, "PASS")],
         steps=[
@@ -465,6 +466,7 @@ def test_two_apps_confirm_step_candidates_and_observation_counts_stay_isolated(
         run_id=b1_id,
         started_at="2026-12-14T10:10:00.000+00:00",
         app_id="banking",
+        package="com.bank",
         build=SHARED_BUILD,
         summary=[make_summary_item(SHARED_TEST_NAME, "PASS")],
         steps=[

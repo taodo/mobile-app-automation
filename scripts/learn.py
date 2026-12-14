@@ -27,6 +27,8 @@ import summary_check  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = 'saucelabs'  # runs recorded before app_id existed
 CONCLUSIVE = ('PASS', 'FAIL_PRODUCT')
+MIN_RUNS = 3  # per side, before a difference may be called an improvement or a regression
+MAX_TIMING = 10 ** 6  # no real count of one test comes near; larger is a damaged file
 
 
 class Incomplete(Exception):
@@ -73,7 +75,7 @@ def load_runs(runs_root, warnings):
             continue
         try:
             run = load_run(path)
-        except (ValueError, OSError) as err:
+        except (ValueError, OSError, AttributeError, TypeError, KeyError) as err:  # damaged files
             warnings.append(f'Bỏ qua run không đọc được {path.name}: {err}')
             continue
         runs.setdefault(run['id'], run)
@@ -213,8 +215,9 @@ def xml_nodes(path):
 
 
 def derive_candidates(app_id, build, build_key, runs, warnings):
-    """A screen-ready marker: an element present on every observed 'after' screen of one action and on no
-    'before' screen. Picked from the captured UI hierarchies, not from test code."""
+    """A screen-ready marker: an element of the app's own package present on every observed 'after' screen of
+    one action and on no 'before' screen. Picked from the captured UI hierarchies, not from test code.
+    Returns (candidates, observed step ids)."""
     seen = {}
     for run in runs:
         for step in run['steps']:
@@ -228,12 +231,17 @@ def derive_candidates(app_id, build, build_key, runs, warnings):
                 continue
             seen.setdefault(step['step'], []).append((run['id'], step, before, after))
     candidates = {}
+    packages = {r['id']: r['meta'].get('package') for r in runs}
+    # Without a package no own id is known: such a run teaches nothing and leaves its steps to be observed again.
+    seen = {name: taught for name, rows in seen.items() if (taught := [r for r in rows if packages[r[0]]])}
     for name, rows in seen.items():
         first_run = rows[0][0]
         rows_first = [r for r in rows if r[0] == first_run]  # the candidate is fixed by the run that taught it
         stable = set.intersection(*(set(r[3]) for r in rows_first))
         stable -= set().union(*(set(r[2]) for r in rows_first))
-        stable = [rid for rid in stable if all(len(r[3][rid]) == 1 for r in rows_first)]
+        package = packages[first_run]
+        stable = [rid for rid in stable if all(len(r[3][rid]) == 1 for r in rows_first)
+                  and rid.startswith(f'{package}:')]  # only the app's own ids: system UI says nothing about the app
         if not stable:
             continue
 
@@ -256,14 +264,25 @@ def derive_candidates(app_id, build, build_key, runs, warnings):
         for step in run['steps']:
             if step.get('action') == 'apply_knowledge' and step.get('candidate') in candidates:
                 candidates[step['candidate']]['applications'].append(
-                    {'run_id': run['id'], 'seq': step['seq'], 'test': step.get('test'), 'result': step['result']})
+                    {'run_id': run['id'], 'seq': step.get('seq'), 'test': step.get('test'), 'result': step.get('result'),
+                     'verified': held(run, step)})
     for cand in candidates.values():
         results = [a['result'] for a in cand['applications']]
         if 'NOT_MET' in results:
             cand['status'] = 'ineffective'
-        elif 'PASS' in results:
+        elif any(a['result'] == 'PASS' and a['verified'] for a in cand['applications']):
             cand['status'] = 'verified'
-    return candidates
+    return candidates, sorted(seen)
+
+
+def held(run, applied):
+    """The marker appeared and the test then reached a passing check or ended PASS."""
+    if applied.get('result') != 'PASS':
+        return False
+    test = applied.get('test')
+    return any(s.get('test') == test and s.get('action') == 'check' and s.get('result') == 'PASS'
+               and s.get('seq', 0) > applied.get('seq', 0) for s in run['steps']) \
+        or any(i['test'] == test and i['status'] == 'PASS' for i in run['summary'] or [])
 
 
 def build_knowledge(app_id, runs, warnings):
@@ -299,11 +318,48 @@ def build_knowledge(app_id, runs, warnings):
                         exploratory.append({'run_id': run['id'], 'source': run['kind'], 'type': 'CRASH',
                                             'file': log.name, **crash,
                                             'text': f"{crash['exception']}: {crash['detail']}"})
+        candidates, observed = derive_candidates(app_id, build, key, group, warnings)
         out[key] = {'build': build, 'runs': [r['id'] for r in group], 'tests': tests, 'failures': failures,
                     'locators': locators,
-                    'candidates': derive_candidates(app_id, build, key, group, warnings),
+                    'candidates': candidates, 'observed_steps': observed,
                     'exploratory': exploratory}
     return {'app_id': app_id, 'builds': out}
+
+
+def read_retired(path, warnings):
+    """{build key: (build, {id: candidate})} of the candidates an earlier analysis already retired."""
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        keys = ('id', 'type', 'step', 'marker', 'source_run', 'status', 'applications')
+        found = {key: (entry['build'], {cid: c for cid, c in entry['candidates'].items()
+                                        if c.get('status') == 'ineffective' and all(k in c for k in keys)
+                                        and all('run_id' in a and 'result' in a for a in c['applications'])})
+                 for key, entry in data['builds'].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        warnings.append(f'knowledge.json cũ không đọc được: {type(err).__name__}')
+        return {}
+    return {key: value for key, value in found.items() if value[1]}
+
+
+def keep_retired(knowledge, retired, seen_by=lambda run_id: True):
+    """A retired candidate stays retired even when the run that rejected it has been archived.
+    seen_by(run_id) limits a snapshot to the rejections it may know about."""
+    for key, (build, candidates) in retired.items():
+        for cid, old in candidates.items():
+            rejections = [a for a in old['applications'] if a['result'] == 'NOT_MET' and seen_by(a['run_id'])]
+            if not rejections:
+                continue
+            entry = knowledge['builds'].setdefault(key, {**json.loads(json.dumps(EMPTY)), 'build': build})
+            cand = entry['candidates'].get(cid)
+            if cand is None:
+                entry['candidates'][cid] = {**old, 'applications': [a for a in old['applications']
+                                                                    if seen_by(a['run_id'])]}
+                continue
+            known = {(a['run_id'], a.get('seq')) for a in cand['applications']}
+            cand['applications'] += [a for a in rejections if (a['run_id'], a.get('seq')) not in known]
+            cand['status'] = 'ineffective'
 
 
 # ---------- report ----------
@@ -311,7 +367,8 @@ def cell(text):
     return str(text).replace('|', '\\|').replace('\n', ' ')
 
 
-EMPTY = {'runs': [], 'tests': {}, 'failures': {}, 'locators': {}, 'candidates': {}, 'exploratory': []}
+EMPTY = {'runs': [], 'tests': {}, 'failures': {}, 'locators': {}, 'candidates': {}, 'observed_steps': [],
+         'exploratory': []}
 
 
 def compare_run(current, old):
@@ -346,6 +403,126 @@ def selection_info(current, old):
             'not_selected_tests': sorted(set(old['tests']) - set(meta['selected_tests']))}
 
 
+# ---------- effectiveness ----------
+def timing(run, warnings=None):
+    """Totals over the tests of timing.json; None when it is absent or damaged."""
+    path = run['dir'] / 'timing.json'
+    if not path.exists():
+        return None
+    try:
+        rows = json.loads(path.read_text(encoding='utf-8'))['tests'].values()
+        totals = {k: [r[k] for r in rows] for k in ('failed_lookups', 'wait_timeouts')}
+        for value in (v for values in totals.values() for v in values):
+            # the range test also rejects NaN and infinity
+            if type(value) not in (int, float) or not 0 <= value <= MAX_TIMING:
+                raise ValueError('timing value out of range')
+    except Exception as err:  # optional measurement: never the reason an analysis fails
+        if warnings is not None:
+            warnings.append(f"timing.json của {run['id']} không đọc được: {type(err).__name__}")
+        return None
+    return {k: int(sum(v)) for k, v in totals.items()} if rows else None
+
+
+def duration(run):
+    try:
+        end = datetime.fromisoformat(run['meta']['finished_at'].replace('Z', '+00:00'))
+        return round((end - run['started']).total_seconds(), 3)
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def comparable_key(run):
+    """What two runs must share to be compared; None for a run that is not a complete replay."""
+    meta = run['meta']
+    results = {i['test']: i['status'] for i in run['summary'] or []}
+    selected = meta.get('selected_tests') or list(results)
+    device = meta.get('device') or {}
+    broken = any(i.get('teardown_error') for i in run['summary'] or []) \
+        or any(s.get('action') == 'teardown_error' or s.get('result') == 'ERROR_INCONCLUSIVE' for s in run['steps'])
+    if run['kind'] != 'replay' or duration(run) is None or meta.get('pytest_exit') not in (None, 0, 1) \
+            or not device.get('model') or not device.get('api') \
+            or not selected or broken or any(results.get(t) not in CONCLUSIVE for t in [*selected, *results]):
+        return None
+    return (run['app_id'], run['build_key'], tuple(sorted(selected)), device.get('model'), device.get('api'),
+            meta.get('install_mode') or 'default')
+
+
+def judge(without, with_):
+    """Lower is better. Both arguments: one value per run."""
+    if len(without) < MIN_RUNS or len(with_) < MIN_RUNS:
+        verdict = 'insufficient'
+    elif max(with_) < min(without):
+        verdict = 'improved'
+    elif min(with_) > max(without):
+        verdict = 'worse'
+    else:
+        verdict = 'no_change'
+    return {'verdict': verdict, 'without': without, 'with': with_}
+
+
+def effectiveness(current, older):
+    key = comparable_key(current)
+    sides = {'without': [], 'with': []}
+    for run in sorted(older, key=lambda r: (r['started'], r['id'])) + [current]:
+        if key is None or comparable_key(run) != key:
+            continue
+        if any(s.get('action') == 'apply_knowledge' for s in run['steps']):
+            sides['with'].append(run)
+        # The observer's captures make a learning run no fair baseline; an adapter's own transition is in every run.
+        elif not any(s.get('action') == 'transition' and s.get('auto') for s in run['steps']):
+            sides['without'].append(run)
+    values = {side: {'duration_s': [duration(r) for r in group],
+                     'failed_lookups': [t['failed_lookups'] for t in map(timing, group) if t]}
+              for side, group in sides.items()}
+    changes = []
+    for test in (key[2] if key and sides['with'] and sides['without'] else []):
+        seen = {side: sorted({i['status'] for r in group for i in r['summary'] if i['test'] == test})
+                for side, group in sides.items()}
+        if seen['with'] != seen['without']:
+            changes.append({'test': test, **seen})
+    return {**{m: judge(values['without'][m], values['with'][m]) for m in ('duration_s', 'failed_lookups')},
+            'runs_without': [r['id'] for r in sides['without']], 'runs_with': [r['id'] for r in sides['with']],
+            'verdict_changes': changes}
+
+
+VERDICT_VI = {'improved': 'tốt hơn', 'worse': 'kém hơn', 'no_change': 'không đổi rõ rệt',
+              'insufficient': 'chưa đủ dữ liệu'}
+
+
+def hermes_summary(current, old, new, measured):
+    """Hermes figures (analysis 'hermes' and the report details). Only what the runs' own evidence shows."""
+    applied = [s for s in current['steps'] if s.get('action') == 'apply_knowledge']
+    if applied:
+        passed = [s for s in applied if s.get('result') == 'PASS']
+        reused = (f"{len(applied)} lần áp dụng kiến thức cũ: {len(passed)} lần marker xuất hiện, "
+                  f"{sum(1 for s in applied if s.get('result') == 'NOT_MET')} lần không đạt")
+        crashed = sum(1 for s in applied if s.get('result') == 'APP_CRASHED')
+        reused += f'; {crashed} lần app crash khi đang kiểm (không tính cho kiến thức)' if crashed else ''
+        errors = sum(1 for s in applied if s.get('result') == 'ERROR')
+        reused += f'; {errors} lần không kiểm tra được (lỗi driver)' if errors else ''
+    else:
+        reused = 'chưa có kiến thức nào được dùng trong run này'
+    rejected = sorted({s.get('candidate') for s in applied if s.get('result') == 'NOT_MET'})
+    retired = sum(c['status'] == 'ineffective' for c in new['candidates'].values())
+    fresh = fresh_knowledge(old, new, current)
+    seconds, times = duration(current), timing(current)
+    took = f'{seconds:.0f} giây' if seconds is not None else 'chưa có'
+    retries = (f"{times['failed_lookups']} lần tìm phần tử trượt, {times['wait_timeouts']} test hết giờ chờ"
+               if times else 'chưa có số liệu (timing.json)')
+    compare_text = '; '.join(
+        f"{label} {VERDICT_VI[measured[m]['verdict']]} ({len(measured[m]['without'])} run không dùng / "
+        f"{len(measured[m]['with'])} run có dùng kiến thức)"
+        for m, label in (('duration_s', 'thời gian'), ('failed_lookups', 'retry')))
+    if measured['verdict_changes']:
+        compare_text += '; verdict khác nhau giữa hai nhóm: ' + ', '.join(c['test'] for c in measured['verdict_changes'])
+    return [f'Dùng lại: {reused}.',
+            f"Bị loại: {', '.join(rejected) if rejected else 'không có trong run này'}"
+            + (f' (đang ngừng dùng: {retired} candidate).' if retired else '.'),
+            f"Mới: {', '.join(fresh) if fresh else 'chưa có'}.",
+            f'Thời gian: {took}; retry: {retries}.',
+            f'So sánh: {compare_text}.']
+
+
 def analysis(current, before, after, warnings):
     """The fixed machine-readable result (CONTRACT.md)."""
     key = current['build_key']
@@ -372,9 +549,10 @@ def analysis(current, before, after, warnings):
     learned += [{'type': 'exploratory_observation', 'source_run': current['id'], 'kind': e['type'], 'text': e['text']}
                 for e in new['exploratory'] if e['run_id'] == current['id']]
     applied = [{'candidate': s.get('candidate'), 'marker': s.get('marker'), 'step': s.get('step'),
-                'source_run': s.get('source_run'), 'test': s.get('test'), 'seq': s.get('seq'), 'result': s['result']}
+                'source_run': s.get('source_run'), 'test': s.get('test'), 'seq': s.get('seq'), 'result': s['result'],
+                'verified': held(current, s)}
                for s in current['steps'] if s.get('action') == 'apply_knowledge']
-    result = {'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
+    result = {'hermes': [], 'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
               'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
               'applied': applied, 'warnings': warnings}
     selected = selection_info(current, old)
@@ -383,15 +561,137 @@ def analysis(current, before, after, warnings):
     return result
 
 
-def aggregate_line(current):
-    """The RESULT line the runner printed for this run (result.txt); none for runs made without it."""
+def result_line(current):
+    """The RESULT line the runner printed for this run (result.txt); None for runs made without it."""
     path = current['dir'] / 'result.txt'
-    if not path.exists():
-        return []
-    return [f"- Tổng hợp của run (dòng runner đã in): `{path.read_text(encoding='utf-8-sig').strip()}`"]
+    return path.read_text(encoding='utf-8-sig').strip() if path.exists() else None
 
 
-def report(current, runs, before, after, warnings, report_dir):
+# ---------- the short block QA reads first ----------
+DETAILS = '## Chi tiết kỹ thuật'
+CHANGE_VI = {'repeated_failure': 'lặp lại', 'new_failure': 'mới', 'changed_failure': 'đổi biểu hiện',
+             'inconclusive': 'chưa kết luận', 'missing_result': 'thiếu kết quả'}
+MAX_CASE_IDS, MAX_MESSAGE = 8, 200
+
+
+def clock(seconds):
+    if seconds is None:
+        return 'chưa có'
+    minutes, secs = divmod(round(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return ' '.join(f'{v}{unit}' for v, unit in ((hours, 'h'), (minutes, 'm')) if v) + \
+        (' ' if hours or minutes else '') + f'{secs}s'
+
+
+def shorten(text):
+    text = ' '.join(str(text).split())
+    half = (MAX_MESSAGE - 5) // 2  # keep both ends: what was expected and what was observed
+    return text if len(text) <= MAX_MESSAGE else f'{text[:half]} ... {text[-half:]}'
+
+
+def reuse_text(current):
+    """Marker presence only: a later passing check is a different fact and says nothing about the marker."""
+    results = {}
+    for s in current['steps']:
+        if s.get('action') == 'apply_knowledge':
+            results.setdefault(s.get('candidate'), []).append(s.get('result'))
+    if not results:
+        return 'không dùng lại chỉ dấu màn hình nào'
+    missed = sum('NOT_MET' in r for r in results.values())
+    present = sum(all(x == 'PASS' for x in r) for r in results.values())
+    other = len(results) - missed - present
+    text = f'dùng lại {len(results)} chỉ dấu màn hình: {present} có mặt đúng lúc, {missed} không'
+    text += ' (đã ngừng dùng)' if missed else ''
+    return text + (f', {other} không kiểm được (app crash/lỗi driver)' if other else '')
+
+
+def effect_text(measured):
+    found = [f"{label} {VERDICT_VI[measured[m]['verdict']]} ({len(measured[m]['without'])} run không dùng / "
+             f"{len(measured[m]['with'])} run có dùng kiến thức)"
+             for m, label in (('duration_s', 'thời gian'), ('failed_lookups', 'retry'))
+             if measured[m]['verdict'] in ('improved', 'worse')]
+    if not found:
+        return 'chưa chứng minh nhanh hơn hay ít retry hơn'
+    differ = '; lưu ý verdict hai nhóm khác nhau' if measured['verdict_changes'] else ''
+    return '; '.join(found) + differ
+
+
+def fresh_knowledge(old, new, current):
+    candidates = [c for c in new['candidates'] if c not in old['candidates']]
+    steps = set(new['observed_steps']) - set(old['observed_steps'])
+    failures = [s for s, f in new['failures'].items() if s not in old['failures'] and current['id'] in f['runs']]
+    fresh = [f'{len(candidates)} candidate màn sẵn sàng'] if candidates else []
+    fresh += [f'{len(steps)} bước chuyển màn mới quan sát'] if steps else []
+    fresh += [f'{len(failures)} danh tính lỗi mới'] if failures else []
+    return fresh
+
+
+def short_block(current, runs, old, new, measured):
+    meta = current['meta']
+    obs, names, rows = compare_run(current, old)
+    if current['kind'] == 'replay':  # asked for, no result and no history: the comparison cannot list it
+        unseen = sorted(set(meta.get('selected_tests') or []) - set(names))
+        names, rows = names + unseen, {**rows, **{n: {'code': 'missing_result'} for n in unseen}}
+    case_of = {i['test']: i.get('case') for r in sorted(runs, key=lambda r: r['started'])
+               if r['started'] <= current['started'] for i in r['summary'] or [] if i.get('case')}
+    ids = meta.get('selected_case_ids') or [case_of[t] for t in obs if t in case_of]
+    if not ids or len(ids) > MAX_CASE_IDS:
+        scope = f'{len(ids) or len(names)} case'
+    else:
+        scope = ', '.join(map(str, ids))
+    calls = meta.get('model_calls', 0 if meta.get('ai_involved') is False else 'không ghi')
+    failures = []
+    if current['kind'] == 'replay':
+        statuses = [o['status'] for o in obs.values()]
+        passed, failed, errors = (statuses.count(x) for x in ('PASS', 'FAIL_PRODUCT', 'ERROR_INCONCLUSIVE'))
+        skipped, missing = statuses.count('SKIPPED'), sum(1 for n in names if n not in obs)
+        verdicts = (f'Kết quả: {passed + failed + errors} chạy | {passed} PASS | {failed} lỗi sản phẩm | '
+                    f'{errors + missing} lỗi khác (ERROR/thiếu kết quả)' + (f' | {skipped} SKIPPED' if skipped else ''))
+        for name in names:
+            o = obs.get(name)
+            if o and o['status'] == 'PASS':
+                continue
+            sig = o and o['signature']
+            message = sig['text'] if sig and sig['kind'] == 'crash' else o and o['message']
+            verdict = {None: 'KHÔNG CÓ KẾT QUẢ', 'FAIL_PRODUCT': 'FAIL', 'ERROR_INCONCLUSIVE': 'ERROR'}
+            status = o['status'] if o else None
+            line = f"- {case_of.get(name) or name}: {verdict.get(status, status)}, {CHANGE_VI[rows[name]['code']]}"
+            failures.append(line + (f': {shorten(message)}' if message else ''))
+    else:
+        verdicts = 'Kết quả: run exploratory, không có verdict pytest'
+    runner = result_line(current)
+    fresh = fresh_knowledge(old, new, current)
+    lines = [f"# {current['app_id']} {current['build']}: {scope}", '', verdicts,
+             *([f'Runner: `{runner}`'] if runner else []),
+             f'Thời gian: {clock(duration(current))} | Gọi AI: {calls}']
+    if failures:
+        lines += ['', 'Lỗi:', *failures, '']
+    lines += [f'Hermes: {reuse_text(current)}',
+              f"Học mới: {', '.join(fresh) if fresh else 'chưa có'}",
+              f'Hiệu quả: {effect_text(measured)}']
+    # two trailing spaces keep one line per fact when the Markdown is rendered
+    return [f'{line}  ' if line and not line.startswith(('#', '- ')) else line for line in lines]
+
+
+def candidate_table(current):
+    """One row per candidate the runner used: how often its marker was there, and nothing about later checks."""
+    package = current['meta'].get('package')
+    used = {}
+    for s in current['steps']:
+        if s.get('action') == 'apply_knowledge':
+            used.setdefault((s.get('candidate'), s.get('marker')), []).append(s.get('result'))
+    if not used:
+        return ['Runner không dùng candidate nào trong run này.']
+    lines = ['| Candidate | Marker | Có mặt | Không đạt | App crash | Lỗi tra cứu |', '|---|---|---|---|---|---|']
+    for (cid, marker), results in used.items():
+        marker = str(marker).removeprefix(f'{package}:id/')
+        counts = ' | '.join(str(results.count(x)) for x in ('PASS', 'NOT_MET', 'APP_CRASHED', 'ERROR'))
+        lines.append(f'| `{cell(cid)}` | `{cell(marker)}` | {counts} |')
+    return lines + ['', '`Không đạt` = marker không xuất hiện, candidate bị ngừng dùng; app crash và lỗi tra cứu '
+                        'không tính cho candidate.']
+
+
+def report(current, runs, before, after, warnings, report_dir, summary, measured, knowledge_file):
     key = current['build_key']
     old = before['builds'].get(key, EMPTY)
     new = after['builds'][key]
@@ -407,7 +707,7 @@ def report(current, runs, before, after, warnings, report_dir):
 
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
-    lines = [f"# Hermes report: {current['app_id']} {current['build']}", '',
+    lines = [*short_block(current, runs, old, new, measured), '', DETAILS, '',
              f"- Run: `{current['id']}` ({current['kind']}, AI điều khiển: {'có' if meta.get('ai_involved') else 'không'}, "
              f"model calls: {meta.get('model_calls', 'không ghi')})",
              f"- Evidence: `{current['dir']}`",
@@ -420,6 +720,8 @@ def report(current, runs, before, after, warnings, report_dir):
                       f"- Case đã chạy: {', '.join(map(str, chosen['executed_case_ids'] or [])) or '-'}",
                       f"- Không được chọn trong run này (không so sánh): {len(chosen['not_selected_tests'])} test", '']
 
+    lines += ['### Hermes', '', *[f'- {line}' for line in summary], '']
+
     if current['kind'] == 'replay':
         if not obs:
             lines += [f"**Run này không chạy được test nào (pytest_exit={meta.get('pytest_exit')}): không có verdict "
@@ -427,10 +729,11 @@ def report(current, runs, before, after, warnings, report_dir):
         def count(*codes):
             return sum(1 for r in rows.values() if r['code'] in codes)
         statuses = [o['status'] for o in obs.values()]
-        lines += ['## Kết luận', '',
+        runner = result_line(current)
+        lines += ['### Kết luận', '',
                   f"- Verdict pytest của run này: **{statuses.count('PASS')} PASS, {statuses.count('FAIL_PRODUCT')} FAIL, "
                   f"{statuses.count('ERROR_INCONCLUSIVE')} ERROR, {statuses.count('SKIPPED')} SKIPPED**",
-                  *aggregate_line(current),
+                  *([f'- Tổng hợp của run (dòng runner đã in): `{runner}`'] if runner else []),
                   f"- So với lịch sử: {count('still_passing')} tiếp tục PASS, {count('repeated_failure')} lỗi lặp lại, "
                   f"{count('new_failure')} lỗi mới, {count('changed_failure')} đổi biểu hiện, "
                   f"{count('now_passing')} trước fail nay pass, {count('first_seen_pass')} pass lần đầu, "
@@ -441,11 +744,11 @@ def report(current, runs, before, after, warnings, report_dir):
             refs = ', '.join(dict.fromkeys(r['run_id'] for r in rows[name]['refs'])) or '-'
             status = obs[name]['status'] if name in obs else '(vắng mặt)'
             lines.append(f"| `{cell(name)}` | {status} | {cell(rows[name]['text'])} | {refs} |")
-        lines += ['', '## Từng lỗi', '']
+        lines += ['', '### Từng lỗi', '']
         failed = [n for n in names if n in obs and obs[n]['status'] != 'PASS']
         for name in failed:
             o = obs[name]
-            lines += [f'### `{name}`: {o["status"]}', '', f"- Thông báo: {o['message']}"]
+            lines += [f'#### `{name}`: {o["status"]}', '', f"- Thông báo: {o['message']}"]
             sig = o['signature']
             if sig:
                 seen = new['failures'][sig['id']]['runs']
@@ -466,14 +769,14 @@ def report(current, runs, before, after, warnings, report_dir):
             lines += ['Không có lỗi trong run này.' if obs else 'Không có test nào chạy, nên không biết có lỗi hay không.',
                       '']
     else:
-        lines += ['## Quan sát từ run exploratory (không phải verdict pytest)', '']
+        lines += ['### Quan sát từ run exploratory (không phải verdict pytest)', '']
         mine = [e for e in new['exploratory'] if e['run_id'] == current['id']]
         lines += [f"- [{e['type']}] nguồn {e['source']} {current['id']}"
                   + (f" step {e['seq']}" if e.get('seq') else f" file {link(current['id'], e['file'])}")
                   + f": {e['text']}" for e in mine] or ['Run này không có note hoặc crash log.']
         lines.append('')
 
-    lines += ['## Kiến thức mới rút ra từ run này', '']
+    lines += ['### Kiến thức mới rút ra từ run này', '']
     learned = []
     for cid, c in new['candidates'].items():
         if cid not in old['candidates'] and c['source_run'] == current['id']:
@@ -495,38 +798,17 @@ def report(current, runs, before, after, warnings, report_dir):
                        + ', '.join(f'`{x.split(":id/")[-1] if x.startswith("id=") else x}`' for x in fresh[:12]) + (' ...' if len(fresh) > 12 else ''))
     lines += learned or ['Không có gì mới để học từ run này (không candidate, lỗi hay locator nào chưa biết).']
 
-    lines += ['', '## Kiến thức cũ đã được runner dùng trong run này', '']
-    used = [s for s in current['steps'] if s.get('action') == 'apply_knowledge']
-    if used:
-        lines += ['| Test | Step seq | Candidate (run nguồn) | Hậu điều kiện | Assertion nghiệp vụ ngay sau |',
-                  '|---|---|---|---|---|']
-        for s in used:
-            follow = next((x for x in current['steps'] if x.get('test') == s.get('test') and x.get('seq', 0) > s['seq']
-                           and x.get('action') in ('check', 'test_end')), None)
-            if follow and follow['action'] == 'check':
-                after_text = (f"seq {follow['seq']} `{follow.get('check')}` expected {follow.get('expected')!r}, "
-                              f"actual {follow.get('actual')!r}: {follow['result']}")
-            elif follow:
-                after_text = f"không chạy tới assertion; test kết thúc {follow['result']}"
-            else:
-                after_text = 'không chạy tới assertion'
-            lines.append(f"| `{cell(s.get('test'))}` | {s['seq']} | `{s.get('candidate')}` marker `{s.get('marker')}` "
-                         f"({s.get('source_run')}) | {s['result']} | {cell(after_text)} |")
-        lines += ['', '`PASS` = marker xuất hiện; `APP_CRASHED` = app crash khi đang chờ (không tính vào candidate); '
-                      '`NOT_MET` = marker không xuất hiện, candidate bị ngừng dùng.']
-    else:
-        lines.append('Runner không dùng candidate nào trong run này.')
+    lines += ['', '### Kiến thức cũ đã được runner dùng trong run này', '', *candidate_table(current)]
 
-    lines += ['', '## Candidate đang lưu cho build này', '']
-    lines += [f"- `{c['id']}` {c['status']}: `{c['step']}` -> `{c['marker']}`, học từ {c['source_run']}, "
-              f"{sum(1 for a in c['applications'] if a['result'] == 'PASS')} lần áp dụng đạt"
-              for c in new['candidates'].values()] or ['Chưa có.']
+    statuses = [c['status'] for c in new['candidates'].values()]
+    counts = ', '.join(f'{statuses.count(x)} {x}' for x in sorted(set(statuses))) or 'chưa có'
+    lines += ['', '### Candidate đang lưu cho build này', '', f'- {counts}', f'- Chi tiết: `{knowledge_file}`']
     notes = [e for e in old['exploratory'] if e['type'] == 'BUG']
     if notes and current['kind'] == 'replay':
-        lines += ['', '## Ghi chú exploratory có trước run này (AI điều khiển, chỉ để tham khảo)', '']
+        lines += ['', '### Ghi chú exploratory có trước run này (AI điều khiển, chỉ để tham khảo)', '']
         lines += [f"- {e['run_id']} step {e['seq']}: {e['text']}" for e in notes]
     if warnings:
-        lines += ['', '## Cảnh báo khi phân tích', ''] + [f'- {w}' for w in warnings]
+        lines += ['', '### Cảnh báo khi phân tích', ''] + [f'- {w}' for w in warnings]
     return '\n'.join(lines) + '\n'
 
 
@@ -555,15 +837,26 @@ def analyse(run_dir, runs_root, out_root):
     upto = build_knowledge(current['app_id'], older + [current], warnings)
     everything = build_knowledge(current['app_id'], runs, [])
     out = Path(out_root).resolve()
+    memory = out / 'memory' / current['app_id'] / 'knowledge.json'
+    retired = read_retired(memory, warnings)
+    keep_retired(before, retired, lambda run_id: run_id < current['id'])  # run ids begin with their UTC time
+    keep_retired(upto, retired, lambda run_id: run_id <= current['id'])
+    keep_retired(everything, retired)
     report_dir = out / 'evidence' / 'reports' / current['app_id']
     result = analysis(current, before, upto, warnings)
-    text = report(current, runs, before, upto, warnings, report_dir)
-    write(out / 'memory' / current['app_id'] / 'knowledge.json',
+    timing(current, warnings)  # only to say so when the file is damaged
+    result['effectiveness'] = effectiveness(current, older)
+    key = current['build_key']
+    summary = hermes_summary(current, before['builds'].get(key, EMPTY), upto['builds'][key], result['effectiveness'])
+    result['hermes'] = summary
+    shared = (summary, result['effectiveness'], memory)
+    text = report(current, runs, before, upto, warnings, report_dir, *shared)
+    write(memory,
           json.dumps(everything, indent=2, ensure_ascii=False) + '\n')
     write(report_dir / f"analysis-{current['id']}.json", json.dumps(result, indent=2, ensure_ascii=False) + '\n')
-    write(out / 'evidence' / 'report.md', report(current, runs, before, upto, warnings, out / 'evidence'))
+    write(out / 'evidence' / 'report.md', report(current, runs, before, upto, warnings, out / 'evidence', *shared))
     write(report_dir / f"report-{current['id']}.md", text)
-    return report_dir / f"report-{current['id']}.md"
+    return report_dir / f"report-{current['id']}.md", summary
 
 
 def main(argv=None):
@@ -573,10 +866,12 @@ def main(argv=None):
     parser.add_argument('--out', default=ROOT, help='root for memory/ and evidence/reports/')
     args = parser.parse_args(argv)
     try:
-        path = analyse(args.run, args.runs, args.out)
+        path, _ = analyse(args.run, args.runs, args.out)
+        block = path.read_text(encoding='utf-8').split(f'\n{DETAILS}\n')[0]
     except Exception as err:  # QA must see that there is no analysis, not a stale report
         print(f'HERMES ANALYSIS NOT COMPLETED: {type(err).__name__}: {err}', file=sys.stderr)
         return 2
+    print(*(line.rstrip() for line in block.strip().splitlines()), sep='\n')
     print(f'Report: {path}')
     return 0
 

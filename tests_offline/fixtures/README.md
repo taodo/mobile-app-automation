@@ -2,7 +2,8 @@
 
 Excerpts of real runs on the reference apps, kept so the offline suite works without local `evidence/`.
 Each folder keeps `run.json`, `summary.json`, the failed rows and the first row of each (test, action, locator) from
-`steps.jsonl`, and the app's own crash stacks. No screenshots, UI dumps or tool logs. Demo data only.
+`steps.jsonl`, the app's own crash stacks, and the UI dumps cited by failed steps. No screenshots or tool logs. Demo
+data only.
 
 | Run | Used for |
 | --- | --- |

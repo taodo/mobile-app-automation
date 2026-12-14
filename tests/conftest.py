@@ -10,7 +10,9 @@ from selenium.common.exceptions import WebDriverException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mda.app import Adb, App, ProductFailure  # noqa: E402
-from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, apk_sha256, new_run_id, now  # noqa: E402
+from mda.catalog import case_id  # noqa: E402
+from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, new_run_id, now  # noqa: E402
+from mda.session import apk_meta, executed_meta, identity, selection_meta  # noqa: E402
 
 RESULTS = []
 
@@ -27,17 +29,20 @@ def pytest_configure(config):
     run = Run(Path(run_dir).name, run_dir) if run_dir else Run(new_run_id('replay'))
     config._mda_run = run
     config._mda_adb = Adb(str(Path(os.environ['ANDROID_HOME']) / 'platform-tools' / 'adb.exe'), serial)
-    installed = config._mda_adb('shell', 'dumpsys', 'package', PACKAGE)
-    version = next((ln.strip() for ln in installed.splitlines() if 'versionName=' in ln), 'NOT INSTALLED')
-    code = next((ln.split()[0].split('=')[1] for ln in installed.splitlines() if 'versionCode=' in ln), '?')
-    build = f"{version.replace('versionName=', '')} ({code})"
-    config._mda_build_key = f'{apk_sha256()}|{build}'
+    found = identity(config._mda_adb, PACKAGE)
+    config._mda_build_key = f"{found['sha256']}|{found['build']}"
     config._mda_knowledge = Path(os.environ.get('MDA_MEMORY') or ROOT / 'memory') / 'saucelabs' / 'knowledge.json'
-    run.meta(app_id='saucelabs', build=build, kind='replay', ai_involved=False, model_calls=0, started_at=now(), apk_sha256=apk_sha256(),
-             package=PACKAGE, installed=version, device={'serial': serial,
+    run.meta(app_id='saucelabs', kind='replay', ai_involved=False, model_calls=0, started_at=now(),
+             **apk_meta(found), device={'serial': serial,
              'android': config._mda_adb('shell', 'getprop', 'ro.build.version.release').strip(),
              'api': config._mda_adb('shell', 'getprop', 'ro.build.version.sdk').strip(),
              'model': config._mda_adb('shell', 'getprop', 'ro.product.model').strip()})
+
+
+def pytest_collection_finish(session):
+    run = getattr(session.config, '_mda_run', None)
+    if run is not None:
+        run.meta(**selection_meta(session.items))
 
 
 @pytest.fixture
@@ -89,7 +94,7 @@ def pytest_runtest_makereport(item, call):
         except WebDriverException:
             pass
     marker = item.get_closest_marker('origin')
-    RESULTS.append({'test': item.name, 'status': status, 'message': message,
+    RESULTS.append({'test': item.name, 'case': case_id(item), 'status': status, 'message': message,
                     'origin': marker.kwargs if marker else None})
 
 
@@ -97,5 +102,5 @@ def pytest_sessionfinish(session, exitstatus):
     if session.config.option.collectonly:
         return
     run = session.config._mda_run
-    run.meta(finished_at=now(), pytest_exit=int(exitstatus))
+    run.meta(finished_at=now(), pytest_exit=int(exitstatus), **executed_meta(RESULTS))
     (run.dir / 'summary.json').write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False), encoding='utf-8')

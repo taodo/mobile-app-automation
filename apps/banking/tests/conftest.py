@@ -12,11 +12,15 @@ from apps.banking.runtime import (  # noqa: E402
     PACKAGE, connect, create_run, device, record, reset, save_summary,
 )
 from apps.banking.screens import ProductFailure  # noqa: E402
+from mda.catalog import case_id  # noqa: E402
 from mda.evidence import now  # noqa: E402
+from mda.session import executed_meta, selection_meta  # noqa: E402
 
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "origin(run, steps, finding): exploratory evidence")
+    if config.option.collectonly:
+        return  # listing tests must not touch the device or create a run folder
     config.banking_serial = os.environ.get("MDA_SERIAL", "")
     if not config.banking_serial.startswith("emulator-"):
         raise pytest.UsageError('Set MDA_SERIAL via scripts/run_tests.ps1 -App banking.')
@@ -26,6 +30,12 @@ def pytest_configure(config):
     config.banking_run = create_run("replay", config.banking_serial, config.banking_adb,
                                     os.environ.get("MDA_RUN_DIR"))
     config.banking_results = {}
+
+
+def pytest_collection_finish(session):
+    run = getattr(session.config, "banking_run", None)
+    if run is not None:
+        run.meta(**selection_meta(session.items))
 
 
 @pytest.fixture
@@ -65,7 +75,7 @@ def pytest_runtest_makereport(item, call):
     run = config.banking_run
     marker = item.get_closest_marker("origin")
     config.banking_results[item.name] = {
-        "test": item.name, "status": status, "message": message,
+        "test": item.name, "case": case_id(item), "status": status, "message": message,
         "origin": marker.kwargs if marker else None,
     }
     evidence = {}
@@ -97,6 +107,7 @@ def pytest_runtest_makereport(item, call):
 def pytest_sessionfinish(session, exitstatus):
     run = getattr(session.config, "banking_run", None)
     if run is not None:
-        run.meta(finished_at=now(), pytest_exit=int(exitstatus))
-        save_summary(run, list(session.config.banking_results.values()))
+        results = list(session.config.banking_results.values())
+        run.meta(finished_at=now(), pytest_exit=int(exitstatus), **executed_meta(results))
+        save_summary(run, results)
 

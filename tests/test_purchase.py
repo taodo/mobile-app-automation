@@ -14,6 +14,7 @@ BOLT = 'Sauce Labs Bolt T-Shirt'
 DHL_STANDARD = Decimal('5.99')  # delivery fee shown on the review screen, exploratory step 070
 
 
+@pytest.mark.case('SAUCE-001')
 @pytest.mark.origin(run=EXPLORATORY, steps='035-051', finding='cart keeps the right lines and totals')
 def test_cart_edits_keep_right_items_quantities_and_total(app):
     app.sort_price_ascending()
@@ -42,6 +43,7 @@ def test_cart_edits_keep_right_items_quantities_and_total(app):
     app.check_cart({TSHIRT: (tshirt, 1)})
 
 
+@pytest.mark.case('SAUCE-002')
 @pytest.mark.origin(run=EXPLORATORY, steps='053-089', finding='review follows a late quantity change')
 def test_checkout_review_follows_changed_quantity_and_order_empties_cart(app):
     app.sort_price_ascending()
@@ -77,6 +79,7 @@ def test_checkout_review_follows_changed_quantity_and_order_empties_cart(app):
     app.check('cart empty after order', lambda: app.text('noItemTitleTV'), 'No Items')
 
 
+@pytest.mark.case('SAUCE-003')
 @pytest.mark.origin(run=EXPLORATORY, steps='091-093', finding='F3: 1 Bolt T-Shirt selected, 10 added')
 def test_bolt_tshirt_cart_quantity_matches_selection(app):
     app.sort_price_ascending()
@@ -90,8 +93,8 @@ def test_bolt_tshirt_cart_quantity_matches_selection(app):
 
 
 @pytest.mark.parametrize('product', [
-    pytest.param('Sauce Labs Backpack (green)', id='2nd-position'),
-    pytest.param('Sauce Labs Bike Light', id='7th-position'),
+    pytest.param('Sauce Labs Backpack (green)', id='2nd-position', marks=pytest.mark.case('SAUCE-004')),
+    pytest.param('Sauce Labs Bike Light', id='7th-position', marks=pytest.mark.case('SAUCE-005')),
 ])
 @pytest.mark.origin(run=EXPLORATORY, steps='021 (crash-01), 108, 110', finding='F1/F2: opening a listed product crashes')
 def test_listed_product_opens_without_crash(app, product):

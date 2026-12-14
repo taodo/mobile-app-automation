@@ -1,5 +1,4 @@
 """Shared session and evidence setup for BankAppDemo."""
-import hashlib
 import json
 import os
 import re
@@ -10,10 +9,12 @@ from pathlib import Path
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
 
+from mda.config import load
 from mda.evidence import Run, now
+from mda.session import apk_meta, identity
 
 ROOT = Path(__file__).resolve().parents[2]
-APP = json.loads(Path(__file__).with_name("app.json").read_text(encoding="utf-8-sig"))
+APP = load("banking")
 PACKAGE = APP["package"]
 
 
@@ -38,16 +39,7 @@ def create_run(kind, serial, adb, path=None):
     run.meta(app_id=APP["app_id"], kind=kind, ai_involved=kind == "exploratory",
              model_calls=0, started_at=now(), finished_at=None, pytest_exit=None,
              package=PACKAGE, build=None, apk_sha256=None, device={"serial": serial})
-    package = adb("shell", "dumpsys", "package", PACKAGE)
-    name = re.search(r"(?m)^\s*versionName=(\S+)", package)
-    code = re.search(r"(?m)^\s*versionCode=(\d+)", package)
-    if not (name and code):
-        raise RuntimeError(f"Package {PACKAGE} is missing from {serial}")
-    with (ROOT / APP["apk"]).open("rb") as apk:
-        apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
-    if apk_hash != APP["apk_sha256"]:
-        raise RuntimeError("Banking APK SHA-256 differs from app.json")
-    run.meta(build=f"{name[1]} ({code[1]})", apk_sha256=apk_hash, device={
+    run.meta(**apk_meta(identity(adb, PACKAGE)), device={
         "serial": serial,
         "android": adb("shell", "getprop", "ro.build.version.release").strip(),
         "api": adb("shell", "getprop", "ro.build.version.sdk").strip(),

@@ -3,17 +3,18 @@
 Layout:  evidence/runs/<run_id>/{run.json, steps.jsonl, NNN-label.png, NNN-label.xml}
 No model or network calls happen here.
 """
-import hashlib
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from mda.config import load
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / 'evidence' / 'runs'
-APK = ROOT / 'apk' / 'mda-2.2.0-25.apk'
-PACKAGE = 'com.saucelabs.mydemoapp.android'
-ACTIVITY = 'com.saucelabs.mydemoapp.android.view.activities.SplashActivity'
+_SAUCE = load('saucelabs')
+PACKAGE = _SAUCE['package']
+ACTIVITY = _SAUCE['activity']
 
 
 def now():
@@ -22,10 +23,6 @@ def now():
 
 def new_run_id(kind):
     return datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '-' + kind
-
-
-def apk_sha256():
-    return hashlib.sha256(APK.read_bytes()).hexdigest()
 
 
 class Run:

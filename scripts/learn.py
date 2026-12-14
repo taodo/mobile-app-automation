@@ -311,6 +311,9 @@ EMPTY = {'runs': [], 'tests': {}, 'failures': {}, 'locators': {}, 'candidates': 
 def compare_run(current, old):
     obs = observations(current)
     names = sorted(set(old['tests']) | set(obs)) if current['kind'] == 'replay' else []
+    selected = current['meta'].get('selected_tests')  # absent in older runs: they count as the full suite
+    if selected is not None:  # a test nobody asked to run is neither missing, fixed nor regressed
+        names = [n for n in names if n in selected or n in obs]
     return obs, names, {n: compare(old['tests'].get(n, []), obs.get(n)) for n in names}
 
 
@@ -325,6 +328,16 @@ def case_signature(observation):
     if sig:
         return f"{sig['kind']}: {sig['text']}"
     return f"inconclusive: {observation['status']}: {normalize(observation['message'] or 'no message')}"
+
+
+def selection_info(current, old):
+    """Selected and executed case IDs of a run that recorded them; history tests outside it, by name."""
+    meta = current['meta']
+    if current['kind'] != 'replay' or meta.get('selected_tests') is None:
+        return None
+    return {'request': meta.get('selection'), 'selected_case_ids': meta.get('selected_case_ids'),
+            'executed_case_ids': meta.get('executed_case_ids'),
+            'not_selected_tests': sorted(set(old['tests']) - set(meta['selected_tests']))}
 
 
 def analysis(current, before, after, warnings):
@@ -355,9 +368,13 @@ def analysis(current, before, after, warnings):
     applied = [{'candidate': s.get('candidate'), 'marker': s.get('marker'), 'step': s.get('step'),
                 'source_run': s.get('source_run'), 'test': s.get('test'), 'seq': s.get('seq'), 'result': s['result']}
                for s in current['steps'] if s.get('action') == 'apply_knowledge']
-    return {'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
-            'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
-            'applied': applied, 'warnings': warnings}
+    result = {'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
+              'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
+              'applied': applied, 'warnings': warnings}
+    selected = selection_info(current, old)
+    if selected:
+        result['selection'] = selected
+    return result
 
 
 def report(current, runs, before, after, warnings, report_dir):
@@ -383,6 +400,11 @@ def report(current, runs, before, after, warnings, report_dir):
              f"- Thiết bị: {json.dumps(meta.get('device'), ensure_ascii=False)}",
              f"- Lịch sử so sánh: {len(old['runs'])} run cũ hơn, cùng app và build"
              + (f" ({old['runs'][0]} .. {old['runs'][-1]})" if old['runs'] else ''), '']
+    chosen = selection_info(current, old)
+    if chosen:
+        lines[-1:] = [f"- Case được chọn: {', '.join(map(str, chosen['selected_case_ids'] or [])) or '-'}",
+                      f"- Case đã chạy: {', '.join(map(str, chosen['executed_case_ids'] or [])) or '-'}",
+                      f"- Không được chọn trong run này (không so sánh): {len(chosen['not_selected_tests'])} test", '']
 
     if current['kind'] == 'replay':
         if not obs:

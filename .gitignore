@@ -6,3 +6,6 @@
 _ref/
 apk/
 __pycache__/
+# Runtime output: not committed (files already tracked stay tracked)
+evidence/
+memory/

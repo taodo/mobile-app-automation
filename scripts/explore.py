@@ -23,7 +23,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, apk_sha256, new_run_id, now  # noqa: E402
+from mda.apk import Adb, installed_identity  # noqa: E402
+from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, new_run_id, now  # noqa: E402
 
 SERVER = 'http://127.0.0.1:4723'
 STATE = ROOT / '.cache' / 'explore_session.json'
@@ -101,12 +102,13 @@ def main(argv):
                 'appium:noReset': True, 'appium:newCommandTimeout': 3600, 'appium:disableWindowAnimation': True}
         value = call('POST', '/session', {'capabilities': {'alwaysMatch': caps}})
         run_id = new_run_id('exploratory')
+        found = installed_identity(Adb(serial), PACKAGE)  # whatever is installed, not the pinned default
         state = {'session': value['sessionId'], 'run_id': run_id}
         STATE.parent.mkdir(exist_ok=True)
         STATE.write_text(json.dumps(state))
         c = value['capabilities']
-        Run(run_id).meta(kind='exploratory', ai_involved=True, started_at=now(), apk_sha256=apk_sha256(),
-                         package=PACKAGE, build='2.2.0 (25)',
+        Run(run_id).meta(kind='exploratory', ai_involved=True, started_at=now(), apk_sha256=found['sha256'],
+                         package=PACKAGE, build=found['build'], app_id='saucelabs',
                          device={k: c.get(k) for k in ('deviceUDID', 'deviceModel', 'platformVersion',
                                                        'deviceApiLevel', 'deviceScreenSize', 'deviceScreenDensity')})
         print('run', run_id)

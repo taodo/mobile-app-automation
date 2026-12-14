@@ -9,6 +9,7 @@
   "tests": "tests",
   "default_suite": "purchase",
   "suites": {
-    "purchase": ["tests/test_purchase.py"]
+    "purchase": ["tests/test_purchase.py"],
+    "personas": ["tests/test_purchase_personas.py"]
   }
 }

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 from selenium.common.exceptions import WebDriverException
 
-from mda import device, telemetry
+from mda import device, recovery, telemetry
 from mda import session as runs
 from mda.catalog import case_id
 from mda.config import ROOT, load
@@ -36,10 +36,14 @@ def app_hooks(app_id):
             raise pytest.UsageError(f'Set MDA_SERIAL to the test emulator (use scripts\\run_tests.ps1 -App {app_id}). '
                                     'The suite clears app data, so it only runs against emulators.')
         adb = device.emulator_adb(serial)
+        try:
+            ai = recovery.Settings.from_env()
+        except ValueError as error:
+            raise pytest.UsageError(str(error)) from None
         run = runs.create_run(profile, 'replay', serial, adb, os.environ.get('MDA_RUN_DIR'))
-        meta = run.read_meta()
+        meta = run.meta(ai_enabled=ai.enabled)
         config.mda = SimpleNamespace(
-            profile=profile, serial=serial, adb=adb, run=run, results={}, timings={},
+            profile=profile, serial=serial, adb=adb, run=run, ai=ai, results={}, timings={},
             build_key=f"{meta['apk_sha256']}|{meta['build']}",
             knowledge=runs.memory_root() / app_id / 'knowledge.json')
 
@@ -75,6 +79,11 @@ def app_session(request):
     try:
         try:
             tele = telemetry.attach(driver, timing=tele)
+            with telemetry.protect('Recovery setup'):
+                tele.recovery = recovery.Recovery(
+                    state.ai, state.run, item.name, state.knowledge, state.build_key, state.profile['app_id'],
+                    crashed=lambda: own_crash(state.adb('logcat', '-d', '-b', 'crash'), state.profile['package']))
+                item.mda_recovery = tele.recovery
             if os.environ.get('MDA_HERMES', '').lower() != 'off':
                 with tele.own():
                     from mda import knowledge
@@ -112,6 +121,14 @@ def _crash_of(item):
         return ''
 
 
+def _recovery_crash(item):
+    """The crash of a test that attempted a recovery: what the guard confirmed, or what the buffer holds now."""
+    recovered = getattr(item, 'mda_recovery', None)
+    if not recovered:
+        return ''
+    return recovered.crash or (_crash_of(item) if recovered.attempted else '')
+
+
 def _report(item, call, report):
     state, phase = item.config.mda, report.when
     if not state:
@@ -132,6 +149,15 @@ def _report(item, call, report):
         message = error_message(error)
         if status == 'FAIL_PRODUCT' and not isinstance(error, ProductFailure):
             message = f'App crashed during a wait: {message}'
+    confirmed = _recovery_crash(item) if phase == 'call' else ''
+    if confirmed:  # decides the call, whether it passed, skipped or raised
+        status, crash = 'FAIL_PRODUCT', crash or confirmed
+        message = 'App crashed in a test that attempted a recovery' + (f' ({message})' if message else '')
+    substitutions = getattr(item, 'mda_recovery', None)
+    if substitutions and phase == 'call' and not crash and status in ('PASS', 'FAIL_PRODUCT'):
+        doubt = substitutions.doubt(status == 'PASS')
+        if doubt:
+            status, message = 'ERROR_INCONCLUSIVE', f'{doubt}: {message}'[:600] if message else doubt
     marker = item.get_closest_marker('origin')
     add_phase(state.results, {'test': item.name, 'case': case_id(item), 'origin': marker.kwargs if marker else None},
               phase, status, message)

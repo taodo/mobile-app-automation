@@ -28,6 +28,11 @@ Hermes runs by itself on every run: it learns screen-ready markers, reuses and c
 summary (also at the top of `evidence\report.md`): what was reused, rejected and learned, duration, retries and a
 comparison. No key, no model call, nothing to configure. Details: `docs/HERMES.md`.
 
+Optional AI (off by default): add `-AI -Provider openai|anthropic -Model <id>` with `OPENAI_API_KEY` or
+`ANTHROPIC_API_KEY` set. Only when an element stays missing does the runner ask the official NousResearch Hermes Agent
+(installed at `D:\DevTools\Hermes`) for another locator. A verified answer is reused later with 0 model calls.
+Owner guide: `docs/UAT_M3_VI.md`; details: `docs/HANDOVER_M3.md`.
+
 ### Selection and install flags
 
 | Flags | Result |

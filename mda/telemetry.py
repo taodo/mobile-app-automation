@@ -48,6 +48,7 @@ def _category(command):
 class Telemetry:
     def __init__(self, observer=None):
         self.observer = observer
+        self.recovery = None
         self._owned = False
         self._times = dict.fromkeys(CATEGORIES, 0.0)
         self._phases = dict.fromkeys(('setup_s', 'call_s', 'teardown_s'), 0.0)
@@ -101,21 +102,43 @@ class Telemetry:
             if category == 'lookup_s':
                 self._lookups += 1
 
+        with protect('Recovery moves'):
+            if self.recovery:
+                self.recovery.sent(command, params)
+        refused = None
+        with protect('Recovery reads'):
+            if self.recovery:
+                refused = self.recovery.refuse(command, params)
+        if refused is not None:
+            raise refused
         self._notify('before', command, params)
         try:
             with self.measure(category):
                 response = execute(command, params)
-        except NoSuchElementException:
+        except NoSuchElementException as missing:
             with protect('Telemetry lookup result'):
                 if category == 'lookup_s':
                     self._failed_lookups += 1
-            raise
-
-        with protect('Telemetry lookup result'):
-            if category == 'lookup_s' and (not response or not response.get('value')):
-                self._failed_lookups += 1
+            response = self._recover(execute, command, params, missing)
+            if response is None:
+                raise
+        else:
+            with protect('Telemetry lookup result'):
+                if category == 'lookup_s' and (not response or not response.get('value')):
+                    self._failed_lookups += 1
+            with protect('Recovery history'):
+                if self.recovery and command == Command.FIND_ELEMENT:
+                    self.recovery.found(params)
         self._notify('after', command, params, response)
         return response
+
+    def _recover(self, execute, command, params, missing):
+        """Only a failed singular lookup can be recovered; None keeps the original error."""
+        with protect('Recovery'):
+            if command == Command.FIND_ELEMENT and self.recovery and self.recovery.wants(params):
+                with self.own():
+                    return self.recovery.recover(execute, params, missing)
+        return None
 
     def phase(self, report, call):
         self._phases[f'{report.when}_s'] = report.duration

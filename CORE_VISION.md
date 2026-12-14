@@ -71,7 +71,9 @@ flowchart TD
 
 ## 4. Execution, AI fallback, and Hermes
 
-The runner starts with deterministic actions and verified knowledge applicable to the current app, build, screen, and step. AI assistance requires explicit enablement. Every recovery must reach the intended state. If an action such as Confirm may already have posted a transaction, check the resulting state before considering a retry.
+The runner starts with deterministic actions and verified knowledge applicable to the current app, build, screen, and step. AI assistance requires explicit enablement.
+
+**Architecture decision (2026-12-14).** Agent capabilities (reasoning loop, model providers, agent memory, sessions and skills) come from the official NousResearch Hermes Agent, invoked only when AI is enabled. The framework keeps Appium execution, app profiles and adapters, business assertions, evidence, verdicts and the verified deterministic knowledge that the local learner (also called Hermes Learn & Improve) builds from every run. Deterministic regression never depends on Hermes Agent being installed, configured or reachable. Every recovery must reach the intended state. If an action such as Confirm may already have posted a transaction, check the resulting state before considering a retry.
 
 ```mermaid
 flowchart TD
@@ -82,7 +84,7 @@ flowchart TD
     E --> F{"Postcondition met?"}
     F -->|Yes| C
     F -->|No| G{"AI enabled and within budget?"}
-    G -->|Yes| H["AI proposes an action and the runner verifies it"]
+    G -->|Yes| H["AI (Hermes Agent) proposes a locator; the runner checks it and the test continues"]
     H --> I{"Recovery verified?"}
     I -->|Yes| C
     I -->|No| J["ERROR_INCONCLUSIVE"]

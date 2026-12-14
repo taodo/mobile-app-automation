@@ -6,13 +6,20 @@ from decimal import Decimal
 
 from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.extensions.android.nativekey import AndroidKey
-from selenium.common.exceptions import InvalidElementStateException, TimeoutException
+from selenium.common.exceptions import InvalidElementStateException, StaleElementReferenceException, TimeoutException
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 from apps.banking.runtime import PACKAGE, record
 from mda.screen import Screen
 from mda.verdict import ProductFailure  # noqa: F401  (raised by check; tests import it from here)
+
+
+def _visible(element):
+    try:
+        return element.is_displayed()
+    except StaleElementReferenceException:
+        return False
 
 
 @dataclass(frozen=True)
@@ -70,7 +77,7 @@ class BankingScreen(Screen):
         self.fill("edt_init_bal", str(initial_balance))
         self.hide_keyboard()
         self.tap(rid("btn_add_payee"))
-        self.wait.until(ec.invisibility_of_element_located(rid("edt_payee_name")))
+        self.wait.until(lambda d: not any(_visible(e) for e in d.find_elements(*rid("edt_payee_name"))))  # plural: never recovered
 
     def open_menu(self, entry):
         self.tap((AppiumBy.ACCESSIBILITY_ID, "Open navigation drawer"))

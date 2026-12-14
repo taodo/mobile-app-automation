@@ -24,6 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import summary_check  # noqa: E402
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = 'saucelabs'  # runs recorded before app_id existed
 CONCLUSIVE = ('PASS', 'FAIL_PRODUCT')
@@ -164,6 +166,12 @@ def signature(run, item):
     return {'id': digest, 'kind': kind, 'text': text, 'files': files}
 
 
+def controlled(run):
+    """The locator fault a test-only plugin injected into this run, or None. Such a run teaches locators and
+    markers, but is no QA evidence: never history, never compared, never measured."""
+    return run['meta'].get('controlled_fault')
+
+
 def observations(run):
     """One record per parameterized test case of a replay run."""
     if run['kind'] != 'replay':
@@ -275,11 +283,57 @@ def derive_candidates(app_id, build, build_key, runs, warnings):
     return candidates, sorted(seen)
 
 
+def derive_alternatives(app_id, build, build_key, runs):
+    """Replacement locators: from a verified AI recovery, kept by verified reuse, retired when reuse misses.
+    A reuse row carries its own origin, so the entry survives archiving the run that first found it."""
+    found, uses = {}, []
+    for run in runs:
+        for step in run['steps']:
+            action, result = step.get('action'), step.get('result')
+            if action not in ('ai_recovery', 'reuse_locator'):
+                continue
+            original, replacement = step.get('original'), step.get('replacement')
+            if not all(isinstance(x, dict) and all(isinstance(x.get(k), str) and x[k] for k in ('using', 'value'))
+                       for x in (original, replacement)) or '[MASKED]' in f'{original}{replacement}':
+                continue  # a masked value is not the locator that ran
+            from mda.knowledge import read_only  # only runs that recovered something need the shared package
+            if not read_only(replacement):
+                continue
+            identity = json.dumps([app_id, build_key.split('|')[0], original, replacement], sort_keys=True)
+            aid = 'alt-' + hashlib.sha256(identity.encode()).hexdigest()[:8]
+            reused = action == 'reuse_locator'
+            verified = held(run, step)
+            if reused:
+                uses.append((aid, {'run_id': run['id'], 'seq': step.get('seq'), 'test': step.get('test'),
+                                   'result': result, 'verified': verified}))
+            if verified or (reused and result == 'NOT_MET'):
+                source = step.get('source_run') if reused else run['id']
+                if source:
+                    found.setdefault(aid, {
+                        'id': aid, 'type': 'locator_alternative', 'app_id': app_id, 'build': build,
+                        'original': original, 'replacement': replacement, 'source_run': source,
+                        'source_test': None if reused else step.get('test'),
+                        'source_seq': step.get('source_seq') or (None if reused else step.get('seq')),
+                        'session_id': step.get('session_id'), 'status': 'verified', 'applications': []})
+    for aid, use in uses:
+        if aid in found:
+            found[aid]['applications'].append(use)
+            if use['result'] == 'NOT_MET':
+                found[aid]['status'] = 'ineffective'
+    return found
+
+
 def held(run, applied):
-    """The marker appeared and the test then reached a passing check or ended PASS."""
-    if applied.get('result') != 'PASS':
+    """The marker or locator worked and the test then reached a passing check or ended PASS."""
+    if applied.get('result') not in ('PASS', 'APPLIED'):
         return False
     test = applied.get('test')
+    # a substitute the test then tried to read proved nothing, however the test ended
+    if applied.get('original') and any(
+            s.get('result') == 'REJECTED' and s.get('reason') == 'substituted element used for something other than an action'
+            and s.get('test') == test and s.get('original') == applied['original']
+            and s.get('replacement') == applied.get('replacement') for s in run['steps']):
+        return False
     return any(s.get('test') == test and s.get('action') == 'check' and s.get('result') == 'PASS'
                and s.get('seq', 0) > applied.get('seq', 0) for s in run['steps']) \
         or any(i['test'] == test and i['status'] == 'PASS' for i in run['summary'] or [])
@@ -294,7 +348,7 @@ def build_knowledge(app_id, runs, warnings):
         build = group[-1]['build']
         tests, failures, locators, exploratory = {}, {}, {}, []
         for run in group:
-            for test, obs in observations(run).items():
+            for test, obs in ({} if controlled(run) else observations(run)).items():
                 tests.setdefault(test, []).append(obs)
                 if obs['signature']:
                     entry = failures.setdefault(obs['signature']['id'], {
@@ -319,47 +373,53 @@ def build_knowledge(app_id, runs, warnings):
                                             'file': log.name, **crash,
                                             'text': f"{crash['exception']}: {crash['detail']}"})
         candidates, observed = derive_candidates(app_id, build, key, group, warnings)
-        out[key] = {'build': build, 'runs': [r['id'] for r in group], 'tests': tests, 'failures': failures,
+        out[key] = {'build': build, 'runs': [r['id'] for r in group if not controlled(r)], 'tests': tests, 'failures': failures,
                     'locators': locators,
                     'candidates': candidates, 'observed_steps': observed,
+                    'locator_alternatives': derive_alternatives(app_id, build, key, group),
                     'exploratory': exploratory}
     return {'app_id': app_id, 'builds': out}
 
 
+RETIRABLE = {'candidates': ('id', 'type', 'step', 'marker', 'source_run', 'status', 'applications'),
+             'locator_alternatives': ('id', 'type', 'original', 'replacement', 'source_run', 'status', 'applications')}
+
+
 def read_retired(path, warnings):
-    """{build key: (build, {id: candidate})} of the candidates an earlier analysis already retired."""
+    """{build key: (build, {section: {id: entry}})} of what an earlier analysis already retired."""
     if not path.exists():
         return {}
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
-        keys = ('id', 'type', 'step', 'marker', 'source_run', 'status', 'applications')
-        found = {key: (entry['build'], {cid: c for cid, c in entry['candidates'].items()
-                                        if c.get('status') == 'ineffective' and all(k in c for k in keys)
-                                        and all('run_id' in a and 'result' in a for a in c['applications'])})
-                 for key, entry in data['builds'].items()}
+        found = {key: (entry['build'], {section: {
+            cid: c for cid, c in entry.get(section, {}).items()
+            if c.get('status') == 'ineffective' and all(k in c for k in keys)
+            and all('run_id' in a and 'result' in a for a in c['applications'])}
+            for section, keys in RETIRABLE.items()}) for key, entry in data['builds'].items()}
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         warnings.append(f'knowledge.json cũ không đọc được: {type(err).__name__}')
         return {}
-    return {key: value for key, value in found.items() if value[1]}
+    return {key: value for key, value in found.items() if any(value[1].values())}
 
 
 def keep_retired(knowledge, retired, seen_by=lambda run_id: True):
-    """A retired candidate stays retired even when the run that rejected it has been archived.
+    """What was retired stays retired even when the run that rejected it has been archived.
     seen_by(run_id) limits a snapshot to the rejections it may know about."""
-    for key, (build, candidates) in retired.items():
-        for cid, old in candidates.items():
-            rejections = [a for a in old['applications'] if a['result'] == 'NOT_MET' and seen_by(a['run_id'])]
-            if not rejections:
-                continue
-            entry = knowledge['builds'].setdefault(key, {**json.loads(json.dumps(EMPTY)), 'build': build})
-            cand = entry['candidates'].get(cid)
-            if cand is None:
-                entry['candidates'][cid] = {**old, 'applications': [a for a in old['applications']
-                                                                    if seen_by(a['run_id'])]}
-                continue
-            known = {(a['run_id'], a.get('seq')) for a in cand['applications']}
-            cand['applications'] += [a for a in rejections if (a['run_id'], a.get('seq')) not in known]
-            cand['status'] = 'ineffective'
+    for key, (build, sections) in retired.items():
+        for section, entries in sections.items():
+            for cid, old in entries.items():
+                rejections = [a for a in old['applications'] if a['result'] == 'NOT_MET' and seen_by(a['run_id'])]
+                if not rejections:
+                    continue
+                entry = knowledge['builds'].setdefault(key, {**json.loads(json.dumps(EMPTY)), 'build': build})
+                current = entry[section].get(cid)
+                if current is None:
+                    entry[section][cid] = {**old, 'applications': [a for a in old['applications']
+                                                                   if seen_by(a['run_id'])]}
+                    continue
+                known = {(a['run_id'], a.get('seq')) for a in current['applications']}
+                current['applications'] += [a for a in rejections if (a['run_id'], a.get('seq')) not in known]
+                current['status'] = 'ineffective'
 
 
 # ---------- report ----------
@@ -368,11 +428,14 @@ def cell(text):
 
 
 EMPTY = {'runs': [], 'tests': {}, 'failures': {}, 'locators': {}, 'candidates': {}, 'observed_steps': [],
-         'exploratory': []}
+         'locator_alternatives': {}, 'exploratory': []}
 
 
 def compare_run(current, old):
     obs = observations(current)
+    if controlled(current):
+        row = {'code': 'controlled', 'refs': [], 'text': 'Run giả lập: không so với lịch sử'}
+        return obs, sorted(obs), dict.fromkeys(obs, row)
     names = sorted(set(old['tests']) | set(obs)) if current['kind'] == 'replay' else []
     selected = current['meta'].get('selected_tests')  # absent in older runs: they count as the full suite
     if selected is not None:  # a test nobody asked to run is neither missing, fixed nor regressed
@@ -434,6 +497,8 @@ def duration(run):
 def comparable_key(run):
     """What two runs must share to be compared; None for a run that is not a complete replay."""
     meta = run['meta']
+    if controlled(run):
+        return None
     results = {i['test']: i['status'] for i in run['summary'] or []}
     selected = meta.get('selected_tests') or list(results)
     device = meta.get('device') or {}
@@ -444,7 +509,7 @@ def comparable_key(run):
             or not selected or broken or any(results.get(t) not in CONCLUSIVE for t in [*selected, *results]):
         return None
     return (run['app_id'], run['build_key'], tuple(sorted(selected)), device.get('model'), device.get('api'),
-            meta.get('install_mode') or 'default')
+            meta.get('install_mode') or 'default', bool(meta.get('ai_involved')))
 
 
 def judge(without, with_):
@@ -541,6 +606,9 @@ def analysis(current, before, after, warnings):
     learned = [{'type': 'screen_ready', **{k: c[k] for k in ('id', 'step', 'marker', 'source_run', 'status')}}
                for cid, c in new['candidates'].items()
                if old['candidates'].get(cid, {}).get('status') != c['status']]
+    learned += [{k: c[k] for k in ('type', 'id', 'original', 'replacement', 'source_run', 'session_id', 'status')}
+                for aid, c in new['locator_alternatives'].items()
+                if old.get('locator_alternatives', {}).get(aid, {}).get('status') != c['status']]
     learned += [{'type': 'failure_identity', 'id': sid, 'test': f['test'], 'signature': f"{f['kind']}: {f['text']}",
                  'source_run': current['id']}
                 for sid, f in new['failures'].items() if sid not in old['failures'] and current['id'] in f['runs']]
@@ -553,7 +621,7 @@ def analysis(current, before, after, warnings):
                 'verified': held(current, s)}
                for s in current['steps'] if s.get('action') == 'apply_knowledge']
     result = {'hermes': [], 'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
-              'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
+              'history_run_ids': [] if controlled(current) else old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
               'applied': applied, 'warnings': warnings}
     selected = selection_info(current, old)
     if selected:
@@ -570,7 +638,7 @@ def result_line(current):
 # ---------- the short block QA reads first ----------
 DETAILS = '## Chi tiết kỹ thuật'
 CHANGE_VI = {'repeated_failure': 'lặp lại', 'new_failure': 'mới', 'changed_failure': 'đổi biểu hiện',
-             'inconclusive': 'chưa kết luận', 'missing_result': 'thiếu kết quả'}
+             'inconclusive': 'chưa kết luận', 'missing_result': 'thiếu kết quả', 'controlled': 'không so lịch sử'}
 MAX_CASE_IDS, MAX_MESSAGE = 8, 200
 
 
@@ -623,13 +691,54 @@ def fresh_knowledge(old, new, current):
     fresh = [f'{len(candidates)} candidate màn sẵn sàng'] if candidates else []
     fresh += [f'{len(steps)} bước chuyển màn mới quan sát'] if steps else []
     fresh += [f'{len(failures)} danh tính lỗi mới'] if failures else []
+    # learned here = verified and taught by this very run; a run that only reuses one is not its source
+    saved = [a for a, alt in (new.get('locator_alternatives') or {}).items()
+             if alt.get('status') == 'verified' and alt.get('source_run') == current['id']]
+    fresh += [f'{len(saved)} locator thay thế đã xác minh'] if saved else []
     return fresh
+
+
+def ai_lines(current):
+    """What AI and verified locator alternatives did in this run; only measured figures. A run with AI off that
+    reused nothing gets no line: 'Gọi AI: 0' already says it."""
+    meta, steps = current['meta'], current['steps']
+    # a cached substitute is the same attempt handed out again
+    asked = [s for s in steps if s.get('action') == 'ai_recovery' and not s.get('cached')]
+    reused = [s for s in steps if s.get('action') == 'reuse_locator' and not s.get('cached')]
+    if not meta.get('ai_enabled') and not asked and not reused:
+        return []
+    if meta.get('ai_involved'):
+        blocked = dict.fromkeys(f"`{s['original']['using']}={s['original']['value']}`" for s in asked
+                                if s.get('original'))
+        why = f"có, vì locator bị chặn: {', '.join(blocked) or 'không ghi'}"
+    elif asked:
+        why = f"không, Hermes không chạy được: {shorten(asked[-1].get('reason') or 'không ghi')}"
+    else:
+        why = 'không, không locator nào cần đến' if meta.get('ai_enabled') else 'không (không bật)'
+    verified = sum(held(current, s) for s in asked)
+    again = sum(held(current, s) for s in reused)
+    missed = sum(s.get('result') == 'NOT_MET' for s in reused)
+    lines = [f'AI: {why}',
+             f'Phục hồi: {len(asked)} lần thử, {verified} được xác minh | dùng lại locator đã xác minh: {again}'
+             + (f', {missed} không còn đúng (đã ngừng dùng)' if missed else '')]
+    if asked:
+        usage = [s.get('usage') or {} for s in asked if s.get('agent_ran')]
+
+        def total(key):
+            measured = [u[key] for u in usage if isinstance(u.get(key), int)]
+            if len(measured) < len(usage):  # Hermes ran but did not report it: never shown as 0
+                return 'Không rõ' + (f' (đo được {sum(measured)} ở {len(measured)}/{len(usage)} lần)' if measured else '')
+            return f'{sum(measured)}'
+
+        lines.append(f"Hermes Agent: {len(usage)} lần gọi | yêu cầu model: {total('api_calls')} | "
+                     f"token: {total('total_tokens')}")
+    return lines
 
 
 def short_block(current, runs, old, new, measured):
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
-    if current['kind'] == 'replay':  # asked for, no result and no history: the comparison cannot list it
+    if current['kind'] == 'replay' and not controlled(current):  # asked for, no result and no history: the comparison cannot list it
         unseen = sorted(set(meta.get('selected_tests') or []) - set(names))
         names, rows = names + unseen, {**rows, **{n: {'code': 'missing_result'} for n in unseen}}
     case_of = {i['test']: i.get('case') for r in sorted(runs, key=lambda r: r['started'])
@@ -640,6 +749,8 @@ def short_block(current, runs, old, new, measured):
     else:
         scope = ', '.join(map(str, ids))
     calls = meta.get('model_calls', 0 if meta.get('ai_involved') is False else 'không ghi')
+    if meta.get('model_calls_unknown'):  # a Hermes turn ran without a reported request count
+        calls = 'Không rõ'
     failures = []
     if current['kind'] == 'replay':
         statuses = [o['status'] for o in obs.values()]
@@ -668,7 +779,9 @@ def short_block(current, runs, old, new, measured):
         lines += ['', 'Lỗi:', *failures, '']
     lines += [f'Hermes: {reuse_text(current)}',
               f"Học mới: {', '.join(fresh) if fresh else 'chưa có'}",
-              f'Hiệu quả: {effect_text(measured)}']
+              f'Hiệu quả: {effect_text(measured)}', *ai_lines(current)]
+    if controlled(current):  # first of all, so it cannot be taken for an ordinary run
+        lines = [f"Lỗi giả lập có kiểm soát: {shorten(controlled(current))}", '', *lines]
     # two trailing spaces keep one line per fact when the Markdown is rendered
     return [f'{line}  ' if line and not line.startswith(('#', '- ')) else line for line in lines]
 
@@ -708,10 +821,12 @@ def report(current, runs, before, after, warnings, report_dir, summary, measured
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
     lines = [*short_block(current, runs, old, new, measured), '', DETAILS, '',
-             f"- Run: `{current['id']}` ({current['kind']}, AI điều khiển: {'có' if meta.get('ai_involved') else 'không'}, "
-             f"model calls: {meta.get('model_calls', 'không ghi')})",
+             f"- Run: `{current['id']}` ({current['kind']}, {'AI phục hồi' if 'ai_enabled' in meta else 'AI điều khiển'}: "
+             f"{'có' if meta.get('ai_involved') else 'không'}, "
+             f"model calls: {'Không rõ' if meta.get('model_calls_unknown') else meta.get('model_calls', 'không ghi')})",
              f"- Evidence: `{current['dir']}`",
              f"- Thiết bị: {json.dumps(meta.get('device'), ensure_ascii=False)}",
+             '- Lịch sử so sánh: không, run giả lập' if controlled(current) else
              f"- Lịch sử so sánh: {len(old['runs'])} run cũ hơn, cùng app và build"
              + (f" ({old['runs'][0]} .. {old['runs'][-1]})" if old['runs'] else ''), '']
     chosen = selection_info(current, old)
@@ -750,7 +865,7 @@ def report(current, runs, before, after, warnings, report_dir, summary, measured
             o = obs[name]
             lines += [f'#### `{name}`: {o["status"]}', '', f"- Thông báo: {o['message']}"]
             sig = o['signature']
-            if sig:
+            if sig and sig['id'] in new['failures']:  # a controlled run's failure has no history
                 seen = new['failures'][sig['id']]['runs']
                 upto = seen  # this run and older ones only
                 lines += [f"- Danh tính `{sig['id']}` ({sig['kind']}): {sig['text']}",

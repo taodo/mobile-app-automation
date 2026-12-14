@@ -25,3 +25,11 @@ python scripts\learn.py --run <run folder> [--runs <runs root>] [--out <output r
 
 Test fixture (không phải bằng chứng về app):
 `.venv\Scripts\python.exe -m pytest hermes\tests --rootdir . -p no:cacheprovider`
+
+## Partial runs (`-Suite`, `-Case`, `-Filter`)
+
+`run.json` records `selected_tests`, `selected_case_ids` and `executed_case_ids`. A history test that was not
+selected is left out of the comparison: it is not missing, fixed or regressed, and a later full run compares it
+with its last older result. Runs without this metadata count as full runs. Test function names stay the history
+identity; knowledge stays per app and per build (APK SHA-256 read from the installed package).
+

@@ -42,8 +42,12 @@ def parse_badging(text):
     if not package:
         raise SetupError('aapt2 reported no package identity.')
     min_sdk = re.search(r"^(?:minSdkVersion|sdkVersion):'(\d+)'", text, re.M)
-    return {'package': package[1], 'version_code': package[2], 'version_name': package[3],
-            'min_sdk': int(min_sdk[1]) if min_sdk else 1}
+    native = re.search(r"^native-code: (.+)$", text, re.M)
+    found = {'package': package[1], 'version_code': package[2], 'version_name': package[3],
+             'min_sdk': int(min_sdk[1]) if min_sdk else 1}
+    if native:  # absent: no native code, runs on any ABI
+        found['abis'] = re.findall(r"'([^']+)'", native[1])
+    return found
 
 
 def inspect(path):
@@ -122,6 +126,11 @@ def install(config, adb, path=None, mode='default'):
     api = int(adb('shell', 'getprop', 'ro.build.version.sdk').strip())
     if found['min_sdk'] > api:
         raise SetupError(f"APK needs API {found['min_sdk']}, the emulator has API {api}.")
+    if found.get('abis'):  # checked here because a fresh install removes the old app before installing
+        supported = adb('shell', 'getprop', 'ro.product.cpu.abilist').strip().split(',')
+        if not set(found['abis']) & set(supported):
+            raise SetupError(f"APK has native code for {', '.join(found['abis'])}; "
+                             f"the emulator supports {', '.join(supported)}.")
     before = installed_version(adb, package)
     if mode == 'upgrade':
         if not before:

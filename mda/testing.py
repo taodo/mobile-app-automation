@@ -5,6 +5,7 @@ An app's tests/conftest.py needs only:
     from mda.testing import app_hooks, app_session
     pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_sessionfinish = app_hooks('<app_id>')
 """
+import json
 import os
 import subprocess
 from contextlib import contextmanager
@@ -13,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 from selenium.common.exceptions import WebDriverException
 
-from mda import device
+from mda import device, telemetry
 from mda import session as runs
 from mda.catalog import case_id
 from mda.config import ROOT, load
@@ -38,7 +39,7 @@ def app_hooks(app_id):
         run = runs.create_run(profile, 'replay', serial, adb, os.environ.get('MDA_RUN_DIR'))
         meta = run.read_meta()
         config.mda = SimpleNamespace(
-            profile=profile, serial=serial, adb=adb, run=run, results={},
+            profile=profile, serial=serial, adb=adb, run=run, results={}, timings={},
             build_key=f"{meta['apk_sha256']}|{meta['build']}",
             knowledge=runs.memory_root() / app_id / 'knowledge.json')
 
@@ -62,18 +63,42 @@ def app_hooks(app_id):
 def app_session(request):
     """Clean app data, a new crash window and a driver for one test. Yields what an adapter needs."""
     state, item = request.config.mda, request.node
-    device.reset(state.adb, state.profile['package'])
+    tele = _test_timing(item)
+    with tele.measure('reset_s'):
+        device.reset(state.adb, state.profile['package'])
     open_crash_window(state.adb)
     item.mda_crash_window = True
     record(state.run, 'replay', f"reset {state.profile['app_id']} app", test=item.name, actual='Success')
-    driver = device.connect(state.profile, state.serial)
+    with tele.measure('session_s'):
+        driver = device.connect(state.profile, state.serial)
     item.mda_driver = driver
     try:
+        try:
+            tele = telemetry.attach(driver, timing=tele)
+            if os.environ.get('MDA_HERMES', '').lower() != 'off':
+                with tele.own():
+                    from mda import knowledge
+
+                    tele.observer = knowledge.Observer(driver, tele, state.run, item.name, state.knowledge,
+                                                       state.build_key, state.profile['app_id'])
+        except Exception as error:
+            if not getattr(item, 'mda_hermes_setup_warned', False):
+                item.mda_hermes_setup_warned = True
+                with telemetry.protect('Hermes setup warning'):
+                    record(state.run, 'replay', 'hermes_warning', result='WARNING', test=item.name,
+                           message=f'{type(error).__name__}: {error}'[:300])
         yield SimpleNamespace(driver=driver, adb=state.adb, run=state.run, test=item.name, profile=state.profile,
                               knowledge=state.knowledge, build_key=state.build_key)
     finally:
         item.mda_driver = None
-        driver.quit()
+        with tele.measure('quit_s'):
+            driver.quit()
+
+
+def _test_timing(item):
+    if not hasattr(item, 'mda_timing'):
+        item.mda_timing = telemetry.Telemetry()
+    return item.mda_timing
 
 
 def _crash_of(item):
@@ -89,7 +114,13 @@ def _crash_of(item):
 
 def _report(item, call, report):
     state, phase = item.config.mda, report.when
-    if not state or (phase != 'call' and report.passed):
+    if not state:
+        return
+    with telemetry.protect('Telemetry pytest report'):
+        tele = _test_timing(item)
+        state.timings[item.name] = tele
+        tele.phase(report, call)
+    if phase != 'call' and report.passed:
         return
     status, message, crash = 'PASS', None, ''
     if report.skipped:
@@ -125,3 +156,6 @@ def _finish(config, exitstatus):
         results = list(state.results.values())
         state.run.meta(finished_at=now(), pytest_exit=int(exitstatus), **runs.executed_meta(results))
         save_summary(state.run, results)
+        with telemetry.protect('Telemetry timing file'):
+            timings = {name: tele.data() for name, tele in state.timings.items()}
+            (state.run.dir / 'timing.json').write_text(json.dumps({'tests': timings}, indent=2), encoding='utf-8')

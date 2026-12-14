@@ -24,6 +24,10 @@ powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\script
 # see the screen: ... -ShowWindow
 ```
 
+Hermes runs by itself on every run: it learns screen-ready markers, reuses and checks them, and prints a short
+summary (also at the top of `evidence\report.md`): what was reused, rejected and learned, duration, retries and a
+comparison. No key, no model call, nothing to configure. Details: `docs/HERMES.md`.
+
 ### Selection and install flags
 
 | Flags | Result |

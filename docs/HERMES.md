@@ -25,7 +25,8 @@ Mọi app dùng chung, không cần sửa test hay adapter: `mda/knowledge.py` n
 2. **Học.** Learner chọn một element của chính app, có ở mọi màn "sau" và không có ở màn "trước" (run đầu tiên quan sát
    được bước đó quyết định). Không tìm được thì không tạo candidate.
 3. **Áp dụng.** Run sau, ngay trước lần bấm kế tiếp, kiểm marker một lần, không chờ thêm. Ghi `apply_knowledge`.
-4. **Đánh giá.** `PASS` cộng một check/test đạt sau đó thì candidate là `verified`. `NOT_MET` thì ngừng dùng ngay trong
+4. **Đánh giá.** `PASS` cộng một check/test đạt sau đó thì candidate là `verified` (nghĩa là marker có mặt và test
+   chạy tiếp được; không chứng minh marker làm test nhanh hơn hay ổn định hơn). `NOT_MET` thì ngừng dùng ngay trong
    run đó và ở mọi run sau. `ERROR` (lỗi lúc tra cứu) không thăng cũng không loại. Test luôn chạy tiếp theo cách thường;
    Hermes không bấm lại và không đổi verdict.
 

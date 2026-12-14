@@ -160,7 +160,7 @@ def test_unfamiliar_app_is_observed_learned_applied_and_verified(tmp_path):
     result, summary, _ = analyse(tmp_path, second)
     used, = memory(tmp_path)['candidates'][candidate['id']]['applications']
     assert used == {'run_id': second.id, 'seq': applied['seq'], 'test': TEST, 'result': 'PASS', 'verified': True}
-    assert '1 lần được check/test PASS sau đó xác nhận' in summary[0]
+    assert '1 lần marker xuất hiện' in summary[0]
 
     analysis_files = lambda: [p.read_bytes() for p in sorted((tmp_path / 'out').rglob('*')) if p.is_file()]
     before = analysis_files()
@@ -278,11 +278,45 @@ def test_damaged_history_and_timing_are_tolerated(tmp_path):
     assert sum('broken' in w or 'a-list' in w or 'timing.json' in w for w in result['warnings']) == 3
 
 
-def test_main_prints_the_hermes_lines_before_the_report_path(tmp_path, capsys):
+def test_main_prints_the_short_block_before_the_report_path(tmp_path, capsys):
     run = write_run(tmp_path / 'runs')
     assert learn.main(['--run', str(run.dir), '--runs', str(tmp_path / 'runs'), '--out', str(tmp_path / 'out')]) == 0
     printed = capsys.readouterr().out.strip().splitlines()
-    assert printed[0] == 'Hermes:' and len(printed) == 7 and printed[-1].startswith('Report: ')
+    assert printed[0] == f'# {APP} 9.1 (4): 1 case' and printed[-1].startswith('Report: ')
+    assert printed[2:-1] == [
+        'Kết quả: 1 chạy | 1 PASS | 0 lỗi sản phẩm | 0 lỗi khác (ERROR/thiếu kết quả)',
+        'Thời gian: 20s | Gọi AI: không ghi',
+        'Hermes: không dùng lại chỉ dấu màn hình nào',
+        'Học mới: chưa có',
+        'Hiệu quả: chưa chứng minh nhanh hơn hay ít retry hơn']
+    report = next((tmp_path / 'out').rglob('report-*.md')).read_text(encoding='utf-8')
+    assert report.index(printed[-2]) < report.index(learn.DETAILS)
+
+
+def test_short_block_lists_failures_and_never_credits_a_marker_with_a_later_check(tmp_path):
+    steps = [APPLIED, {**APPLIED, 'candidate': 'ready-y', 'result': 'NOT_MET'},
+             {'action': 'check', 'result': 'PASS', 'test': TEST, 'check': 'later'}]
+    run = write_run(tmp_path / 'runs', steps=steps, status='FAIL_PRODUCT', selected=[TEST, 'test_gone'])
+    run.meta(selected_case_ids=['O-1', 'O-2'], model_calls=0)
+    save_summary(run, [{'test': TEST, 'case': 'O-1', 'status': 'FAIL_PRODUCT', 'message': 'pear ' * 80}])
+    _, _, report = analyse(tmp_path, run)
+    block = report.split(learn.DETAILS)[0]
+    assert block.startswith(f'# {APP} 9.1 (4): O-1, O-2') and '1 chạy | 0 PASS | 1 lỗi sản phẩm | 1 lỗi khác' in block
+    assert '- O-1: FAIL, mới: pear' in block and 'test_gone: KHÔNG CÓ KẾT QUẢ, thiếu kết quả' in block
+    assert max(map(len, block.splitlines())) < 250
+    assert 'dùng lại 2 chỉ dấu màn hình: 1 có mặt đúng lúc, 1 không (đã ngừng dùng)' in block
+    assert 'xác nhận' not in report
+
+
+def test_short_block_states_a_measured_effect_with_run_counts(tmp_path):
+    root = tmp_path / 'runs'
+    for value in (30, 31, 32):
+        write_run(root, seconds=value, failed_lookups=1)
+    for value in (80, 81, 82):
+        last = write_run(root, seconds=value, failed_lookups=1, steps=[APPLIED])
+    block = analyse(tmp_path, last)[2].split(learn.DETAILS)[0]
+    assert 'Hiệu quả: thời gian kém hơn (3 run không dùng / 3 run có dùng kiến thức)' in block
+    assert 'retry' not in block and 'Thời gian: 1m 22s' in block
 
 
 # ---------- review findings ----------
@@ -393,7 +427,8 @@ def test_verified_status_needs_a_confirmed_application(tmp_path):
     run = write_run(tmp_path / 'runs', status='FAIL_PRODUCT', steps=[{**APPLIED, 'candidate': cid}])
     result, _, report = analyse(tmp_path, run)
     assert memory(tmp_path)['candidates'][cid]['status'] == 'candidate'
-    assert result['applied'][0]['verified'] is False and 'PASS, chưa xác nhận' in report
+    assert result['applied'][0]['verified'] is False
+    assert f'| `{cid}` | `None` | 1 | 0 | 0 | 0 |' in report and 'xác nhận' not in report
 
 
 @pytest.mark.parametrize('failure', [WebDriverException, InvalidSelectorException])

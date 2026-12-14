@@ -490,12 +490,11 @@ VERDICT_VI = {'improved': 'tốt hơn', 'worse': 'kém hơn', 'no_change': 'khô
 
 
 def hermes_summary(current, old, new, measured):
-    """The few lines QA reads first. Only what the runs' own evidence shows."""
+    """Hermes figures (analysis 'hermes' and the report details). Only what the runs' own evidence shows."""
     applied = [s for s in current['steps'] if s.get('action') == 'apply_knowledge']
     if applied:
         passed = [s for s in applied if s.get('result') == 'PASS']
-        reused = (f"{len(applied)} lần áp dụng kiến thức cũ: {len(passed)} lần marker xuất hiện, trong đó "
-                  f"{sum(held(current, s) for s in passed)} lần được check/test PASS sau đó xác nhận; "
+        reused = (f"{len(applied)} lần áp dụng kiến thức cũ: {len(passed)} lần marker xuất hiện, "
                   f"{sum(1 for s in applied if s.get('result') == 'NOT_MET')} lần không đạt")
         crashed = sum(1 for s in applied if s.get('result') == 'APP_CRASHED')
         reused += f'; {crashed} lần app crash khi đang kiểm (không tính cho kiến thức)' if crashed else ''
@@ -505,12 +504,7 @@ def hermes_summary(current, old, new, measured):
         reused = 'chưa có kiến thức nào được dùng trong run này'
     rejected = sorted({s.get('candidate') for s in applied if s.get('result') == 'NOT_MET'})
     retired = sum(c['status'] == 'ineffective' for c in new['candidates'].values())
-    candidates = [c for c in new['candidates'] if c not in old['candidates']]
-    steps = set(new['observed_steps']) - set(old['observed_steps'])
-    failures = [s for s, f in new['failures'].items() if s not in old['failures'] and current['id'] in f['runs']]
-    fresh = [f'{len(candidates)} candidate màn sẵn sàng'] if candidates else []
-    fresh += [f'{len(steps)} bước chuyển màn mới quan sát'] if steps else []
-    fresh += [f'{len(failures)} danh tính lỗi mới'] if failures else []
+    fresh = fresh_knowledge(old, new, current)
     seconds, times = duration(current), timing(current)
     took = f'{seconds:.0f} giây' if seconds is not None else 'chưa có'
     retries = (f"{times['failed_lookups']} lần tìm phần tử trượt, {times['wait_timeouts']} test hết giờ chờ"
@@ -567,15 +561,137 @@ def analysis(current, before, after, warnings):
     return result
 
 
-def aggregate_line(current):
-    """The RESULT line the runner printed for this run (result.txt); none for runs made without it."""
+def result_line(current):
+    """The RESULT line the runner printed for this run (result.txt); None for runs made without it."""
     path = current['dir'] / 'result.txt'
-    if not path.exists():
-        return []
-    return [f"- Tổng hợp của run (dòng runner đã in): `{path.read_text(encoding='utf-8-sig').strip()}`"]
+    return path.read_text(encoding='utf-8-sig').strip() if path.exists() else None
 
 
-def report(current, runs, before, after, warnings, report_dir, summary):
+# ---------- the short block QA reads first ----------
+DETAILS = '## Chi tiết kỹ thuật'
+CHANGE_VI = {'repeated_failure': 'lặp lại', 'new_failure': 'mới', 'changed_failure': 'đổi biểu hiện',
+             'inconclusive': 'chưa kết luận', 'missing_result': 'thiếu kết quả'}
+MAX_CASE_IDS, MAX_MESSAGE = 8, 200
+
+
+def clock(seconds):
+    if seconds is None:
+        return 'chưa có'
+    minutes, secs = divmod(round(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return ' '.join(f'{v}{unit}' for v, unit in ((hours, 'h'), (minutes, 'm')) if v) + \
+        (' ' if hours or minutes else '') + f'{secs}s'
+
+
+def shorten(text):
+    text = ' '.join(str(text).split())
+    half = (MAX_MESSAGE - 5) // 2  # keep both ends: what was expected and what was observed
+    return text if len(text) <= MAX_MESSAGE else f'{text[:half]} ... {text[-half:]}'
+
+
+def reuse_text(current):
+    """Marker presence only: a later passing check is a different fact and says nothing about the marker."""
+    results = {}
+    for s in current['steps']:
+        if s.get('action') == 'apply_knowledge':
+            results.setdefault(s.get('candidate'), []).append(s.get('result'))
+    if not results:
+        return 'không dùng lại chỉ dấu màn hình nào'
+    missed = sum('NOT_MET' in r for r in results.values())
+    present = sum(all(x == 'PASS' for x in r) for r in results.values())
+    other = len(results) - missed - present
+    text = f'dùng lại {len(results)} chỉ dấu màn hình: {present} có mặt đúng lúc, {missed} không'
+    text += ' (đã ngừng dùng)' if missed else ''
+    return text + (f', {other} không kiểm được (app crash/lỗi driver)' if other else '')
+
+
+def effect_text(measured):
+    found = [f"{label} {VERDICT_VI[measured[m]['verdict']]} ({len(measured[m]['without'])} run không dùng / "
+             f"{len(measured[m]['with'])} run có dùng kiến thức)"
+             for m, label in (('duration_s', 'thời gian'), ('failed_lookups', 'retry'))
+             if measured[m]['verdict'] in ('improved', 'worse')]
+    if not found:
+        return 'chưa chứng minh nhanh hơn hay ít retry hơn'
+    differ = '; lưu ý verdict hai nhóm khác nhau' if measured['verdict_changes'] else ''
+    return '; '.join(found) + differ
+
+
+def fresh_knowledge(old, new, current):
+    candidates = [c for c in new['candidates'] if c not in old['candidates']]
+    steps = set(new['observed_steps']) - set(old['observed_steps'])
+    failures = [s for s, f in new['failures'].items() if s not in old['failures'] and current['id'] in f['runs']]
+    fresh = [f'{len(candidates)} candidate màn sẵn sàng'] if candidates else []
+    fresh += [f'{len(steps)} bước chuyển màn mới quan sát'] if steps else []
+    fresh += [f'{len(failures)} danh tính lỗi mới'] if failures else []
+    return fresh
+
+
+def short_block(current, runs, old, new, measured):
+    meta = current['meta']
+    obs, names, rows = compare_run(current, old)
+    if current['kind'] == 'replay':  # asked for, no result and no history: the comparison cannot list it
+        unseen = sorted(set(meta.get('selected_tests') or []) - set(names))
+        names, rows = names + unseen, {**rows, **{n: {'code': 'missing_result'} for n in unseen}}
+    case_of = {i['test']: i.get('case') for r in sorted(runs, key=lambda r: r['started'])
+               if r['started'] <= current['started'] for i in r['summary'] or [] if i.get('case')}
+    ids = meta.get('selected_case_ids') or [case_of[t] for t in obs if t in case_of]
+    if not ids or len(ids) > MAX_CASE_IDS:
+        scope = f'{len(ids) or len(names)} case'
+    else:
+        scope = ', '.join(map(str, ids))
+    calls = meta.get('model_calls', 0 if meta.get('ai_involved') is False else 'không ghi')
+    failures = []
+    if current['kind'] == 'replay':
+        statuses = [o['status'] for o in obs.values()]
+        passed, failed, errors = (statuses.count(x) for x in ('PASS', 'FAIL_PRODUCT', 'ERROR_INCONCLUSIVE'))
+        skipped, missing = statuses.count('SKIPPED'), sum(1 for n in names if n not in obs)
+        verdicts = (f'Kết quả: {passed + failed + errors} chạy | {passed} PASS | {failed} lỗi sản phẩm | '
+                    f'{errors + missing} lỗi khác (ERROR/thiếu kết quả)' + (f' | {skipped} SKIPPED' if skipped else ''))
+        for name in names:
+            o = obs.get(name)
+            if o and o['status'] == 'PASS':
+                continue
+            sig = o and o['signature']
+            message = sig['text'] if sig and sig['kind'] == 'crash' else o and o['message']
+            verdict = {None: 'KHÔNG CÓ KẾT QUẢ', 'FAIL_PRODUCT': 'FAIL', 'ERROR_INCONCLUSIVE': 'ERROR'}
+            status = o['status'] if o else None
+            line = f"- {case_of.get(name) or name}: {verdict.get(status, status)}, {CHANGE_VI[rows[name]['code']]}"
+            failures.append(line + (f': {shorten(message)}' if message else ''))
+    else:
+        verdicts = 'Kết quả: run exploratory, không có verdict pytest'
+    runner = result_line(current)
+    fresh = fresh_knowledge(old, new, current)
+    lines = [f"# {current['app_id']} {current['build']}: {scope}", '', verdicts,
+             *([f'Runner: `{runner}`'] if runner else []),
+             f'Thời gian: {clock(duration(current))} | Gọi AI: {calls}']
+    if failures:
+        lines += ['', 'Lỗi:', *failures, '']
+    lines += [f'Hermes: {reuse_text(current)}',
+              f"Học mới: {', '.join(fresh) if fresh else 'chưa có'}",
+              f'Hiệu quả: {effect_text(measured)}']
+    # two trailing spaces keep one line per fact when the Markdown is rendered
+    return [f'{line}  ' if line and not line.startswith(('#', '- ')) else line for line in lines]
+
+
+def candidate_table(current):
+    """One row per candidate the runner used: how often its marker was there, and nothing about later checks."""
+    package = current['meta'].get('package')
+    used = {}
+    for s in current['steps']:
+        if s.get('action') == 'apply_knowledge':
+            used.setdefault((s.get('candidate'), s.get('marker')), []).append(s.get('result'))
+    if not used:
+        return ['Runner không dùng candidate nào trong run này.']
+    lines = ['| Candidate | Marker | Có mặt | Không đạt | App crash | Lỗi tra cứu |', '|---|---|---|---|---|---|']
+    for (cid, marker), results in used.items():
+        marker = str(marker).removeprefix(f'{package}:id/')
+        counts = ' | '.join(str(results.count(x)) for x in ('PASS', 'NOT_MET', 'APP_CRASHED', 'ERROR'))
+        lines.append(f'| `{cell(cid)}` | `{cell(marker)}` | {counts} |')
+    return lines + ['', '`Không đạt` = marker không xuất hiện, candidate bị ngừng dùng; app crash và lỗi tra cứu '
+                        'không tính cho candidate.']
+
+
+def report(current, runs, before, after, warnings, report_dir, summary, measured, knowledge_file):
     key = current['build_key']
     old = before['builds'].get(key, EMPTY)
     new = after['builds'][key]
@@ -591,8 +707,7 @@ def report(current, runs, before, after, warnings, report_dir, summary):
 
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
-    lines = [f"# Hermes report: {current['app_id']} {current['build']}", '',
-             '## Hermes', '', *[f'- {line}' for line in summary], '',
+    lines = [*short_block(current, runs, old, new, measured), '', DETAILS, '',
              f"- Run: `{current['id']}` ({current['kind']}, AI điều khiển: {'có' if meta.get('ai_involved') else 'không'}, "
              f"model calls: {meta.get('model_calls', 'không ghi')})",
              f"- Evidence: `{current['dir']}`",
@@ -605,6 +720,8 @@ def report(current, runs, before, after, warnings, report_dir, summary):
                       f"- Case đã chạy: {', '.join(map(str, chosen['executed_case_ids'] or [])) or '-'}",
                       f"- Không được chọn trong run này (không so sánh): {len(chosen['not_selected_tests'])} test", '']
 
+    lines += ['### Hermes', '', *[f'- {line}' for line in summary], '']
+
     if current['kind'] == 'replay':
         if not obs:
             lines += [f"**Run này không chạy được test nào (pytest_exit={meta.get('pytest_exit')}): không có verdict "
@@ -612,10 +729,11 @@ def report(current, runs, before, after, warnings, report_dir, summary):
         def count(*codes):
             return sum(1 for r in rows.values() if r['code'] in codes)
         statuses = [o['status'] for o in obs.values()]
-        lines += ['## Kết luận', '',
+        runner = result_line(current)
+        lines += ['### Kết luận', '',
                   f"- Verdict pytest của run này: **{statuses.count('PASS')} PASS, {statuses.count('FAIL_PRODUCT')} FAIL, "
                   f"{statuses.count('ERROR_INCONCLUSIVE')} ERROR, {statuses.count('SKIPPED')} SKIPPED**",
-                  *aggregate_line(current),
+                  *([f'- Tổng hợp của run (dòng runner đã in): `{runner}`'] if runner else []),
                   f"- So với lịch sử: {count('still_passing')} tiếp tục PASS, {count('repeated_failure')} lỗi lặp lại, "
                   f"{count('new_failure')} lỗi mới, {count('changed_failure')} đổi biểu hiện, "
                   f"{count('now_passing')} trước fail nay pass, {count('first_seen_pass')} pass lần đầu, "
@@ -626,11 +744,11 @@ def report(current, runs, before, after, warnings, report_dir, summary):
             refs = ', '.join(dict.fromkeys(r['run_id'] for r in rows[name]['refs'])) or '-'
             status = obs[name]['status'] if name in obs else '(vắng mặt)'
             lines.append(f"| `{cell(name)}` | {status} | {cell(rows[name]['text'])} | {refs} |")
-        lines += ['', '## Từng lỗi', '']
+        lines += ['', '### Từng lỗi', '']
         failed = [n for n in names if n in obs and obs[n]['status'] != 'PASS']
         for name in failed:
             o = obs[name]
-            lines += [f'### `{name}`: {o["status"]}', '', f"- Thông báo: {o['message']}"]
+            lines += [f'#### `{name}`: {o["status"]}', '', f"- Thông báo: {o['message']}"]
             sig = o['signature']
             if sig:
                 seen = new['failures'][sig['id']]['runs']
@@ -651,14 +769,14 @@ def report(current, runs, before, after, warnings, report_dir, summary):
             lines += ['Không có lỗi trong run này.' if obs else 'Không có test nào chạy, nên không biết có lỗi hay không.',
                       '']
     else:
-        lines += ['## Quan sát từ run exploratory (không phải verdict pytest)', '']
+        lines += ['### Quan sát từ run exploratory (không phải verdict pytest)', '']
         mine = [e for e in new['exploratory'] if e['run_id'] == current['id']]
         lines += [f"- [{e['type']}] nguồn {e['source']} {current['id']}"
                   + (f" step {e['seq']}" if e.get('seq') else f" file {link(current['id'], e['file'])}")
                   + f": {e['text']}" for e in mine] or ['Run này không có note hoặc crash log.']
         lines.append('')
 
-    lines += ['## Kiến thức mới rút ra từ run này', '']
+    lines += ['### Kiến thức mới rút ra từ run này', '']
     learned = []
     for cid, c in new['candidates'].items():
         if cid not in old['candidates'] and c['source_run'] == current['id']:
@@ -680,42 +798,17 @@ def report(current, runs, before, after, warnings, report_dir, summary):
                        + ', '.join(f'`{x.split(":id/")[-1] if x.startswith("id=") else x}`' for x in fresh[:12]) + (' ...' if len(fresh) > 12 else ''))
     lines += learned or ['Không có gì mới để học từ run này (không candidate, lỗi hay locator nào chưa biết).']
 
-    lines += ['', '## Kiến thức cũ đã được runner dùng trong run này', '']
-    used = [s for s in current['steps'] if s.get('action') == 'apply_knowledge']
-    if used:
-        lines += ['| Test | Step seq | Candidate (run nguồn) | Hậu điều kiện | Assertion nghiệp vụ ngay sau |',
-                  '|---|---|---|---|---|']
-        for s in used:
-            follow = next((x for x in current['steps'] if x.get('test') == s.get('test') and x.get('seq', 0) > s['seq']
-                           and x.get('action') in ('check', 'test_end')), None)
-            if follow and follow['action'] == 'check':
-                after_text = (f"seq {follow['seq']} `{follow.get('check')}` expected {follow.get('expected')!r}, "
-                              f"actual {follow.get('actual')!r}: {follow['result']}")
-            elif follow:
-                after_text = f"không chạy tới assertion; test kết thúc {follow['result']}"
-            else:
-                after_text = 'không chạy tới assertion'
-            lines.append(f"| `{cell(s.get('test'))}` | {s['seq']} | `{s.get('candidate')}` marker `{s.get('marker')}` "
-                         f"({s.get('source_run')}) | {s['result']}, {'đã xác nhận' if held(current, s) else 'chưa xác nhận'} | "
-                         f"{cell(after_text)} |")
-        lines += ['', '`PASS` = marker xuất hiện; `APP_CRASHED` = app crash khi đang chờ (không tính vào candidate); '
-                      '`NOT_MET` = marker không xuất hiện, candidate bị ngừng dùng.',
-                  '`ERROR` = không tra được marker (lỗi driver), không tính cho candidate.',
-                  '`đã xác nhận` = marker xuất hiện và sau đó test đạt một check hoặc kết thúc PASS.']
-    else:
-        lines.append('Runner không dùng candidate nào trong run này.')
+    lines += ['', '### Kiến thức cũ đã được runner dùng trong run này', '', *candidate_table(current)]
 
-    lines += ['', '## Candidate đang lưu cho build này', '']
-    lines += [f"- `{c['id']}` {c['status']}: `{c['step']}` -> `{c['marker']}`, học từ {c['source_run']}, "
-              f"{sum(1 for a in c['applications'] if a['result'] == 'PASS')} lần áp dụng đạt, "
-              f"{sum(1 for a in c['applications'] if a.get('verified'))} lần được xác nhận"
-              for c in new['candidates'].values()] or ['Chưa có.']
+    statuses = [c['status'] for c in new['candidates'].values()]
+    counts = ', '.join(f'{statuses.count(x)} {x}' for x in sorted(set(statuses))) or 'chưa có'
+    lines += ['', '### Candidate đang lưu cho build này', '', f'- {counts}', f'- Chi tiết: `{knowledge_file}`']
     notes = [e for e in old['exploratory'] if e['type'] == 'BUG']
     if notes and current['kind'] == 'replay':
-        lines += ['', '## Ghi chú exploratory có trước run này (AI điều khiển, chỉ để tham khảo)', '']
+        lines += ['', '### Ghi chú exploratory có trước run này (AI điều khiển, chỉ để tham khảo)', '']
         lines += [f"- {e['run_id']} step {e['seq']}: {e['text']}" for e in notes]
     if warnings:
-        lines += ['', '## Cảnh báo khi phân tích', ''] + [f'- {w}' for w in warnings]
+        lines += ['', '### Cảnh báo khi phân tích', ''] + [f'- {w}' for w in warnings]
     return '\n'.join(lines) + '\n'
 
 
@@ -756,11 +849,12 @@ def analyse(run_dir, runs_root, out_root):
     key = current['build_key']
     summary = hermes_summary(current, before['builds'].get(key, EMPTY), upto['builds'][key], result['effectiveness'])
     result['hermes'] = summary
-    text = report(current, runs, before, upto, warnings, report_dir, summary)
+    shared = (summary, result['effectiveness'], memory)
+    text = report(current, runs, before, upto, warnings, report_dir, *shared)
     write(memory,
           json.dumps(everything, indent=2, ensure_ascii=False) + '\n')
     write(report_dir / f"analysis-{current['id']}.json", json.dumps(result, indent=2, ensure_ascii=False) + '\n')
-    write(out / 'evidence' / 'report.md', report(current, runs, before, upto, warnings, out / 'evidence', summary))
+    write(out / 'evidence' / 'report.md', report(current, runs, before, upto, warnings, out / 'evidence', *shared))
     write(report_dir / f"report-{current['id']}.md", text)
     return report_dir / f"report-{current['id']}.md", summary
 
@@ -772,11 +866,12 @@ def main(argv=None):
     parser.add_argument('--out', default=ROOT, help='root for memory/ and evidence/reports/')
     args = parser.parse_args(argv)
     try:
-        path, summary = analyse(args.run, args.runs, args.out)
+        path, _ = analyse(args.run, args.runs, args.out)
+        block = path.read_text(encoding='utf-8').split(f'\n{DETAILS}\n')[0]
     except Exception as err:  # QA must see that there is no analysis, not a stale report
         print(f'HERMES ANALYSIS NOT COMPLETED: {type(err).__name__}: {err}', file=sys.stderr)
         return 2
-    print('Hermes:', *summary, sep='\n  ')
+    print(*(line.rstrip() for line in block.strip().splitlines()), sep='\n')
     print(f'Report: {path}')
     return 0
 

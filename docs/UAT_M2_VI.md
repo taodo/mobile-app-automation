@@ -9,7 +9,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 $run = ".\scripts\run_tests.ps1"
 ```
 
-Lưu ý: kết thúc mỗi run có vài dòng `Hermes:`. Bản đầy đủ ở `evidence\report.md`, mục `## Hermes` nằm ngay đầu.
+Cuối mỗi run có một khối ngắn: kết quả, thời gian, số lần gọi AI, lỗi (nếu có) và một dòng Hermes. Cùng khối đó nằm
+đầu `evidence\report.md`; chi tiết ở mục `## Chi tiết kỹ thuật` bên dưới.
 
 ```powershell
 notepad evidence\report.md
@@ -21,15 +22,15 @@ notepad evidence\report.md
 & $run -App banking -Case BANK-001; "exit $LASTEXITCODE"
 ```
 
-Mong đợi: PASS, exit 0, `0 lần không đạt`, dòng `Dùng lại:` có số lần áp dụng lớn hơn 0.
+Mong đợi: PASS, exit 0, `Gọi AI: 0`, dòng `Hermes: dùng lại N chỉ dấu màn hình: N có mặt đúng lúc, 0 không`.
 
 Trên máy này Hermes đã học từ các run kiểm chứng, nên lần đầu của bạn đã dùng lại được. Run nguồn của từng kiến thức
-ghi ở mục "Candidate đang lưu cho build này" (`học từ <run id>`). Bảng "Kiến thức cũ đã được runner dùng" cho biết mỗi
-lần áp dụng và check nghiệp vụ ngay sau đó.
+nằm trong `memory\banking\knowledge.json`; bảng trong "Chi tiết kỹ thuật" cho biết mỗi chỉ dấu được dùng bao nhiêu lần
+và có mặt hay không. "Có mặt" không có nghĩa là test nhanh hơn: dòng `Hiệu quả` nói riêng điều đó.
 
 ## 2. Đánh giá hiệu quả
 
-Dòng `So sánh:` chỉ nói "nhanh hơn" hoặc "chậm hơn" khi có từ 3 run mỗi phía và khác biệt rõ. "chưa đủ dữ liệu" hoặc
+Dòng `Hiệu quả:` chỉ nói "nhanh hơn" hoặc "chậm hơn" khi có từ 3 run mỗi phía và khác biệt rõ. "chưa đủ dữ liệu" hoặc
 "không đổi rõ rệt" là kết quả đúng, không phải lỗi.
 
 ## 3. Regression
@@ -52,4 +53,4 @@ run thứ hai không dùng lại marker đó nữa.
 
 ## Ghi kết quả
 
-Báo lại: từng lệnh ở mục 1 và 3 đúng mong đợi hay không, và phần `## Hermes` của report có đọc hiểu được không.
+Báo lại: từng lệnh ở mục 1 và 3 đúng mong đợi hay không, và khối kết quả ở đầu report có đọc hiểu được không.

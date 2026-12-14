@@ -1,7 +1,20 @@
 # Handover M2: Hermes Learn & Improve
 
-Status: **M2_READY_FOR_OWNER_UAT** (2026-12-14). Local branch `feature/m2-hermes-learn-improve`, from the integrated
+Status: **accepted by the owner** after UAT run `20261214T0835145098344Z-replay`, with the closure below (2026-12-14). Local branch `feature/m2-hermes-learn-improve`, from the integrated
 M1 revision `c48ad40`. Not pushed, not merged, not released. M3 not started. Owner steps: `docs/UAT_M2_VI.md`.
+
+## Owner closure (2026-12-14)
+
+- Report: a short block first (cases, PASS / product failure / other counts, duration, AI calls, failures with new or
+  recurring, one Hermes line), everything else under `## Chi tiết kỹ thuật`, one row per marker used. The console
+  prints the same block. Checked on BANK-001 (preview of the owner's run) and a real BANK-003 run
+  `20261214T0911308849700Z-replay` (FAIL, recurring, exit 1).
+- Wording: marker presence, a later passing check and an execution improvement are reported as three separate facts;
+  "verified" means only the first two.
+- App independence: the Sauce `open_product` knowledge call lives in `apps/saucelabs/pages.py`; `mda/knowledge.py`
+  takes the step name as a parameter. No app identity in `mda/` or `scripts/` logic (the M1 default app and a comment
+  aside). Nothing removed.
+- 247 offline tests.
 
 ## Implementation
 

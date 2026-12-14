@@ -1,0 +1,94 @@
+# Mobile App Automation — Roadmap v1.0
+
+Owner scope, 2026-12-14. Read this file before picking work. Use PROGRESS.md for current execution evidence and docs/HANDOVER.md for the overnight baseline. If a task goes beyond the current milestone, flag it to the owner before expanding scope.
+
+## Outcome
+
+A QA engineer can onboard an Android app, add cases from QA requirements or exploratory evidence, and replay selected regression tests on subsequent builds. Appium and pytest execute the checks. Optional API-backed AI helps discovery and recovery. Optional personas vary the test strategy. Hermes learns from every run, including deterministic runs with zero model calls. Business expectations come from QA requirements or independent checks. Learning must never turn an observed defect into an expected result.
+
+## Starting point and order
+
+| Milestone | State at handover | Exit evidence |
+| --- | --- | --- |
+| M0 Exploratory and replay | Tested locally, source uploaded, owner UAT pending | Sauce evidence linked to five repeatable pytest cases |
+| M1 Reusable runner | **Active** — shared runner demonstrated on two apps | Suite and case selection, additional QA cases, APK and upgrade checks below |
+| M2 Hermes | Partial implementation already integrated locally | Learn, apply, evaluate and retire unsuitable knowledge |
+| M3 Optional AI | Planned after M1 and M2 | Verified fallback and deterministic reuse |
+| M4 Optional personas | Planned after M3 | Distinct checks and evidence per strategy |
+| M5 Assisted onboarding | Planned after M4 | Discover, export and replay an app from a clean profile |
+| M6 End-to-end validation | Planned after M5 | Owner UAT and release decision |
+
+The latest local handover used Android 13 / API 33. Both replays used zero model calls.
+
+- Sauce Labs 2.2.0 (25), run 20261213T1532595730272Z-replay. Two passes, three recurring product failures (quantity 1 became 10, crashes at positions 2 and 7), exit 1.
+- BankAppDemo 1.0 (1), run 20261213T1536531907020Z-replay. Two passes (transfer and cancellation), exit 0.
+- Hermes recognized recurring failures and applied a learned cartBt readiness marker on Sauce. Banking application of knowledge and rejection of a stale marker on an emulator remain unverified. No speed improvement was demonstrated.
+
+## M1 — Reusable Android automation
+
+Complete and validate M1 before starting new M2 work. Reuse the existing PowerShell runner, app adapters, pytest fixtures, evidence and learner. Preserve existing command defaults. The following flags are M1 targets until verified.
+
+### M1.1–M1.2 Shared execution and app profiles
+
+- [x] One runner starts the emulator, installs the configured APK, starts Appium, runs pytest and calls the learner for both apps.
+- [ ] Resolve package, pinned APK/hash, suite locations, defaults and app-specific settings consistently from app configuration. Keep business actions and assertions in the appropriate adapter. Avoid a framework rewrite or moving files solely for layout.
+- [ ] Preserve existing Sauce and banking commands, -Filter, -ShowWindow and -AppiumPort. Keep exit 0 for all pass, 1 for test failures and 2 for setup failure or no runnable tests.
+
+### M1.3 APK lifecycle
+
+- [ ] Support -Apk for an explicit compatible APK. Keep default builds hash-pinned. Validate file, expected app identity and compatibility before modifying the app. Verify installed package, version name and code before tests. Record the actual input SHA-256 and build throughout evidence, reports and memory.
+- [ ] Support explicit fresh install and upgrade on the selected test emulator. Scope cleanup to the selected demo. Never silently uninstall on an upgrade error. Keep normal regression test isolation.
+- [ ] Demonstrate upgrade with two compatible, differently versioned APKs and persistent test data. Seed data in the older build and assert it survives on the newer build before any test reset. A same-version reinstall is a separate check. If a compatible pair is unavailable, record the blocker and leave this criterion open.
+
+### M1.4 Multi-app execution
+
+- [x] Two apps replay through scripts/run_tests.ps1 with separate evidence and memory on the overnight baseline.
+- [ ] On final code, run Sauce then banking on the same emulator, retaining crash-dialog isolation. Verify app/build attribution and zero model calls. Report any baseline change with evidence.
+
+### M1.5 Suite and case selection
+
+- [ ] Add -Suite and -Case (stable exact ID, including parameterized cases). Keep the existing defaults of purchase for Sauce and transfer for banking. Support -Suite all for the selected app and show available suites and case IDs through a documented command.
+- [ ] Validate selection before app installation or reset. Unknown, empty, incompatible or ambiguous selections must produce a clear error and exit 2. Document filter combinations. Never silently expand a selection.
+- [ ] Record selected versus executed cases. Deliberately unselected cases must not become missing results, fixes or regressions in Hermes. Preserve historical identities of the seven existing cases.
+
+### M1.6 Add QA-authored cases to an onboarded app
+
+Use a separate banking transfer_validation suite. Reuse the current app profile and existing actions. Trace each test to its case ID, preconditions, input, steps, expected result and source or explicit QA assumption.
+
+| ID | Scenario | Check |
+| --- | --- | --- |
+| BANK-003 | Confirm again after a completed transfer | Check for duplicate postings on both sides |
+| BANK-004 | Zero amount | Check validation, balances and histories |
+| BANK-005 | Negative amount | Check input handling and absence of unintended postings |
+| BANK-006 | Amount above available balance | Check behavior against the applicable overdraft rule |
+| BANK-007 | Exact available balance | Check the boundary with applicable fees and balance rules |
+| BANK-008 | Restart after a successful transfer | Verify both balances and matching history survive restart |
+
+- [ ] Explore these cases against the local demo. Establish the expected behavior independently. Record unresolved rules as open questions. If the UI prevents an action, assert only what was exercised. Report observed defects as failures.
+- [ ] Execute the new suite alone, one exact case, both original defaults and all banking cases. Verify selection, evidence and repeatability with AI off. Include negative selection checks and an APK mismatch check. Distinguish fixtures from emulator observations.
+- [ ] Update README and PROGRESS with actual commands, results, outstanding criteria, integration target and tested revision. Git baseline already exists on GitHub. Reconcile the local folder with it before editing.
+
+## M2 — Hermes Learn & Improve
+
+- Learn from exploratory, deterministic, failed, inconclusive and recovered runs. Maintain app/build isolation and idempotent re-analysis. Preserve business verdicts and distinguish new, recurring, changed, resolved and incomplete results.
+- Trace knowledge from observation to use, verify the postcondition, evaluate retries, timing or reliability, and disable stale knowledge. Show a controlled rejection and safe fallback. Validate the remaining banking and stale-marker gaps. Claim improvement only when supported by comparable runs.
+
+## M3 — Optional API-backed AI and recovery
+
+Follow the slot automation reference for opt-in provider/model selection (OpenAI and Anthropic), environment credentials, call limits, timeout and usage reporting. AI off must work without a key. Try deterministic actions and verified alternatives first. Bound AI suggestions to the intended action, verify the result and record the evidence. Demonstrate a controlled locator change, successful recovery, subsequent zero-call reuse, unavailable API handling and preservation of genuine failures.
+
+## M4 — Optional personas
+
+Default standard regression. Support perfectionist (UI integrity), diligent (business rules and boundaries), chaotic (interruption and recovery), and all. Reuse the same executor. Show distinct actions or assertions and per-persona evidence with AI disabled. Preserve QA expectations.
+
+## M5 — Assisted onboarding and new cases
+
+Given an APK, charter and required demo data, discover screens and actions, export readable app mappings and pytest cases, identify expectations that need QA input, and replay from a clean state with AI off. Demonstrate one verified flow from a blank profile, isolated from existing knowledge. Support additional QA-authored cases on an existing profile without repeating full discovery.
+
+## M6 — Validation and release
+
+Validate existing and fresh profiles, compatible APK changes, app separation, selected suites, AI on/off, persona selection, recovery, recurring defects and Hermes reuse through the normal runner. Supply reproducible commands and evidence. Track IMPLEMENTED, TESTED, REVIEWED, INTEGRATED, UAT_APPROVED and RELEASED separately. Identify unmerged work and dependencies. Owner approval is required for merge, publish and release.
+
+## Scope boundary
+
+Windows, Android emulator, Appium/UiAutomator2, Python/pytest, local evidence and CLI. Keep project data and new tooling on D:. Exclude dashboards, cloud services, integrations, device farms, iOS, performance platforms and development of banking or e-commerce apps. Use existing evidence and proportional checks. Do not create extra milestones or change scope without owner approval.

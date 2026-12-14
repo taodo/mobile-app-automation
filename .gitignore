@@ -6,3 +6,20 @@
 _ref/
 apk/
 __pycache__/
+# Runtime output and learned memory: local only
+evidence/
+memory/
+.pytest_cache/
+*.pyc
+# APKs, keys and credentials
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+credentials*.json
+.claude/settings.local.json

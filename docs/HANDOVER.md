@@ -1,3 +1,5 @@
+> Bàn giao M1 (2026-12-14): `docs/HANDOVER_M1.md`. Phần dưới là baseline của đêm 2026-12-13.
+
 # Bàn giao sáng (chạy đêm 2026-12-13)
 
 ## 1. Lệnh chạy và report

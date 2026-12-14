@@ -21,6 +21,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import summary_check  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = 'saucelabs'  # runs recorded before app_id existed
 CONCLUSIVE = ('PASS', 'FAIL_PRODUCT')
@@ -55,7 +58,8 @@ def load_run(run_dir):
     run_id = meta.get('run_id') or run_dir.name
     return {
         'id': run_id, 'dir': run_dir, 'meta': meta, 'steps': steps,
-        'summary': read_json(run_dir / 'summary.json'),  # None: never written, []: no test ran
+        # None: never written, []: no test ran. An invalid one raises: this run is rejected, or skipped as history.
+        'summary': summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None,
         'app_id': meta.get('app_id') or DEFAULT_APP,
         'kind': meta.get('kind') or run_id.rsplit('-', 1)[-1],
         'started': start_time(meta, run_id),
@@ -92,6 +96,7 @@ def label_builds(runs):
 VOLATILE = [
     (r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?', '<time>'),
     (r'\d\d-\d\d \d\d:\d\d:\d\d\.\d+', '<time>'),
+    (r'\d{4}/\d\d/\d\d - \d\d:\d\d(?: [AP]M)?', '<time>'),  # date and time shown in list rows
     (r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', '<uuid>'),
     (r'@[0-9a-f]{5,16}\b', '@<obj>'),
     (r'\b0x[0-9a-f]+\b', '<hex>'),
@@ -127,8 +132,9 @@ def signature(run, item):
     """Stable identity of one failed test in one run."""
     test = item['test']
     crash_file = run['dir'] / f'crash-{test}.log'
-    check = next((s for s in reversed(run['steps']) if s.get('test') == test and s.get('action') == 'check'
-                  and s.get('result') == 'FAIL'), None)
+    check = next((s for s in reversed(run['steps']) if s.get('test') == test and s.get('result') == 'FAIL'
+                  # older banking runs put the check name in 'action'; both carry 'check'
+                  and (s.get('action') == 'check' or s.get('check'))), None)
     crash = None
     if crash_file.exists():
         crash = parse_crash(crash_file.read_text(encoding='utf-8', errors='replace'), run['meta'].get('package'))
@@ -311,6 +317,9 @@ EMPTY = {'runs': [], 'tests': {}, 'failures': {}, 'locators': {}, 'candidates': 
 def compare_run(current, old):
     obs = observations(current)
     names = sorted(set(old['tests']) | set(obs)) if current['kind'] == 'replay' else []
+    selected = current['meta'].get('selected_tests')  # absent in older runs: they count as the full suite
+    if selected is not None:  # a test nobody asked to run is neither missing, fixed nor regressed
+        names = [n for n in names if n in selected or n in obs]
     return obs, names, {n: compare(old['tests'].get(n, []), obs.get(n)) for n in names}
 
 
@@ -325,6 +334,16 @@ def case_signature(observation):
     if sig:
         return f"{sig['kind']}: {sig['text']}"
     return f"inconclusive: {observation['status']}: {normalize(observation['message'] or 'no message')}"
+
+
+def selection_info(current, old):
+    """Selected and executed case IDs of a run that recorded them; history tests outside it, by name."""
+    meta = current['meta']
+    if current['kind'] != 'replay' or meta.get('selected_tests') is None:
+        return None
+    return {'request': meta.get('selection'), 'selected_case_ids': meta.get('selected_case_ids'),
+            'executed_case_ids': meta.get('executed_case_ids'),
+            'not_selected_tests': sorted(set(old['tests']) - set(meta['selected_tests']))}
 
 
 def analysis(current, before, after, warnings):
@@ -355,9 +374,21 @@ def analysis(current, before, after, warnings):
     applied = [{'candidate': s.get('candidate'), 'marker': s.get('marker'), 'step': s.get('step'),
                 'source_run': s.get('source_run'), 'test': s.get('test'), 'seq': s.get('seq'), 'result': s['result']}
                for s in current['steps'] if s.get('action') == 'apply_knowledge']
-    return {'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
-            'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
-            'applied': applied, 'warnings': warnings}
+    result = {'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
+              'history_run_ids': old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
+              'applied': applied, 'warnings': warnings}
+    selected = selection_info(current, old)
+    if selected:
+        result['selection'] = selected
+    return result
+
+
+def aggregate_line(current):
+    """The RESULT line the runner printed for this run (result.txt); none for runs made without it."""
+    path = current['dir'] / 'result.txt'
+    if not path.exists():
+        return []
+    return [f"- Tổng hợp của run (dòng runner đã in): `{path.read_text(encoding='utf-8-sig').strip()}`"]
 
 
 def report(current, runs, before, after, warnings, report_dir):
@@ -383,6 +414,11 @@ def report(current, runs, before, after, warnings, report_dir):
              f"- Thiết bị: {json.dumps(meta.get('device'), ensure_ascii=False)}",
              f"- Lịch sử so sánh: {len(old['runs'])} run cũ hơn, cùng app và build"
              + (f" ({old['runs'][0]} .. {old['runs'][-1]})" if old['runs'] else ''), '']
+    chosen = selection_info(current, old)
+    if chosen:
+        lines[-1:] = [f"- Case được chọn: {', '.join(map(str, chosen['selected_case_ids'] or [])) or '-'}",
+                      f"- Case đã chạy: {', '.join(map(str, chosen['executed_case_ids'] or [])) or '-'}",
+                      f"- Không được chọn trong run này (không so sánh): {len(chosen['not_selected_tests'])} test", '']
 
     if current['kind'] == 'replay':
         if not obs:
@@ -394,6 +430,7 @@ def report(current, runs, before, after, warnings, report_dir):
         lines += ['## Kết luận', '',
                   f"- Verdict pytest của run này: **{statuses.count('PASS')} PASS, {statuses.count('FAIL_PRODUCT')} FAIL, "
                   f"{statuses.count('ERROR_INCONCLUSIVE')} ERROR, {statuses.count('SKIPPED')} SKIPPED**",
+                  *aggregate_line(current),
                   f"- So với lịch sử: {count('still_passing')} tiếp tục PASS, {count('repeated_failure')} lỗi lặp lại, "
                   f"{count('new_failure')} lỗi mới, {count('changed_failure')} đổi biểu hiện, "
                   f"{count('now_passing')} trước fail nay pass, {count('first_seen_pass')} pass lần đầu, "
@@ -426,7 +463,8 @@ def report(current, runs, before, after, warnings, report_dir):
                                          f"{link(e['run_id'], e['file'])} từ {e['run_id']}")
             lines.append('')
         if not failed:
-            lines += ['Không có lỗi trong run này.', '']
+            lines += ['Không có lỗi trong run này.' if obs else 'Không có test nào chạy, nên không biết có lỗi hay không.',
+                      '']
     else:
         lines += ['## Quan sát từ run exploratory (không phải verdict pytest)', '']
         mine = [e for e in new['exploratory'] if e['run_id'] == current['id']]

@@ -3,7 +3,6 @@
 Layout:  evidence/runs/<run_id>/{run.json, steps.jsonl, NNN-label.png, NNN-label.xml}
 No model or network calls happen here.
 """
-import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -11,9 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / 'evidence' / 'runs'
-APK = ROOT / 'apk' / 'mda-2.2.0-25.apk'
-PACKAGE = 'com.saucelabs.mydemoapp.android'
-ACTIVITY = 'com.saucelabs.mydemoapp.android.view.activities.SplashActivity'
 
 
 def now():
@@ -22,10 +18,6 @@ def now():
 
 def new_run_id(kind):
     return datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '-' + kind
-
-
-def apk_sha256():
-    return hashlib.sha256(APK.read_bytes()).hexdigest()
 
 
 class Run:
@@ -63,3 +55,18 @@ class Run:
         with (self.dir / 'steps.jsonl').open('a', encoding='utf-8') as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + '\n')
         return row
+
+
+def record(run, phase, action, *, result="DONE", test=None, locator=None,
+           check=None, expected=None, actual=None, png=None, xml=None, label=None, **extra):
+    """One step with its optional screenshot and hierarchy. Returns the step number."""
+    seq = run.next_seq()
+    evidence = run.capture(seq, label or action, png, xml)
+    run.step(seq=seq, phase=phase, action=action, result=result, test=test,
+             locator=locator, check=check, expected=expected, actual=actual,
+             evidence=evidence, **extra)
+    return seq
+
+
+def save_summary(run, results):
+    (run.dir / "summary.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")

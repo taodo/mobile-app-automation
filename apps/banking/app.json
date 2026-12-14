@@ -1,8 +1,15 @@
 {
-    "activity":  "com.example.mikebanks.bankscorpfinancial.LaunchActivity",
-    "apk":  "apk/banking/bank-app-demo-1.0-1.apk",
-    "apk_sha256":  "daee0c5c73497a919c995d89975b249d7a6275ec6edc7f9d0027e12110afe89d",
-    "tests":  "apps/banking/tests",
-    "package":  "com.example.mikebanks.bankscorpfinancial",
-    "app_id":  "banking"
+  "app_id": "banking",
+  "package": "com.example.mikebanks.bankscorpfinancial",
+  "activity": "com.example.mikebanks.bankscorpfinancial.LaunchActivity",
+  "apk": "apk/banking/bank-app-demo-1.0-1.apk",
+  "apk_sha256": "daee0c5c73497a919c995d89975b249d7a6275ec6edc7f9d0027e12110afe89d",
+  "appium_port": 4741,
+  "upgrade_apk": "apk/banking/bank-app-demo-1.1-2.apk",
+  "tests": "apps/banking/tests",
+  "default_suite": "transfer",
+  "suites": {
+    "transfer": ["apps/banking/tests/test_transfers.py"],
+    "transfer_validation": ["apps/banking/tests/test_transfer_validation.py"]
+  }
 }

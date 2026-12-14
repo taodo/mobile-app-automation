@@ -1,89 +1,152 @@
-# One command replay: boots the test emulator, installs the APK, starts Appium, runs pytest, writes the report.
-#   ... -App banking                 run the banking suite (default: saucelabs)
+# One command replay: checks the selection and APK, boots the test emulator, installs, starts Appium, runs pytest,
+# writes the report.
 #   powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\scripts\run_tests.ps1
-#   ... -Filter "cart or checkout"   run a subset
-#   ... -ShowWindow                  show the emulator window
-# Exit code: 0 all pass, 1 at least one test failed, 2 setup failed.
-param([ValidateSet('saucelabs', 'banking')][string]$App = 'saucelabs',
-      [string]$Filter, [switch]$ShowWindow, [int]$AppiumPort = 4733)
+#   ... -App banking                        banking default suite (default app: saucelabs)
+#   ... -Suite transfer_validation | all    other suite(s) of the app
+#   ... -Case BANK-003                      one exact case
+#   ... -Filter "cart or checkout"          pytest -k inside the selected suite
+#   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
+#   ... -Apk <path> [-InstallMode default|fresh|upgrade]
+#   ... -ShowWindow                         show the emulator window
+# Exit code: 2 any setup, infrastructure or inconclusive error (bad selection or APK, teardown, nothing executed,
+#   missing or invalid summary); else 1 product failure(s); else 0, at least one pass (skips allowed).
+#   Individual verdicts and failure evidence are kept whatever the exit code.
+#   A run ends with one "RESULT:" line that agrees with the exit code. PowerShell's own binding errors (repeated
+#   parameter, missing value) stop it before the script starts, so they have neither.
+param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
+      [string]$Suite, [string]$Case, [string]$Apk, [string]$InstallMode = 'default',
+      [switch]$ListSuites, [switch]$ListCases)
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\env.ps1"
-# Banking has its own Appium port so it cannot collide with a Sauce Labs session.
-if ($App -eq 'banking' -and -not $PSBoundParameters.ContainsKey('AppiumPort')) { $AppiumPort = 4741 }
-$python = "$Root\.venv\Scripts\python.exe"
-$appiumMain = "$Root\.tools\appium\node_modules\appium\index.js"
+# Without this a misspelt flag would be ignored and the whole default suite would run.
+if ($args.Count) {
+    Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red
+    Write-Host 'RESULT: NOT VERIFIED (exit 2): no test verdict, nothing is verified'
+    exit 2
+}
 $appium = $null
 $code = 2
+$line = $null
+
+# Runs a project Python module and returns its stdout lines; its stderr goes to the console.
+function Invoke-Mda([string[]]$Arguments) {
+    $ErrorActionPreference = 'Continue'
+    $out = & $python -m @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$($Arguments[0]) rejected the request (see above)" }
+    return $out
+}
+
 try {
-    if ($App -eq 'saucelabs') {
-        $config = @{ package = 'com.saucelabs.mydemoapp.android'; apk = 'apk/mda-2.2.0-25.apk'; tests = 'tests'
-                     apk_sha256 = '318ef64bdcaff18e576d962ab1f557e0a2683b9b5210a6bb6b25cb0caeef62b4' }
-    } else {
-        $configFile = "$Root\apps\$App\app.json"
-        if (-not (Test-Path $configFile)) { throw "Missing $configFile" }
-        $config = Get-Content $configFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    # Inside the handler: a failing environment is a setup failure like any other.
+    . "$PSScriptRoot\env.ps1"
+    . "$PSScriptRoot\appium.ps1"
+    . "$PSScriptRoot\exit_code.ps1"
+    $python = "$Root\.venv\Scripts\python.exe"
+    $env:PYTHONPATH = $Root
+    # Checked here, not by the parameter type: a binding error would exit 1, which means a test failure.
+    $port = 0
+    if ($PSBoundParameters.ContainsKey('AppiumPort') -and
+        (-not [int]::TryParse($AppiumPort, [ref]$port) -or $port -lt 1 -or $port -gt 65535)) {
+        throw "-AppiumPort '$AppiumPort' is not a port number"
     }
-    $apk = Join-Path $Root $config.apk
-    $tests = Join-Path $Root $config.tests
-    $expectedSha = $config.apk_sha256
-    Write-Host "App: $App ($($config.package))"
-    foreach ($f in $python, $appiumMain, $apk, $tests) { if (-not (Test-Path $f)) { throw "Missing $f. Run scripts\setup.ps1 first." } }
-    if ((Get-FileHash $apk -Algorithm SHA256).Hash.ToLower() -ne $expectedSha) { throw "APK hash differs from the tested build" }
+    # "+4799" or " 4799 " parse, but only the plain number makes a valid Appium URL.
+    if ($port) { $AppiumPort = $port }
+    if (-not (Test-Path $python)) { throw "Missing $python. Run scripts\setup.ps1 first." }
+    # "--name=value" keeps values that start with "-" attached to their option.
+    $query = @('mda.catalog', "--app=$App")
+    foreach ($name in 'Suite', 'Case', 'Filter') {
+        if ($PSBoundParameters.ContainsKey($name)) {
+            $value = [string]$PSBoundParameters[$name]
+            if (-not $value.Trim()) { throw "-$name is empty" }
+            $query += "--$($name.ToLower())=$value"
+        }
+    }
+    if ($ListSuites -or $ListCases) {
+        if ($PSBoundParameters.ContainsKey('Apk') -or $PSBoundParameters.ContainsKey('InstallMode')) {
+            throw '-ListSuites/-ListCases cannot be combined with -Apk or -InstallMode'
+        }
+        if ($ListSuites) { $query += '--list-suites' }
+        if ($ListCases) { $query += '--list-cases' }
+        Invoke-Mda $query | ForEach-Object { Write-Host $_ }
+        exit 0
+    }
+
+    # Everything that can be rejected is rejected here, before the emulator or the app is touched.
+    if ($InstallMode -notin 'default', 'fresh', 'upgrade') { throw "Unknown -InstallMode '$InstallMode'. Use default, fresh or upgrade." }
+    $planJson = Invoke-Mda $query
+    $plan = $planJson | ConvertFrom-Json
+    $config = Get-Content "$Root\apps\$App\app.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not $PSBoundParameters.ContainsKey('AppiumPort')) { $AppiumPort = $config.appium_port }
+    $apkArgs = @("--app=$App")
+    if ($PSBoundParameters.ContainsKey('Apk')) {
+        if (-not $Apk.Trim()) { throw '-Apk is empty' }
+        $apkArgs += "--apk=$($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Apk))"
+    }
+    $candidate = Invoke-Mda (@('mda.apk', 'check') + $apkArgs) | ConvertFrom-Json
+    Write-Host "App: $App ($($config.package))  APK: $($candidate.version_name) ($($candidate.version_code))"
+    Write-Host "Selected: suite $($plan.suite), $(@($plan.case_ids).Count) case(s): $($plan.case_ids -join ', ')"
+    if (-not (Test-Path "$Root\.tools\appium\node_modules\appium\index.js")) { throw 'Appium is missing. Run scripts\setup.ps1 first.' }
+    # Said before the emulator, the install or any reset, so the user can still stop the run.
+    if ($InstallMode -eq 'upgrade') {
+        Write-Host ('WARNING: -InstallMode upgrade keeps app data during the install only. The regression tests then ' +
+                    'ERASE it (pm clear before every test), so this run proves nothing about data surviving an upgrade.') -ForegroundColor Yellow
+        if (Test-Path "$Root\apps\$App\upgrade.py") {
+            Write-Host "To check that data survives, use: scripts\upgrade_check.ps1 -App $App" -ForegroundColor Yellow
+        } else {
+            Write-Host "App '$App' has no persistence check (no apps\$App\upgrade.py)." -ForegroundColor Yellow
+        }
+    }
 
     $serial = & "$PSScriptRoot\start_emulator.ps1" -ShowWindow:$ShowWindow | Select-Object -Last 1
     Write-Host "Emulator: $serial"
     $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
-    $ErrorActionPreference = 'Continue'
-    $installed = & $adb -s $serial install -r $apk 2>&1 | Out-String
-    if ($installed -notmatch 'Success') { throw "APK install failed: $installed" }
+    $installed = Invoke-Mda (@('mda.apk', 'install') + $apkArgs + "--serial=$serial" + "--mode=$InstallMode") | ConvertFrom-Json
+    Write-Host "Installed: $($installed.build) sha256 $($installed.sha256) (mode $InstallMode)"
 
-    # A crash dialog left by an earlier suite (Sauce Labs crash cases) covers whatever app starts next.
-    # force-stop closes it and keeps app data. Only the runner's own test apps are touched.
-    foreach ($p in 'com.saucelabs.mydemoapp.android', $config.package | Select-Object -Unique) {
-        & $adb -s $serial shell am force-stop $p | Out-Null
-    }
+    $ErrorActionPreference = 'Continue'
+    Stop-MdaApps $adb $serial
 
     $runId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffffffZ') + '-replay'
     $env:MDA_RUN_DIR = "$Root\evidence\runs\$runId"
-    New-Item -ItemType Directory -Force $env:MDA_RUN_DIR | Out-Null
+    New-Item -ItemType Directory -Force $env:MDA_RUN_DIR -ErrorAction Stop | Out-Null
     $env:MDA_SERIAL = $serial
     $env:MDA_APPIUM = "http://127.0.0.1:$AppiumPort"
+    $env:MDA_APK = $installed.path
+    $env:MDA_APK_SHA256 = $installed.sha256
+    $env:MDA_INSTALL_MODE = $InstallMode
+    $env:MDA_SELECTION = [string]$planJson
 
-    if (Get-NetTCPConnection -LocalPort $AppiumPort -State Listen -ErrorAction SilentlyContinue) {
-        throw "Port $AppiumPort is already in use. Pass -AppiumPort <free port>."
-    }
-    $appium = Start-Process node -PassThru -WindowStyle Hidden -ArgumentList @(
-        "`"$appiumMain`"", '--address', '127.0.0.1', '--port', $AppiumPort,
-        '--log', "`"$env:MDA_RUN_DIR\appium.log`"", '--log-no-colors')
-    $deadline = (Get-Date).AddSeconds(90)
-    while ($true) {
-        try { Invoke-RestMethod "$env:MDA_APPIUM/status" -TimeoutSec 3 | Out-Null; break }
-        catch { if ((Get-Date) -gt $deadline) { throw "Appium did not start" }; Start-Sleep -Milliseconds 700 }
-    }
+    $appium = Start-MdaAppium $AppiumPort "$env:MDA_RUN_DIR\appium.log"
 
-    $pytestArgs = @('-m', 'pytest', $tests, '--rootdir', $Root, '-v', '-p', 'no:cacheprovider',
-                    "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
-    if ($Filter) { $pytestArgs += @('-k', $Filter) }
+    $pytestArgs = @("$PSScriptRoot\pytest_main.py") + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
+                  @('--rootdir', $Root, '-v', '-p', 'no:cacheprovider', "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
     & $python @pytestArgs | Tee-Object -FilePath "$env:MDA_RUN_DIR\pytest.log"
-    # pytest: 0 pass, 1 test failures; anything else (collection, usage, no tests) is a setup problem.
-    $code = if ($LASTEXITCODE -in 0, 1) { $LASTEXITCODE } else { 2 }
-    # Nothing but setup errors means no test gave a verdict: report that as a setup failure, not a test failure.
-    if ($code -eq 1 -and (Test-Path "$env:MDA_RUN_DIR\summary.json")) {
-        $statuses = @((Get-Content "$env:MDA_RUN_DIR\summary.json" -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_.status })
-        if (-not ($statuses -contains 'PASS' -or $statuses -contains 'FAIL_PRODUCT')) { $code = 2 }
-    }
+    # One read of the summary gives both the exit code and the counts of the RESULT line.
+    $verdict = Get-MdaVerdict $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json" $python $plan.case_ids
+    $code = $verdict.Code
+    $line = $verdict.Line
     Write-Host "Run evidence: $env:MDA_RUN_DIR"
+    # The report quotes this file instead of judging the run a second time.
+    Set-Content -LiteralPath "$env:MDA_RUN_DIR\result.txt" -Value $line -Encoding UTF8 -ErrorAction Stop
     if (Test-Path "$env:MDA_RUN_DIR\summary.json") {
         & $python "$PSScriptRoot\learn.py" --run $env:MDA_RUN_DIR
         if ($LASTEXITCODE -ne 0) {
             Write-Host "ANALYSIS INCOMPLETE: learn.py exited $LASTEXITCODE. The test verdicts above still stand." -ForegroundColor Yellow
+            Write-Host 'Do not read evidence\report.md, if there is one, as the report of this run.' -ForegroundColor Yellow
         }
     } else {
         Write-Host "ANALYSIS SKIPPED: the run produced no summary.json" -ForegroundColor Yellow
+        Write-Host 'This run wrote no report: any evidence\report.md is from an earlier run.' -ForegroundColor Yellow
     }
 }
-catch { Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red }
-finally {
-    if ($appium -and -not $appium.HasExited) { Stop-Process -Id $appium.Id -Force }
+catch {
+    Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    if ($code -ne 2) { $code = 2; $line = $null }  # the earlier line would no longer agree
 }
+finally {
+    # Cleanup never changes the verdict: Appium can exit between the check and the stop.
+    try { if ($appium -and -not $appium.HasExited) { Stop-Process -Id $appium.Id -Force -ErrorAction Stop } }
+    catch { Write-Host "WARNING: could not stop Appium: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+if (-not $line) { $line = "RESULT: NOT VERIFIED (exit $code): no test verdict, nothing is verified" }
+Write-Host $line
 exit $code

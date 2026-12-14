@@ -12,6 +12,7 @@ def accounts(bank, request):
     return screen, accounts["Cash"], accounts["Reserve"]
 
 
+@pytest.mark.case("BANK-001")
 @pytest.mark.origin(run="20261213T1518053046740Z-exploratory", steps=[22, 36, 37, 39, 40, 42],
                     finding="Confirming one transfer debits/credits both accounts and creates matching history.")
 def test_transfer_updates_both_balances_and_histories(accounts):
@@ -25,6 +26,7 @@ def test_transfer_updates_both_balances_and_histories(accounts):
     screen.check_history(source, destination, amount)
 
 
+@pytest.mark.case("BANK-002")
 @pytest.mark.origin(run="20261213T1518053046740Z-exploratory", steps=[22, 25, 28, 29, 31, 34],
                     finding="Leaving the form before confirming discards the draft without posting funds.")
 def test_leaving_unconfirmed_transfer_preserves_balances_and_histories(accounts):

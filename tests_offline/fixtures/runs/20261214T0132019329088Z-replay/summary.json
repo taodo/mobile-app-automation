@@ -1,0 +1,22 @@
+[
+  {
+    "test": "test_confirming_completed_transfer_again_does_not_double_post",
+    "case": "BANK-003",
+    "status": "FAIL_PRODUCT",
+    "message": "one completed draft posts once on each side: expected {'balances': {'Cash': '82.75', 'Reserve': '67.25'}, 'transfer_counts': {'Cash': 1, 'Reserve': 1}}, observed {'balances': {'Cash': '45.50', 'Reserve': '104.50'}, 'transfer_counts': {'Cash': 2, 'Reserve': 2}}",
+    "origin": {
+      "run": "20261214T0034199094232Z-exploratory",
+      "steps": [
+        20,
+        30,
+        32,
+        33,
+        35,
+        38,
+        40,
+        42
+      ],
+      "finding": "A second confirmation of the same completed draft posts again."
+    }
+  }
+]

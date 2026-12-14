@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location('learn', ROOT / 'scripts' / 'learn.py')
 learn = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(learn)
-from mda.app import ready_candidate  # noqa: E402
+from mda.knowledge import ready_candidate  # noqa: E402
 
 SAUCE, BANK = 'saucelabs', 'banking'
 
@@ -125,9 +125,9 @@ def test_two_apps_with_same_step_label_and_test_id_stay_apart(tmp_path):
         (candidate,) = data['candidates'].values()
         assert candidate['marker'] == marker and len(data['locators']['text=Continue']['runs']) == count
     path = tmp_path / 'out' / 'memory'
-    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm')['marker'] == 'sauce:id/payNow'
-    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm') is None
-    assert ready_candidate(path / BANK / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm') is None  # sauce runner only
+    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm', SAUCE)['marker'] == 'sauce:id/payNow'
+    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm', SAUCE) is None
+    assert ready_candidate(path / BANK / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm', SAUCE) is None  # another app's file is never used
 
 
 def test_new_build_has_no_history_and_no_candidate(tmp_path):
@@ -135,7 +135,7 @@ def test_new_build_has_no_history_and_no_candidate(tmp_path):
     make_run(runs, 1, tests=[('a', 'PASS')], marker='sauce:id/payNow')
     newer = make_run(runs, 2, tests=[('a', 'FAIL_PRODUCT')], sha='sha-next')
     assert analyse(tmp_path, newer)['by_test'] == {'a': 'new_failure'}
-    assert ready_candidate(tmp_path / 'out' / 'memory' / SAUCE / 'knowledge.json', 'sha-next|1.0 (1)', 'confirm') is None
+    assert ready_candidate(tmp_path / 'out' / 'memory' / SAUCE / 'knowledge.json', 'sha-next|1.0 (1)', 'confirm', SAUCE) is None
 
 
 @pytest.mark.parametrize('result,status', [('PASS', 'verified'), ('NOT_MET', 'ineffective'),
@@ -149,7 +149,7 @@ def test_candidate_status_follows_applications(tmp_path, result, status):
     assert analyse(tmp_path, two)['applied'][0]['result'] == result
     (candidate,) = memory(tmp_path, SAUCE)['builds']['sha-saucelabs|1.0 (1)']['candidates'].values()
     assert candidate['status'] == status
-    usable = ready_candidate(tmp_path / 'out' / 'memory' / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm')
+    usable = ready_candidate(tmp_path / 'out' / 'memory' / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm', SAUCE)
     assert bool(usable) == (status != 'ineffective')
 
 

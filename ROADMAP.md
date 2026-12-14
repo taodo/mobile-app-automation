@@ -11,7 +11,7 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 | Milestone | Status (2026-12-14) | Exit evidence |
 | --- | --- | --- |
 | M0 Exploratory and replay | Existing tested baseline | Sauce evidence linked to five repeatable pytest cases |
-| M1 Reusable runner | **READY_FOR_OWNER_INTEGRATION_APPROVAL** — owner UAT run, tested on branch, not merged | Suite and case selection, additional QA cases, APK and upgrade checks, AC17 below; `docs/HANDOVER_M1.md` |
+| M1 Reusable runner | **Accepted by owner** — integrated through PR #1 | Suite and case selection, additional QA cases, APK and upgrade checks, AC17 below; `docs/HANDOVER_M1.md` |
 | M2 Hermes | PARTIALLY_IMPLEMENTED — history comparison, per-app/build knowledge, learned readiness marker | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | PLANNED | Verified fallback and deterministic reuse |
 | M4 Optional personas | PLANNED | Distinct checks and evidence per strategy |
@@ -39,7 +39,7 @@ Verified locally on branch `feature/m1-reusable-automation-core` (2026-12-14); e
 
 - [x] One runner starts the emulator, installs the configured APK, starts Appium, runs pytest and calls the learner for both apps.
 - [x] Resolve package, pinned APK/hash, suite locations, defaults and app-specific settings consistently from app configuration. Keep business actions and assertions in the appropriate adapter. Avoid a framework rewrite or moving files solely for layout.
-- [x] Preserve existing Sauce and banking commands, -Filter, -ShowWindow and -AppiumPort. Keep exit 0 for all pass, 1 for test failures and 2 for setup failure or no runnable tests.
+- [x] Preserve existing Sauce and banking commands, -Filter, -ShowWindow and -AppiumPort. Exit 2 for any setup, infrastructure or inconclusive error (missing results included), else 1 for product failures, else 0 with at least one pass (owner decision, 2026-12-14).
 
 ### M1.3 APK lifecycle
 

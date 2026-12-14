@@ -132,12 +132,12 @@ def test_one_primary_verdict_per_case_across_phases(app, tmp_path):
     logs = sorted(p.name for p in (tmp_path / 'run').glob('crash-*.log'))
     assert logs == ['crash-test_appium_error_with_crash.log',  # evidence only, still inconclusive
                     'crash-test_setup_crash.log', 'crash-test_wait_crash.log']
-    assert code == 1 and exit_code(code, summary) == 1
+    assert code == 1 and exit_code(code, summary) == 2  # errors outrank the product failures beside them
 
 
 @pytest.mark.parametrize('app', list(PACKAGES))
 @pytest.mark.parametrize('name, expected', [('test_pass', 0), ('test_pass_bad_teardown', 2),
-                                            ('test_product_bad_teardown', 1), ('test_setup_error', 2),
+                                            ('test_product_bad_teardown', 2), ('test_setup_error', 2),
                                             ('test_setup_crash', 1)])
 def test_runner_exit_code_for_one_case(app, name, expected, tmp_path):
     code, rows, summary = run_harness(app, tmp_path, keyword=name)
@@ -149,7 +149,7 @@ def test_teardown_failure_beside_a_passing_case_is_not_exit_0(tmp_path):
     source = ('import pytest\n@pytest.fixture\ndef bad(bank):\n    yield\n    raise RuntimeError("x")\n'
               'def test_a(bank): pass\ndef test_b(bad): pass\n')
     code, rows, summary = run_harness('banking', tmp_path, source=source)
-    assert [r['status'] for r in rows] == ['PASS', 'ERROR_INCONCLUSIVE'] and exit_code(code, summary) == 1
+    assert [r['status'] for r in rows] == ['PASS', 'ERROR_INCONCLUSIVE'] and exit_code(code, summary) == 2
 
 
 @pytest.mark.parametrize('pytest_exit', [0, 1, 2, 3, 5])

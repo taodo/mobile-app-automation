@@ -23,6 +23,8 @@ function Start-MdaAppium([int]$Port, [string]$LogFile) {
 # force-stop closes it and keeps app data. Only the runner's own test apps are touched.
 function Stop-MdaApps([string]$Adb, [string]$Serial) {
     foreach ($file in Get-ChildItem "$Root\apps\*\app.json") {
-        & $Adb -s $Serial shell am force-stop (Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json).package | Out-Null
+        $package = (Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json).package
+        & $Adb -s $Serial shell am force-stop $package | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Could not stop $package on $Serial (adb exit $LASTEXITCODE)" }
     }
 }

@@ -1,22 +1,22 @@
 # Hướng dẫn UAT M1
 
-Chạy trong PowerShell. Exit code: `0` có case pass và không case nào fail/inconclusive (được skip), `1` có case fail, `2` lỗi setup, chọn sai
-hoặc không kết luận được. Dòng cuối `RESULT: ...` khớp với exit code. Không gọi model nào.
+Chạy trong PowerShell. Exit code, theo thứ tự ưu tiên: `2` có lỗi hạ tầng, setup hoặc inconclusive (kể cả teardown), hoặc
+thiếu/sai kết quả, dù có cả lỗi sản phẩm; `1` chỉ có lỗi sản phẩm; `0` có case pass, ngoài ra chỉ có skip. Verdict và evidence
+của từng case được giữ nguyên. Dòng cuối `RESULT: ...` khớp với exit code. Không gọi model nào.
 `-InstallMode upgrade` chỉ giữ dữ liệu lúc cài; test sau đó `pm clear`. Muốn kiểm dữ liệu sống sót, dùng
 `scripts\upgrade_check.ps1` (cài mới trước nên xoá dữ liệu demo đang có).
 
-## Lưu ý trước: đừng đổi nhánh khi chưa sao lưu
+## Lưu ý trước: `main` cũ trong thư mục này
 
-Nhánh này gỡ `evidence/` và `memory/` khỏi Git, nhưng `main` vẫn đang track chúng. Trong thư mục này,
-`git checkout main` rồi quay lại, hoặc merge/pull PR, có thể **xóa file evidence và memory trên đĩa**.
-Bản sao lưu (chụp 14/12, trước khi gỡ): `D:\Project\mobile-app-automation\.cache\backup-20261214\`.
-Khôi phục: `Copy-Item .cache\backup-20261214\evidence, .cache\backup-20261214\memory . -Recurse -Force`
+`evidence/` và `memory/` không còn được Git track từ M1, nhưng nhánh `main` **cũ** ở máy này vẫn track chúng. Checkout
+`main` cũ rồi pull có thể **xóa file evidence và memory trên đĩa**. Cập nhật `main` mà không checkout trước:
+`git fetch origin main:main`. Sao lưu: `D:\Project\mobile-app-automation\.cache\backup-20261214-closure\`.
 
 ## Chuẩn bị
 
 ```powershell
 cd D:\Project\mobile-app-automation
-git status --short --branch        # nhánh feature/m1-reusable-automation-core
+git status --short --branch
 $run = ".\scripts\run_tests.ps1"
 Set-ExecutionPolicy -Scope Process Bypass
 ```
@@ -75,8 +75,8 @@ Mong đợi: 8 case, 7 PASS, BANK-003 `FAIL_PRODUCT`, exit 1.
 
 Mỗi lệnh: `FAIL_PRODUCT`, exit 1. Đây là lỗi của app, giữ nguyên là fail.
 
-**Cần bạn quyết:** BANK-003 dựa trên giả định QA "một lệnh đã hoàn tất chỉ được ghi một lần". Số dư Cash đúng
-theo giả định là 82.75, thực tế 45.50.
+**Quy tắc đã duyệt (14/12/2026, riêng app demo banking):** một lệnh đã hoàn tất không được ghi quá một lần. Số dư Cash
+đúng là 82.75, thực tế 45.50.
 
 ## 6. Xem phân loại lịch sử của Hermes
 

@@ -54,14 +54,16 @@ runs the tests, then has the learner (`scripts/learn.py`) analyse the run. The S
 the banking suite about 1-2 minutes (port 4741). The emulator is left running;
 stop it with `D:\Android\Sdk\platform-tools\adb.exe -s emulator-5580 emu kill`.
 
-Exit code: `0` at least one test passed and none failed or was inconclusive (skips allowed), `1` a test failed,
-`2` setup or infrastructure failure, or inconclusive (nothing executed, no readable `summary.json`). The last line
+Exit code, highest first: `2` any setup, infrastructure or inconclusive error (teardown included) or a missing or
+invalid result, even beside product failures; `1` product failures only; `0` at least one pass and nothing else but
+skips. Each test keeps its own verdict and evidence.
+The last line
 printed by a run is `RESULT: ...` and agrees with the exit code; PowerShell's own binding errors (a repeated
 parameter or a missing value) stop the command before the script starts and keep PowerShell's behaviour.
 
 **Expected on build 2.2.0: 2 pass, 3 fail.** The three failures are app defects (F1-F3), kept as failures on purpose.
 Banking: the default suite passes; `transfer_validation` has one app failure, BANK-003 (a second Confirm posts the
-transfer again, judged against a QA assumption, see `docs/BANKING.md`).
+transfer again, a rule the owner approved for this demo app, see `docs/BANKING.md`).
 
 Fresh machine or deleted tools: `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1`
 (accepts the Android SDK licence terms on your behalf).

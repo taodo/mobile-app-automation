@@ -33,7 +33,8 @@ STUBS = {
     'pytest/__main__.py': "import os, sys\nfrom pathlib import Path\nroot = Path(__file__).parents[1]\n"
                           "if (root / 'summary.in').exists():\n"
                           "    (Path(os.environ['MDA_RUN_DIR']) / 'summary.json').write_bytes((root / 'summary.in').read_bytes())\n"
-                          "(Path(os.environ['MDA_RUN_DIR']) / 'run.json').write_text('{\"app_id\": \"demo\", \"kind\": \"replay\"}')\n"
+                          "(Path(os.environ['MDA_RUN_DIR']) / 'run.json').write_text('{\"app_id\": \"demo\", \"kind\": \"replay\", '\n"
+                          "    '\"selected_tests\": [], \"pytest_exit\": %s}' % (root / 'exit.in').read_text())\n"
                           "sys.exit(int((root / 'exit.in').read_text()))\n",
 }
 
@@ -45,7 +46,7 @@ def workspace(tmp_path_factory):
     for name, text in STUBS.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(text, encoding='utf-8')
-    for name in ('run_tests.ps1', 'exit_code.ps1', 'learn.py', 'summary_check.py'):
+    for name in ('run_tests.ps1', 'exit_code.ps1', 'learn.py', 'summary_check.py', 'pytest_main.py'):
         shutil.copy(ROOT / 'scripts' / name, root / 'scripts' / name)
     for app in ('demo', 'keeps'):
         (root / 'apps' / app).mkdir(parents=True)
@@ -57,7 +58,7 @@ def workspace(tmp_path_factory):
 def run(root, pytest_exit, summary, *args, app='demo'):
     """summary: list of statuses, raw text, or None for no summary.json."""
     if isinstance(summary, list):
-        summary = json.dumps([{'test': f't{i}', 'status': s} for i, s in enumerate(summary)])
+        summary = json.dumps([{'test': f't{i}', 'case': 'C-1', 'status': s} for i, s in enumerate(summary)])
     (root / 'exit.in').write_text(str(pytest_exit))
     (root / 'summary.in').unlink(missing_ok=True)
     if summary is not None:
@@ -102,11 +103,15 @@ CASES = {
     'lone_surrogate_in_test_name': (0, '[{"test":"\\ud800","status":"PASS"}]', 2),
     'lone_surrogate_in_message': (1, '[{"test":"t","status":"FAIL_PRODUCT","message":"\\udfff"}]', 2),
     'lone_surrogate_in_nested_key': (0, '[{"test":"t","status":"PASS","origin":{"\\ud800":1}}]', 2),
-    'paired_surrogate': (0, '[{"test":"\\ud83d\\ude00","status":"PASS"}]', 0),
-    'utf8_bom': (0, '\ufeff[{"test":"t","status":"PASS"}]', 0),
-    'mixed_pass_error_pytest_1': (1, ['PASS', 'ERROR_INCONCLUSIVE'], 1),  # existing precedence, kept
+    'paired_surrogate': (0, '[{"test":"\\ud83d\\ude00","case":"C-1","status":"PASS"}]', 0),
+    'utf8_bom': (0, '\ufeff[{"test":"t","case":"C-1","status":"PASS"}]', 0),
+    # Owner rule (M1 closure): any error outranks a product failure, which outranks a pass.
+    'mixed_pass_and_failure': (1, ['PASS', 'FAIL_PRODUCT'], 1),
+    'mixed_pass_error_pytest_1': (1, ['PASS', 'ERROR_INCONCLUSIVE'], 2),
     'mixed_pass_error_pytest_0': (0, ['PASS', 'ERROR_INCONCLUSIVE'], 2),
-    'mixed_failure_and_error': (1, ['FAIL_PRODUCT', 'ERROR_INCONCLUSIVE', 'SKIPPED'], 1),
+    'mixed_failure_and_error': (1, ['FAIL_PRODUCT', 'ERROR_INCONCLUSIVE', 'SKIPPED'], 2),
+    'failure_beside_a_teardown_error': (1, '[{"test":"t","status":"FAIL_PRODUCT","teardown_error":"x"}]', 2),
+    'pytest_failed_but_no_row_did': (1, ['PASS'], 2),
 }
 
 
@@ -230,7 +235,7 @@ def test_valid_arguments_still_bind(workspace):
 def invoke(root, flags):
     """The script called from inside PowerShell, where -Switch:$value is a boolean."""
     (root / 'exit.in').write_text('0')
-    (root / 'summary.in').write_text('[{"test":"t","status":"PASS"}]')
+    (root / 'summary.in').write_text('[{"test":"t","case":"C-1","status":"PASS"}]')
     proc = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
                            f"$global:LASTEXITCODE = 99; & '{root}\\scripts\\run_tests.ps1' -App demo {flags}; exit $LASTEXITCODE"],
                           cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
@@ -315,7 +320,7 @@ def test_learner_skips_an_invalid_older_run(workspace, old_summary):
 
 def test_learner_accepts_the_bom_the_runner_accepts(workspace):
     shutil.rmtree(workspace / 'evidence', ignore_errors=True)
-    code, out = run(workspace, 0, '﻿[{"test":"t","status":"PASS"}]')
+    code, out = run(workspace, 0, '﻿[{"test":"t","case":"C-1","status":"PASS"}]')
     assert code == 0 and 'ANALYSIS INCOMPLETE' not in out, out
     assert '**1 PASS' in (workspace / 'evidence' / 'report.md').read_text(encoding='utf-8')
 
@@ -341,4 +346,81 @@ def test_failing_environment_setup_is_exit_2_with_a_result_line(workspace):
     finally:
         env.write_text(STUBS['scripts/env.ps1'], encoding='utf-8')
     assert code == 2 and out.count('RESULT:') == 1 and VERDICTS[2] in out and 'STUB' not in out, out
+
+
+@pytest.mark.parametrize('statuses, expected', [
+    (['PASS'], 0), (['PASS', 'FAIL_PRODUCT'], 1), (['FAIL_PRODUCT', 'ERROR_INCONCLUSIVE'], 2)])
+def test_report_shows_the_same_result_line_as_the_console_and_keeps_failures(workspace, statuses, expected):
+    code, out = run(workspace, 0 if statuses == ['PASS'] else 1, statuses)
+    line = next(ln for ln in out.splitlines() if ln.startswith('RESULT:'))
+    text = (workspace / 'evidence' / 'report.md').read_text(encoding='utf-8')
+    assert code == expected and f'`{line}`' in text, out + text
+    assert f"{statuses.count('FAIL_PRODUCT')} FAIL," in text, text
+
+
+def test_a_selected_test_without_a_result_is_exit_2(workspace):
+    stub = workspace / 'pytest' / '__main__.py'
+    stub.write_text(STUBS['pytest/__main__.py'].replace('[], "pytest_exit', '["t0", "gone"], "pytest_exit'),
+                    encoding='utf-8')
+    try:
+        assert 'gone' in stub.read_text(encoding='utf-8')
+        code, out = run(workspace, 0, ['PASS'])
+    finally:
+        stub.write_text(STUBS['pytest/__main__.py'], encoding='utf-8')
+    assert code == 2 and '1 selected test(s) without a result' in out, out
+
+
+@pytest.mark.parametrize('adb_exit, stops', [(0, False), (7, True)])
+def test_a_failed_force_stop_before_the_tests_is_an_error(tmp_path, adb_exit, stops):
+    (tmp_path / 'apps' / 'a').mkdir(parents=True)
+    (tmp_path / 'apps' / 'a' / 'app.json').write_text('{"package": "p"}', encoding='utf-8')
+    (tmp_path / 'adb.cmd').write_text(f'@exit /b {adb_exit}\n', encoding='ascii')
+    proc = subprocess.run(['powershell', '-NoProfile', '-Command',
+                           f"$Root='{tmp_path}'; . '{ROOT / 'scripts' / 'appium.ps1'}'; "
+                           f"try {{ Stop-MdaApps '{tmp_path / 'adb.cmd'}' emulator-0; 'ran' }} catch {{ 'stopped' }}"],
+                          capture_output=True, text=True, timeout=60)
+    assert proc.stdout.split() == ['stopped' if stops else 'ran'], proc.stdout + proc.stderr
+
+
+def test_a_planned_case_without_a_result_is_exit_2(workspace):
+    code, out = run(workspace, 0, '[{"test":"t","case":"C-2","status":"PASS"}]')  # the plan says C-1
+    assert code == 2 and 'without a result' in out, out
+
+
+@pytest.mark.parametrize('selected', ['{}', '""', '[1]'])
+def test_malformed_selection_record_is_exit_2(workspace, selected):
+    stub = workspace / 'pytest' / '__main__.py'
+    stub.write_text(STUBS['pytest/__main__.py'].replace('[], "pytest_exit', selected.replace('"', '\\"') + ', "pytest_exit'),
+                    encoding='utf-8')
+    try:
+        code, out = run(workspace, 0, ['PASS'])
+    finally:
+        stub.write_text(STUBS['pytest/__main__.py'], encoding='utf-8')
+    assert code == 2 and 'which tests were selected' in out, out
+
+
+@pytest.mark.parametrize('body, expected', [
+    ('def test_a(): pass\n', 0), ('def test_a(): assert 0\n', 1), ('def test_a(): pass\n', 3)],
+    ids=['pass', 'failure', 'unconfigure_raises'])
+def test_an_exception_escaping_pytest_is_not_reported_as_a_test_failure(tmp_path, body, expected):
+    (tmp_path / 'test_x.py').write_text(body, encoding='utf-8')
+    if expected == 3:
+        (tmp_path / 'conftest.py').write_text("def pytest_unconfigure(config): raise RuntimeError('boom')\n",
+                                              encoding='utf-8')
+    proc = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'pytest_main.py'), 'test_x.py', '--rootdir', '.',
+                           '-p', 'no:cacheprovider'], cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    assert proc.returncode == expected, proc.stdout + proc.stderr
+
+
+@pytest.mark.parametrize('case', ['QA,001', 'QA "1" x', 'Kiểm-1'], ids=['comma', 'quotes', 'non_ascii'])
+@pytest.mark.parametrize('pytest_exit, status, expected', [(0, 'PASS', 0), (1, 'FAIL_PRODUCT', 1)])
+def test_any_case_id_is_matched_against_the_plan(workspace, case, pytest_exit, status, expected):
+    catalog = workspace / 'mda' / 'catalog.py'
+    plan = json.dumps({'suite': 's', 'case_ids': [case], 'nodeids': ['t.py']})
+    catalog.write_text(f'print({plan!r})\n', encoding='utf-8')
+    try:
+        code, out = run(workspace, pytest_exit, json.dumps([{'test': 't', 'case': case, 'status': status}]))
+    finally:
+        catalog.write_text(STUBS['mda/catalog.py'], encoding='utf-8')
+    assert code == expected and 'without a result' not in out, out
 

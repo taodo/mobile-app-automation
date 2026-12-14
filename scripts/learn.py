@@ -383,6 +383,14 @@ def analysis(current, before, after, warnings):
     return result
 
 
+def aggregate_line(current):
+    """The RESULT line the runner printed for this run (result.txt); none for runs made without it."""
+    path = current['dir'] / 'result.txt'
+    if not path.exists():
+        return []
+    return [f"- Tổng hợp của run (dòng runner đã in): `{path.read_text(encoding='utf-8-sig').strip()}`"]
+
+
 def report(current, runs, before, after, warnings, report_dir):
     key = current['build_key']
     old = before['builds'].get(key, EMPTY)
@@ -422,6 +430,7 @@ def report(current, runs, before, after, warnings, report_dir):
         lines += ['## Kết luận', '',
                   f"- Verdict pytest của run này: **{statuses.count('PASS')} PASS, {statuses.count('FAIL_PRODUCT')} FAIL, "
                   f"{statuses.count('ERROR_INCONCLUSIVE')} ERROR, {statuses.count('SKIPPED')} SKIPPED**",
+                  *aggregate_line(current),
                   f"- So với lịch sử: {count('still_passing')} tiếp tục PASS, {count('repeated_failure')} lỗi lặp lại, "
                   f"{count('new_failure')} lỗi mới, {count('changed_failure')} đổi biểu hiện, "
                   f"{count('now_passing')} trước fail nay pass, {count('first_seen_pass')} pass lần đầu, "

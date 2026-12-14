@@ -2,10 +2,17 @@
 
     python scripts/summary_check.py <pytest exit code> <summary.json>
 
+MDA_PLANNED, set by exit_code.ps1, holds the planned case IDs as a JSON list.
+
 prints two lines from a single read of the file: the runner exit code and the RESULT line.
-Runner exit code: 0 successful meaningful execution, 1 product test failure, 2 setup, infrastructure or inconclusive.
+Runner exit code, in this order of precedence:
+  2  any setup, infrastructure or inconclusive error (teardown included), or a missing or invalid result
+  1  product failures and none of the above
+  0  at least one pass, no failure and no error (skips allowed)
+The exit code never changes a test's own verdict: product failures stay in the counts and in the evidence.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -55,30 +62,47 @@ def load(path):
     return rows
 
 
-def verdict(pytest_exit, path):
+def unaccounted(rows, path):
+    """Selected tests (run.json beside the summary) that have no row: the run stopped before judging them."""
+    try:
+        selected = json.loads((Path(path).parent / 'run.json').read_bytes().decode('utf-8-sig'))['selected_tests']
+        if not isinstance(selected, list) or not all(isinstance(name, str) for name in selected):
+            raise TypeError
+        return len(set(selected) - {row['test'] for row in rows})
+    except (OSError, ValueError, KeyError, TypeError):
+        raise InvalidSummary('run.json does not say which tests were selected') from None
+
+
+def verdict(pytest_exit, path, planned=()):
     """(exit code, RESULT line)."""
     try:
-        statuses = [row['status'] for row in load(path)]
+        rows = load(path)
+        # pytest can drop a planned case before the selection is recorded, so the plan is checked as well.
+        missing = max(unaccounted(rows, path), len(set(planned) - {str(row.get('case')) for row in rows}))
     except OSError:
         return 2, 'RESULT: NOT VERIFIED (exit 2): no readable summary.json, nothing is verified'
     except InvalidSummary as err:
         return 2, f'RESULT: NOT VERIFIED (exit 2): invalid summary.json ({err}), nothing is verified'
+    statuses = [row['status'] for row in rows]
     passed, failed, errors, skipped = (statuses.count(name) for name in STATUSES)
+    # A teardown error leaves a product failure's verdict in place but is still an infrastructure error.
+    teardowns = sum('teardown_error' in row and row['status'] != 'ERROR_INCONCLUSIVE' for row in rows)
     # pytest: 0 pass, 1 test failures or errors; anything else (collection, usage, no tests) is a setup problem.
-    if pytest_exit not in (0, 1):
+    if pytest_exit not in (0, 1) or errors or teardowns or missing:
         code = 2
     elif failed:
         code = 1
-    elif pytest_exit == 1:  # a pass beside an error stays 1; errors or skips alone are a setup problem
-        code = 1 if passed else 2
-    else:
-        code = 0 if passed and not errors else 2
+    else:  # pytest failing with no failed row is an error nothing here explains
+        code = 0 if passed and pytest_exit == 0 else 2
     if code == 0:
         return 0, f'RESULT: PASS (exit 0): {passed} passed, {skipped} skipped'
     word = 'FAIL' if code == 1 else 'NOT VERIFIED'
+    extra = f', {teardowns} teardown error(s)' if teardowns else ''
+    extra += f', {missing} selected test(s) without a result' if missing else ''
     return code, (f'RESULT: {word} (exit {code}): {failed} product failure(s), {errors} inconclusive, '
-                  f'{skipped} skipped')
+                  f'{skipped} skipped{extra}')
 
 
 if __name__ == '__main__':
-    print(*verdict(int(sys.argv[1]), sys.argv[2]), sep='\n')
+    planned = json.loads(os.environ.get('MDA_PLANNED') or '[]')
+    print(*verdict(int(sys.argv[1]), sys.argv[2], planned), sep='\n')

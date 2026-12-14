@@ -8,8 +8,9 @@
 #   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
 #   ... -Apk <path> [-InstallMode default|fresh|upgrade]
 #   ... -ShowWindow                         show the emulator window
-# Exit code: 0 at least one test passed and none failed or was inconclusive (skips allowed), 1 test failure,
-#   2 setup or infrastructure failure, or inconclusive (bad selection or APK, nothing executed, no summary).
+# Exit code: 2 any setup, infrastructure or inconclusive error (bad selection or APK, teardown, nothing executed,
+#   missing or invalid summary); else 1 product failure(s); else 0, at least one pass (skips allowed).
+#   Individual verdicts and failure evidence are kept whatever the exit code.
 #   A run ends with one "RESULT:" line that agrees with the exit code. PowerShell's own binding errors (repeated
 #   parameter, missing value) stop it before the script starts, so they have neither.
 param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
@@ -106,7 +107,7 @@ try {
 
     $runId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffffffZ') + '-replay'
     $env:MDA_RUN_DIR = "$Root\evidence\runs\$runId"
-    New-Item -ItemType Directory -Force $env:MDA_RUN_DIR | Out-Null
+    New-Item -ItemType Directory -Force $env:MDA_RUN_DIR -ErrorAction Stop | Out-Null
     $env:MDA_SERIAL = $serial
     $env:MDA_APPIUM = "http://127.0.0.1:$AppiumPort"
     $env:MDA_APK = $installed.path
@@ -116,14 +117,16 @@ try {
 
     $appium = Start-MdaAppium $AppiumPort "$env:MDA_RUN_DIR\appium.log"
 
-    $pytestArgs = @('-m', 'pytest') + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
+    $pytestArgs = @("$PSScriptRoot\pytest_main.py") + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
                   @('--rootdir', $Root, '-v', '-p', 'no:cacheprovider', "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
     & $python @pytestArgs | Tee-Object -FilePath "$env:MDA_RUN_DIR\pytest.log"
     # One read of the summary gives both the exit code and the counts of the RESULT line.
-    $verdict = Get-MdaVerdict $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json" $python
+    $verdict = Get-MdaVerdict $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json" $python $plan.case_ids
     $code = $verdict.Code
     $line = $verdict.Line
     Write-Host "Run evidence: $env:MDA_RUN_DIR"
+    # The report quotes this file instead of judging the run a second time.
+    Set-Content -LiteralPath "$env:MDA_RUN_DIR\result.txt" -Value $line -Encoding UTF8 -ErrorAction Stop
     if (Test-Path "$env:MDA_RUN_DIR\summary.json") {
         & $python "$PSScriptRoot\learn.py" --run $env:MDA_RUN_DIR
         if ($LASTEXITCODE -ne 0) {
@@ -137,7 +140,7 @@ try {
 }
 catch {
     Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red
-    if ($code -eq 0) { $code = 2; $line = $null }  # the earlier line would no longer agree
+    if ($code -ne 2) { $code = 2; $line = $null }  # the earlier line would no longer agree
 }
 finally {
     # Cleanup never changes the verdict: Appium can exit between the check and the stop.

@@ -36,6 +36,8 @@ identity; knowledge stays per app and per build (APK SHA-256 read from the insta
 ## Verdict and failure identity
 
 One row per executed case (`mda/verdict.py`). A teardown failure never replaces a product failure; after a passing
-call it makes the case `ERROR_INCONCLUSIVE` (runner exit 2 when nothing else gave a verdict). Both apps record
+call it makes the case `ERROR_INCONCLUSIVE`. Either way the run's exit code is 2: any error, or a selected case
+without a result, outranks product failures (1), which outrank a pass (0). The report quotes the runner's `RESULT:`
+line. Both apps record
 failed business checks as `action=check`, so the identity is the assertion. A confirmed crash of the app under
 test takes precedence over an assertion as the failure identity.

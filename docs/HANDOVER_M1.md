@@ -1,6 +1,6 @@
 # Bàn giao M1 — Reusable Automation Core (2026-12-14)
 
-**Trạng thái đề xuất: READY_FOR_OWNER_INTEGRATION_APPROVAL** (owner UAT ở mục 15, đóng M1 ở mục 16). Chưa merge vào `main`, chưa release.
+**Trạng thái: owner đã chấp nhận M1** (mục 17). Tích hợp qua PR #1; chưa release.
 
 ## 1. Vai trò và model thực tế
 
@@ -14,7 +14,7 @@
 
 - Nhánh: `feature/m1-reusable-automation-core`, tạo từ `origin/main` `f32a6ea` (local `main` vẫn ở `4ba9837`).
 - Commit code runtime cuối: `577b492`. Sau đó chỉ có tài liệu, `qa_tools`, fixture test và dọn Git.
-- Đã push nhánh tới `7c4e8c9` và mở Draft PR vào `main`; các commit đóng M1 sau đó chỉ ở local. Chưa merge, chưa release.
+- Đã push nhánh tới `7c4e8c9` và mở Draft PR vào `main`; các commit đóng M1 được push khi tích hợp. Chưa release.
 - `evidence/`, `memory/` không còn được Git track; file trên máy giữ nguyên. Lịch sử Git không bị viết lại.
 
 ## 3. Đã làm theo yêu cầu
@@ -64,7 +64,7 @@ Chạy trong `D:\Project\mobile-app-automation`, tiền tố `powershell -Execut
 
 **BANK-003:** sau khi chuyển $37.25 thành công, form vẫn giữ nút Confirm; bấm lại thì ghi sổ lần nữa: Cash $45.50
 thay vì $82.75, mỗi bên hai dòng lịch sử. Tái hiện ở mọi lần chạy. Evidence: `docs/BANKING.md` và
-`evidence/runs/20261214T0202118459149Z-replay`. Kỳ vọng "một lệnh chỉ ghi một lần" là **giả định QA**, cần bạn xác nhận.
+`evidence/runs/20261214T0202118459149Z-replay`. Quy tắc "một lệnh đã hoàn tất không được ghi quá một lần" đã được owner duyệt cho app demo này (mục 17).
 
 ## 7. Ma trận nghiệm thu (run ID dạng `20261214T…`)
 
@@ -120,14 +120,9 @@ File (vị trí trước refactor): `mda/{verdict,app,catalog}.py`, `scripts/{le
 
 Các checkbox M1 trong `ROADMAP.md` đã tick theo bằng chứng trên. M2–M6 chưa bắt đầu.
 
-## 11. Việc cần bạn quyết (UAT)
+## 11. Quyết định của owner
 
-1. Xác nhận quy tắc BANK-003.
-2. Chấp nhận cặp upgrade build cục bộ cho AC11 hay không.
-3. PASS kèm `ERROR_INCONCLUSIVE` khi pytest thoát 1: giữ exit 1 như hiện tại, hay đổi thành 2.
-4. Push các commit đóng M1 và merge PR vào `main` hay không (đọc cảnh báo ở đầu `docs/UAT_M1_VI.md` trước).
-
-Hướng dẫn chạy UAT: `docs/UAT_M1_VI.md`.
+Đã quyết ngày 14/12/2026, xem mục 17. Hướng dẫn chạy: `docs/UAT_M1_VI.md`.
 
 ## 12. Tính tổng quát của framework (AC17)
 
@@ -193,8 +188,7 @@ Bạn tự chạy trên banking 1.0 (1), `emulator-5580`, Android API 33; 0 mode
 không được chọn; BANK-003 là lỗi assertion lặp lại, danh tính `b8516b7742`, thấy ở 13 run replay (kỳ vọng Cash 82.75
 / Reserve 67.25, mỗi bên 1 giao dịch; thực tế 45.50 / 104.50, mỗi bên 2).
 
-UAT này **không** phải phê duyệt cho các tiêu chí khác, và không biến giả định QA của BANK-003 thành yêu cầu sản
-phẩm: case vẫn là `FAIL_PRODUCT` theo giả định đã ghi.
+UAT này tự nó không phải phê duyệt cho các tiêu chí khác; các quyết định của owner sau đó ghi ở mục 17.
 
 ## 16. Đóng M1 sau UAT
 
@@ -204,7 +198,7 @@ phẩm: case vẫn là `FAIL_PRODUCT` theo giả định đã ghi.
   `scripts/summary_check.py`, learner dùng chung. Mỗi lần chạy kết thúc bằng một dòng `RESULT:`.
 - Vai trò: Lead `claude-sonnet-5-5`, implement `claude-sonnet-5-5`, kiểm độc lập `gpt-6.2-sol` (nhiều vòng; báo cáo
   implement ở `docs/orchestration/M1-task-closure-report.md`).
-- Giữ nguyên, cần bạn quyết: PASS kèm `ERROR_INCONCLUSIVE` khi pytest thoát 1 vẫn trả exit 1 (ưu tiên có từ trước).
+- Thứ tự ưu tiên exit code đã đổi theo quyết định của owner (mục 17).
 - Lỗi ràng buộc tham số của chính PowerShell (lặp tham số, thiếu giá trị) xảy ra trước khi script chạy: không có dòng
   `RESULT:`, exit code do PowerShell chọn.
 
@@ -217,4 +211,22 @@ phẩm: case vẫn là `FAIL_PRODUCT` theo giả định đã ghi.
 | `upgrade_check.ps1` | `20261214T0520071772989Z-upgrade` | số dư và 2 dòng lịch sử còn sau upgrade, exit 0 |
 | BANK-003, `-InstallMode fresh` 1.0 | `20261214T0521381682509Z-replay` | `FAIL_PRODUCT`, exit 1 |
 | SAUCE-003 | `20261214T0522483201000Z-replay` | `FAIL_PRODUCT`, exit 1 |
+
+## 17. Quyết định của owner (14/12/2026)
+
+1. **BANK-003 được duyệt:** với app demo banking, một lệnh chuyển đã hoàn tất không được ghi quá một lần. Case giữ
+   `FAIL_PRODUCT`. Đây là quy tắc của app, không đưa vào core dùng chung.
+2. **AC11 được duyệt** với cặp APK build cục bộ. Giới hạn còn nguyên: chưa kiểm migration schema cơ sở dữ liệu.
+3. **Exit code:** 2 (lỗi hạ tầng, setup, inconclusive, teardown, thiếu/sai kết quả) thắng 1 (lỗi sản phẩm) thắng 0.
+   Verdict và evidence của từng case không đổi. Báo cáo Hermes ghi cùng dòng `RESULT:` với console.
+4. **Chấp nhận M1 và giới hạn đã ghi**, với điều kiện thay đổi exit code qua được kiểm chứng; sau đó push, cập nhật và
+   merge PR #1.
+
+Lỗi của bước phân tích (learner) hoặc khi dừng Appium sau khi đã có verdict chỉ in cảnh báo, không đổi exit code.
+
+**Kiểm chứng thay đổi exit code:** Codex kiểm độc lập nhiều vòng, vòng cuối chấp nhận. Các lỗi tìm được và đã sửa: case
+đã chọn mà không có kết quả vẫn PASS; báo cáo Hermes tự tính lại và lệch console; lỗi force-stop bị bỏ qua; exception
+thoát khỏi pytest bị tính là test fail; case ID có dấu phẩy bị tách đôi. Offline: 214 pass; bản sạch 211 pass, 3 skip.
+Emulator: BANK-001 `20261214T0555208321151Z-replay` pass qua lớp bọc pytest và force-stop mới; các suite khác không chạy
+lại vì không bị ảnh hưởng.
 

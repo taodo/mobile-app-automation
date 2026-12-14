@@ -21,6 +21,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import summary_check  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = 'saucelabs'  # runs recorded before app_id existed
 CONCLUSIVE = ('PASS', 'FAIL_PRODUCT')
@@ -55,7 +58,8 @@ def load_run(run_dir):
     run_id = meta.get('run_id') or run_dir.name
     return {
         'id': run_id, 'dir': run_dir, 'meta': meta, 'steps': steps,
-        'summary': read_json(run_dir / 'summary.json'),  # None: never written, []: no test ran
+        # None: never written, []: no test ran. An invalid one raises: this run is rejected, or skipped as history.
+        'summary': summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None,
         'app_id': meta.get('app_id') or DEFAULT_APP,
         'kind': meta.get('kind') or run_id.rsplit('-', 1)[-1],
         'started': start_time(meta, run_id),
@@ -450,7 +454,8 @@ def report(current, runs, before, after, warnings, report_dir):
                                          f"{link(e['run_id'], e['file'])} từ {e['run_id']}")
             lines.append('')
         if not failed:
-            lines += ['Không có lỗi trong run này.', '']
+            lines += ['Không có lỗi trong run này.' if obs else 'Không có test nào chạy, nên không biết có lỗi hay không.',
+                      '']
     else:
         lines += ['## Quan sát từ run exploratory (không phải verdict pytest)', '']
         mine = [e for e in new['exploratory'] if e['run_id'] == current['id']]

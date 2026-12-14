@@ -1,6 +1,6 @@
 # Bàn giao M1 — Reusable Automation Core (2026-12-14)
 
-**Trạng thái đề xuất: READY_FOR_OWNER_UAT** (đã implement, test, review). Chưa merge vào `main`, chưa push, chưa release.
+**Trạng thái đề xuất: READY_FOR_OWNER_INTEGRATION_APPROVAL** (owner UAT ở mục 15, đóng M1 ở mục 16). Chưa merge vào `main`, chưa release.
 
 ## 1. Vai trò và model thực tế
 
@@ -14,7 +14,7 @@
 
 - Nhánh: `feature/m1-reusable-automation-core`, tạo từ `origin/main` `f32a6ea` (local `main` vẫn ở `4ba9837`).
 - Commit code runtime cuối: `577b492`. Sau đó chỉ có tài liệu, `qa_tools`, fixture test và dọn Git.
-- Đã push nhánh và mở Draft PR vào `main`; chưa merge, chưa release.
+- Đã push nhánh tới `7c4e8c9` và mở Draft PR vào `main`; các commit đóng M1 sau đó chỉ ở local. Chưa merge, chưa release.
 - `evidence/`, `memory/` không còn được Git track; file trên máy giữ nguyên. Lịch sử Git không bị viết lại.
 
 ## 3. Đã làm theo yêu cầu
@@ -39,8 +39,8 @@ Chạy trong `D:\Project\mobile-app-automation`, tiền tố `powershell -Execut
 | Một case | `-App banking -Case BANK-003` |
 | Tất cả | `-App banking -Suite all` |
 | Cài mới | `-App banking -InstallMode fresh` |
-| Upgrade giữ dữ liệu | `-App banking -Apk <apk mới> -InstallMode upgrade` |
-| Kiểm dữ liệu sống sót qua upgrade | `scripts\upgrade_check.ps1` (script riêng) |
+| Cài đè bản mới rồi regression (test `pm clear`, dữ liệu bị xoá) | `-App banking -Apk <apk mới> -InstallMode upgrade` |
+| Kiểm dữ liệu sống sót qua upgrade | `scripts\upgrade_check.ps1` (script riêng; cài mới trước nên xoá dữ liệu demo đang có) |
 
 ## 5. Danh sách test và verdict
 
@@ -105,7 +105,7 @@ File (vị trí trước refactor): `mda/{verdict,app,catalog}.py`, `scripts/{le
 
 ## 9. Giới hạn và việc còn mở
 
-- Upgrade chỉ chứng minh cài đè giữ dữ liệu; hai build cùng code. 7 bản Sauce chính thức đã kiểm ký khác key nhau.
+- Chỉ `upgrade_check` chứng minh cài đè giữ dữ liệu (run regression `-InstallMode upgrade` xoá dữ liệu, không chứng minh gì); hai build cùng code. 7 bản Sauce chính thức đã kiểm ký khác key nhau.
 - Sau khi cài APK mới hơn, lệnh mặc định báo `VERSION_DOWNGRADE` cho tới khi chạy một lần `-InstallMode fresh`.
 - Kỳ vọng BANK-006 (chặn vượt số dư) và BANK-007 (phí 0) lấy từ source của app, chưa phải yêu cầu nghiệp vụ.
   BANK-005 chỉ thử phím Minus, chưa thử dán chuỗi.
@@ -124,7 +124,8 @@ Các checkbox M1 trong `ROADMAP.md` đã tick theo bằng chứng trên. M2–M6
 
 1. Xác nhận quy tắc BANK-003.
 2. Chấp nhận cặp upgrade build cục bộ cho AC11 hay không.
-3. Merge Draft PR vào `main` hay không (đọc cảnh báo ở đầu `docs/UAT_M1_VI.md` trước).
+3. PASS kèm `ERROR_INCONCLUSIVE` khi pytest thoát 1: giữ exit 1 như hiện tại, hay đổi thành 2.
+4. Push các commit đóng M1 và merge PR vào `main` hay không (đọc cảnh báo ở đầu `docs/UAT_M1_VI.md` trước).
 
 Hướng dẫn chạy UAT: `docs/UAT_M1_VI.md`.
 
@@ -175,3 +176,45 @@ toast; chạy lại đạt.
   = 123 pass, 3 skip (hai test cần APK/Java, một test cần run crash-overlay), 0 fail.
 - Máy này: 126 pass.
 - Link tới `evidence/` trong tài liệu chỉ mở được trên máy có evidence.
+
+## 15. Owner UAT (14/12/2026)
+
+Bạn tự chạy trên banking 1.0 (1), `emulator-5580`, Android API 33; 0 model call. Số liệu đã đối chiếu với
+`run.json`, `summary.json` và `pytest.log` trên máy.
+
+| Kiểm | Run | Kết quả | Thời gian |
+| --- | --- | --- | --- |
+| Một case pass, BANK-001 | `20261214T0404241620844Z-replay` | 1 PASS | 74,15 s |
+| Một lỗi đã biết, BANK-003 | `20261214T0406194424827Z-replay` | 1 FAIL_PRODUCT | 65,89 s |
+| Mọi suite banking | `20261214T0407511704162Z-replay` | 8 chạy: 7 PASS, 1 FAIL_PRODUCT | 500,49 s |
+| Suite `transfer_validation` | `20261214T0428071802907Z-replay` | 6 chạy: 5 PASS, 1 FAIL_PRODUCT | 400,09 s |
+
+Đã xác nhận: chọn case, chọn suite, replay tất định, phân loại lỗi lặp lại. Ở run cuối, Hermes không so sánh hai case
+không được chọn; BANK-003 là lỗi assertion lặp lại, danh tính `b8516b7742`, thấy ở 13 run replay (kỳ vọng Cash 82.75
+/ Reserve 67.25, mỗi bên 1 giao dịch; thực tế 45.50 / 104.50, mỗi bên 2).
+
+UAT này **không** phải phê duyệt cho các tiêu chí khác, và không biến giả định QA của BANK-003 thành yêu cầu sản
+phẩm: case vẫn là `FAIL_PRODUCT` theo giả định đã ghi.
+
+## 16. Đóng M1 sau UAT
+
+- `-InstallMode upgrade`: runner cảnh báo trước khi cài rằng test sẽ xoá dữ liệu; kiểm dữ liệu sống sót dùng
+  `scripts\upgrade_check.ps1`.
+- Exit code: không còn báo pass khi không có test nào pass hoặc `summary.json` thiếu/sai. Quy tắc nằm ở
+  `scripts/summary_check.py`, learner dùng chung. Mỗi lần chạy kết thúc bằng một dòng `RESULT:`.
+- Vai trò: Lead `claude-sonnet-5-5`, implement `claude-sonnet-5-5`, kiểm độc lập `gpt-6.2-sol` (nhiều vòng; báo cáo
+  implement ở `docs/orchestration/M1-task-closure-report.md`).
+- Giữ nguyên, cần bạn quyết: PASS kèm `ERROR_INCONCLUSIVE` khi pytest thoát 1 vẫn trả exit 1 (ưu tiên có từ trước).
+- Lỗi ràng buộc tham số của chính PowerShell (lặp tham số, thiếu giá trị) xảy ra trước khi script chạy: không có dòng
+  `RESULT:`, exit code do PowerShell chọn.
+
+**Kiểm trên emulator sau khi sửa** (`emulator-5580`, qua runner thật):
+
+| Lệnh | Run | Kết quả |
+| --- | --- | --- |
+| BANK-001 | `20261214T0517430918684Z-replay` | `RESULT: PASS`, exit 0 |
+| BANK-001, `-InstallMode upgrade` 1.1 | `20261214T0518580395820Z-replay` | có cảnh báo trước khi cài, exit 0 |
+| `upgrade_check.ps1` | `20261214T0520071772989Z-upgrade` | số dư và 2 dòng lịch sử còn sau upgrade, exit 0 |
+| BANK-003, `-InstallMode fresh` 1.0 | `20261214T0521381682509Z-replay` | `FAIL_PRODUCT`, exit 1 |
+| SAUCE-003 | `20261214T0522483201000Z-replay` | `FAIL_PRODUCT`, exit 1 |
+

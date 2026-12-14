@@ -1,6 +1,7 @@
 # Reproducible upgrade proof on the test emulator, for an app with apps\<app>\upgrade.py (default: banking):
 #   fresh install the pinned build -> seed user data -> upgrade in place to -NewApk (default: "upgrade_apk" of
 #   app.json) -> verify version and data. No pm clear between seeding and verification.
+# The fresh install ERASES the data the demo app already has on the emulator.
 # For banking, build -NewApk first with scripts\build_upgrade_apk.ps1.   Exit: 0 data survived, 1 it did not, 2 setup failed.
 param([string]$App = 'banking', [string]$NewApk, [switch]$ShowWindow, [int]$AppiumPort)
 $ErrorActionPreference = 'Stop'

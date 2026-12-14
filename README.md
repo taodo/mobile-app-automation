@@ -19,7 +19,8 @@ powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\script
 # one case:                   ... -App banking -Case BANK-003
 # every suite of an app:      ... -App banking -Suite all
 # fresh install:              ... -App banking -InstallMode fresh
-# upgrade, data kept:         ... -App banking -Apk D:\path\newer.apk -InstallMode upgrade
+# upgrade, then regression:   ... -App banking -Apk D:\path\newer.apk -InstallMode upgrade   (tests erase app data)
+# data survives an upgrade?   powershell -ExecutionPolicy Bypass -File scripts\upgrade_check.ps1
 # see the screen: ... -ShowWindow
 ```
 
@@ -35,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\script
 | `-Apk <path>` | any build of the selected app's package (another package is rejected); default APK stays hash-pinned |
 | `-InstallMode default` | `adb install -r`; never uninstalls |
 | `-InstallMode fresh` | uninstalls only the selected demo package (its data is lost), then installs |
-| `-InstallMode upgrade` | needs an installed, lower versionCode; keeps data; never uninstalls |
+| `-InstallMode upgrade` | needs an installed, lower versionCode; the install keeps data and never uninstalls, but the tests that follow erase it (`pm clear`) |
 
 Unknown argument, app, suite or case, empty selection, wrong APK or failed install: exit 2, checked before the
 emulator or app is touched (install failures aside). After testing a newer APK, the default command fails with
@@ -45,14 +46,18 @@ Settings per app live in `apps/<app_id>/app.json` (package, default APK and SHA-
 suite is a test file whose tests carry `@pytest.mark.case("ID")`, registered under `suites`.
 
 Data-survives-upgrade check (banking only): `scripts\build_upgrade_apk.ps1`, then `scripts\upgrade_check.ps1`
-(exit 0 survived, 1 lost, 2 setup). It uses a locally built version bump, see `docs/UPGRADE_PAIR.md`.
+(exit 0 survived, 1 lost, 2 setup). It starts with a fresh install, which erases the demo app's existing data.
+A `-InstallMode upgrade` regression does not check persistence. It uses a locally built version bump, see `docs/UPGRADE_PAIR.md`.
 
 The script boots AVD `mda_api33` on port 5580 (if needed), checks the selection and APK, installs it, starts its own Appium (port in app.json),
 runs the tests, then has the learner (`scripts/learn.py`) analyse the run. The Sauce suite takes about 4-5 minutes,
 the banking suite about 1-2 minutes (port 4741). The emulator is left running;
 stop it with `D:\Android\Sdk\platform-tools\adb.exe -s emulator-5580 emu kill`.
 
-Exit code: `0` all passed, `1` a test failed, `2` setup failed (including: no test reached a verdict).
+Exit code: `0` at least one test passed and none failed or was inconclusive (skips allowed), `1` a test failed,
+`2` setup or infrastructure failure, or inconclusive (nothing executed, no readable `summary.json`). The last line
+printed by a run is `RESULT: ...` and agrees with the exit code; PowerShell's own binding errors (a repeated
+parameter or a missing value) stop the command before the script starts and keep PowerShell's behaviour.
 
 **Expected on build 2.2.0: 2 pass, 3 fail.** The three failures are app defects (F1-F3), kept as failures on purpose.
 Banking: the default suite passes; `transfer_validation` has one app failure, BANK-003 (a second Confirm posts the

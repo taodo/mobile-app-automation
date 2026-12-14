@@ -1,6 +1,9 @@
-# Hướng dẫn UAT M1 (READY_FOR_OWNER_UAT)
+# Hướng dẫn UAT M1
 
-Chạy trong PowerShell. Exit code: `0` pass hết, `1` có case fail, `2` lỗi setup/chọn sai. Không gọi model nào.
+Chạy trong PowerShell. Exit code: `0` có case pass và không case nào fail/inconclusive (được skip), `1` có case fail, `2` lỗi setup, chọn sai
+hoặc không kết luận được. Dòng cuối `RESULT: ...` khớp với exit code. Không gọi model nào.
+`-InstallMode upgrade` chỉ giữ dữ liệu lúc cài; test sau đó `pm clear`. Muốn kiểm dữ liệu sống sót, dùng
+`scripts\upgrade_check.ps1` (cài mới trước nên xoá dữ liệu demo đang có).
 
 ## Lưu ý trước: đừng đổi nhánh khi chưa sao lưu
 

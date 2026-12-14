@@ -8,20 +8,23 @@
 #   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
 #   ... -Apk <path> [-InstallMode default|fresh|upgrade]
 #   ... -ShowWindow                         show the emulator window
-# Exit code: 0 all pass, 1 at least one test failed, 2 setup failed (bad selection or APK included).
-param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [int]$AppiumPort,
+# Exit code: 0 at least one test passed and none failed or was inconclusive (skips allowed), 1 test failure,
+#   2 setup or infrastructure failure, or inconclusive (bad selection or APK, nothing executed, no summary).
+#   A run ends with one "RESULT:" line that agrees with the exit code. PowerShell's own binding errors (repeated
+#   parameter, missing value) stop it before the script starts, so they have neither.
+param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
       [string]$Suite, [string]$Case, [string]$Apk, [string]$InstallMode = 'default',
       [switch]$ListSuites, [switch]$ListCases)
 $ErrorActionPreference = 'Stop'
 # Without this a misspelt flag would be ignored and the whole default suite would run.
-if ($args.Count) { Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red; exit 2 }
-. "$PSScriptRoot\env.ps1"
-. "$PSScriptRoot\appium.ps1"
-. "$PSScriptRoot\exit_code.ps1"
-$python = "$Root\.venv\Scripts\python.exe"
-$env:PYTHONPATH = $Root
+if ($args.Count) {
+    Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red
+    Write-Host 'RESULT: NOT VERIFIED (exit 2): no test verdict, nothing is verified'
+    exit 2
+}
 $appium = $null
 $code = 2
+$line = $null
 
 # Runs a project Python module and returns its stdout lines; its stderr goes to the console.
 function Invoke-Mda([string[]]$Arguments) {
@@ -32,6 +35,20 @@ function Invoke-Mda([string[]]$Arguments) {
 }
 
 try {
+    # Inside the handler: a failing environment is a setup failure like any other.
+    . "$PSScriptRoot\env.ps1"
+    . "$PSScriptRoot\appium.ps1"
+    . "$PSScriptRoot\exit_code.ps1"
+    $python = "$Root\.venv\Scripts\python.exe"
+    $env:PYTHONPATH = $Root
+    # Checked here, not by the parameter type: a binding error would exit 1, which means a test failure.
+    $port = 0
+    if ($PSBoundParameters.ContainsKey('AppiumPort') -and
+        (-not [int]::TryParse($AppiumPort, [ref]$port) -or $port -lt 1 -or $port -gt 65535)) {
+        throw "-AppiumPort '$AppiumPort' is not a port number"
+    }
+    # "+4799" or " 4799 " parse, but only the plain number makes a valid Appium URL.
+    if ($port) { $AppiumPort = $port }
     if (-not (Test-Path $python)) { throw "Missing $python. Run scripts\setup.ps1 first." }
     # "--name=value" keeps values that start with "-" attached to their option.
     $query = @('mda.catalog', "--app=$App")
@@ -67,6 +84,16 @@ try {
     Write-Host "App: $App ($($config.package))  APK: $($candidate.version_name) ($($candidate.version_code))"
     Write-Host "Selected: suite $($plan.suite), $(@($plan.case_ids).Count) case(s): $($plan.case_ids -join ', ')"
     if (-not (Test-Path "$Root\.tools\appium\node_modules\appium\index.js")) { throw 'Appium is missing. Run scripts\setup.ps1 first.' }
+    # Said before the emulator, the install or any reset, so the user can still stop the run.
+    if ($InstallMode -eq 'upgrade') {
+        Write-Host ('WARNING: -InstallMode upgrade keeps app data during the install only. The regression tests then ' +
+                    'ERASE it (pm clear before every test), so this run proves nothing about data surviving an upgrade.') -ForegroundColor Yellow
+        if (Test-Path "$Root\apps\$App\upgrade.py") {
+            Write-Host "To check that data survives, use: scripts\upgrade_check.ps1 -App $App" -ForegroundColor Yellow
+        } else {
+            Write-Host "App '$App' has no persistence check (no apps\$App\upgrade.py)." -ForegroundColor Yellow
+        }
+    }
 
     $serial = & "$PSScriptRoot\start_emulator.ps1" -ShowWindow:$ShowWindow | Select-Object -Last 1
     Write-Host "Emulator: $serial"
@@ -92,19 +119,31 @@ try {
     $pytestArgs = @('-m', 'pytest') + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
                   @('--rootdir', $Root, '-v', '-p', 'no:cacheprovider', "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
     & $python @pytestArgs | Tee-Object -FilePath "$env:MDA_RUN_DIR\pytest.log"
-    $code = Get-MdaExitCode $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json"
+    # One read of the summary gives both the exit code and the counts of the RESULT line.
+    $verdict = Get-MdaVerdict $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json" $python
+    $code = $verdict.Code
+    $line = $verdict.Line
     Write-Host "Run evidence: $env:MDA_RUN_DIR"
     if (Test-Path "$env:MDA_RUN_DIR\summary.json") {
         & $python "$PSScriptRoot\learn.py" --run $env:MDA_RUN_DIR
         if ($LASTEXITCODE -ne 0) {
             Write-Host "ANALYSIS INCOMPLETE: learn.py exited $LASTEXITCODE. The test verdicts above still stand." -ForegroundColor Yellow
+            Write-Host 'Do not read evidence\report.md, if there is one, as the report of this run.' -ForegroundColor Yellow
         }
     } else {
         Write-Host "ANALYSIS SKIPPED: the run produced no summary.json" -ForegroundColor Yellow
+        Write-Host 'This run wrote no report: any evidence\report.md is from an earlier run.' -ForegroundColor Yellow
     }
 }
-catch { Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red }
-finally {
-    if ($appium -and -not $appium.HasExited) { Stop-Process -Id $appium.Id -Force }
+catch {
+    Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    if ($code -eq 0) { $code = 2; $line = $null }  # the earlier line would no longer agree
 }
+finally {
+    # Cleanup never changes the verdict: Appium can exit between the check and the stop.
+    try { if ($appium -and -not $appium.HasExited) { Stop-Process -Id $appium.Id -Force -ErrorAction Stop } }
+    catch { Write-Host "WARNING: could not stop Appium: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+if (-not $line) { $line = "RESULT: NOT VERIFIED (exit $code): no test verdict, nothing is verified" }
+Write-Host $line
 exit $code

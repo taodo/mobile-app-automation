@@ -33,6 +33,8 @@ def main(argv=None):
     driver = run = None
     try:
         open_crash_window(adb)
+        print(f"WARNING: this check starts with a fresh install: existing data of {profile['package']} "
+              'on the emulator is ERASED.', flush=True)
         old = install(profile, installer, mode='fresh')
         os.environ['MDA_APK_SHA256'] = old['sha256']
         run = session.create_run(profile, 'upgrade', serial, adb, os.environ.get('MDA_RUN_DIR'))

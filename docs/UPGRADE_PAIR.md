@@ -31,5 +31,5 @@ Older releases (1.0.0 to 1.0.16) were not checked.
 - Same source and patch, built from a copy (`.cache/banking-1.1`); only versionCode/versionName differ.
 - Same signer for both: `0bff66043efc1cd2067049973bb0808cedfc69d1add0c336e0decea28cf379dc`.
 
-It shows that the runner's in-place upgrade keeps user data. It does not exercise any data migration,
+`scripts/upgrade_check.ps1` with this pair shows that the in-place upgrade keeps user data. It does not exercise any data migration,
 because the application code is the same.

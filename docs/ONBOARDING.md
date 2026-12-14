@@ -131,6 +131,10 @@ def verify(driver, run, test, before):  # re-read it, assert with check(), retur
 Then `scripts\upgrade_check.ps1 -App <app_id> [-NewApk <path>]`. Both APKs need the same package and signer and
 a higher versionCode. See `apps/banking/upgrade.py`.
 
+This is the only persistence check. It starts with a fresh install, which erases the app's existing data, then does
+not clear data between `seed` and `verify`. `run_tests.ps1 -InstallMode upgrade` keeps data during the install only:
+its tests run `pm clear`, so it proves nothing about data surviving an upgrade.
+
 ## Hermes
 
 `run_tests.ps1` analyses every run and remembers it under `memory/<app_id>/`. A direct pytest run or

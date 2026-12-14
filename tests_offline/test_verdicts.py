@@ -95,7 +95,7 @@ EXPECTED = {
 def exit_code(pytest_exit, summary):
     script = ROOT / 'scripts' / 'exit_code.ps1'
     proc = subprocess.run(['powershell', '-NoProfile', '-Command',
-                           f". '{script}'; Get-MdaExitCode {pytest_exit} '{summary}'"],
+                           f". '{script}'; Get-MdaExitCode {pytest_exit} '{summary}' '{sys.executable}'"],
                           capture_output=True, text=True, timeout=60, check=True)
     return int(proc.stdout.strip())
 
@@ -152,9 +152,9 @@ def test_teardown_failure_beside_a_passing_case_is_not_exit_0(tmp_path):
     assert [r['status'] for r in rows] == ['PASS', 'ERROR_INCONCLUSIVE'] and exit_code(code, summary) == 1
 
 
-@pytest.mark.parametrize('pytest_exit, expected', [(2, 2), (3, 2), (5, 2), (1, 1), (0, 0)])
-def test_exit_code_without_summary(pytest_exit, expected, tmp_path):
-    assert exit_code(pytest_exit, tmp_path / 'none.json') == expected
+@pytest.mark.parametrize('pytest_exit', [0, 1, 2, 3, 5])
+def test_exit_code_without_summary(pytest_exit, tmp_path):
+    assert exit_code(pytest_exit, tmp_path / 'none.json') == 2  # nothing is verified without a summary
 
 
 def test_crash_needs_the_expected_package_and_a_wait():

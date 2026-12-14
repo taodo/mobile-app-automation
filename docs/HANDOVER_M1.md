@@ -12,11 +12,10 @@
 
 ## 2. Git
 
-- Nhánh: `feature/m1-reusable-automation-core`, tạo từ `origin/main` `f32a6ea` (local `main` vẫn ở `4ba9837`, chậm 1 commit).
-- Commit code: `bb2ddbf`, `5f84e07`, `e44de64`, `c320009`; sau đó là commit tài liệu. Đích tích hợp: `main`.
-- Chưa commit: thay đổi do các lần chạy trong `evidence/` và `memory/` (đã được track trên GitHub từ trước, tôi không
-  gỡ). `.gitignore` nay chặn file mới ở hai thư mục này. Link evidence trong tài liệu trỏ tới file chỉ có trên máy này.
-- APK không commit (`apk/` bị ignore).
+- Nhánh: `feature/m1-reusable-automation-core`, tạo từ `origin/main` `f32a6ea` (local `main` vẫn ở `4ba9837`).
+- Commit code cuối: `577b492`, sau đó là commit tài liệu. Đích tích hợp: `main`.
+- Chưa commit: thay đổi do chạy test trong `evidence/`, `memory/` (đã track từ trước); `qa_tools/` (untracked).
+  `.gitignore` chặn file mới trong `evidence/`, `memory/`. Link evidence trong tài liệu trỏ tới file chỉ có ở máy này.
 
 ## 3. Đã làm theo yêu cầu
 
@@ -67,31 +66,30 @@ Chạy trong `D:\Project\mobile-app-automation`, tiền tố `powershell -Execut
 thay vì $82.75, mỗi bên hai dòng lịch sử. Tái hiện ở mọi lần chạy. Evidence: `docs/BANKING.md` và
 `evidence/runs/20261214T0202118459149Z-replay`. Kỳ vọng "một lệnh chỉ ghi một lần" là **giả định QA**, cần bạn xác nhận.
 
-## 7. Ma trận nghiệm thu (emulator thật, Lead chạy, run ID dạng `20261214T…`)
+## 7. Ma trận nghiệm thu (run ID dạng `20261214T…`)
 
 | AC | Kết quả | Bằng chứng | Commit |
 | --- | --- | --- | --- |
-| 01 Sauce mặc định, 5 case | PASS | `0204125427478Z`, exit 1 | e44de64 |
-| 02 Banking mặc định, 2 case | PASS | `0208118863184Z`, exit 0 | e44de64 |
-| 03 Liệt kê, không cần emulator | PASS | không emulator, 0 thư mục run; liệt kê lại trên c320009 | bb2ddbf |
-| 04 Chỉ transfer_validation | PASS | `0126133947513Z`, 6 case | bb2ddbf |
-| 05 Đúng một case | PASS | `0202118459149Z`, BANK-003 | e44de64 |
-| 06 Banking all, mỗi case một lần | PASS | `0210136888758Z`, 8 case | e44de64 |
-| 07 Suite/case sai: exit 2, không reset | PASS | không emulator được bật | bb2ddbf |
-| 08 APK tương thích chỉ định | PASS | `0143267754094Z`, 1.1 (2), `b2da6a2b…` | bb2ddbf |
-| 09 APK app khác bị từ chối | PASS | exit 2 trước khi boot | bb2ddbf |
-| 10 Cài mới | PASS | `0224343957310Z` | c320009 |
-| 11 Upgrade giữ dữ liệu | PASS, với cặp build cục bộ | `0223111097734Z-upgrade` | c320009 |
-| 12 Sauce rồi banking | PASS | `0204…` rồi `0208…` | e44de64 |
-| 13 Chạy một phần không báo thiếu/hết lỗi | PASS | phân tích `0202…`: chỉ 1 case được so sánh | e44de64 |
-| 14 Không AI, 0 model call | PASS | mọi run replay/upgrade có `model_calls: 0` | — |
-| 15 Test offline | PASS | 105 passed (learner, lịch sử, chọn case, verdict) | c320009 |
-| 16 Evidence và exit code lệnh mặc định | PASS | như AC01, AC02 | e44de64 |
+| 01 Sauce mặc định, 5 case | PASS | `0322094330698Z`, exit 1 | 577b492 |
+| 02 Banking mặc định, 2 case | PASS | `0326458297868Z`, exit 0 | 577b492 |
+| 03 Liệt kê, không cần emulator | PASS | không emulator; AC17 liệt kê trong cây cách ly | bb2ddbf, 577b492 |
+| 04 Chỉ transfer_validation | PASS | `0126133947513Z`, 6 case (chọn suite không đổi từ đó) | bb2ddbf |
+| 05 Đúng một case | PASS | `0317153422427Z`, BANK-003 | 577b492 |
+| 06 Banking all | PASS | `0304413020550Z`, 8 case: 7 PASS, BANK-003 lỗi lặp lại | 577b492 |
+| 07 Lựa chọn sai: exit 2 | PASS | 0 thư mục run, không bật emulator | 577b492 |
+| 08 APK chỉ định | PASS | `0318226943194Z`, 1.1 (2), `b2da6a2b…` | 577b492 |
+| 09 APK app khác bị từ chối | PASS | exit 2 | 577b492 |
+| 10 Cài mới | PASS | `0319304449907Z` | 577b492 |
+| 11 Upgrade giữ dữ liệu | PASS, cặp build cục bộ | `0313101639780Z-upgrade` | 577b492 |
+| 12 Sauce rồi ngay banking | PASS | `0322…` rồi `0326…` | 577b492 |
+| 13 Chạy một phần không báo thiếu/hết lỗi | PASS | phân tích `0317…`: chỉ 1 case được so sánh | 577b492 |
+| 14 Không AI, 0 model call | PASS | mọi run replay/upgrade `model_calls: 0` | — |
+| 15 Test offline | PASS | 111 passed | 577b492 |
+| 16 Evidence, exit code lệnh mặc định | PASS | như AC01, AC02 | 577b492 |
+| 17 Onboard app mới, không sửa code chung | PASS (FIXTURE, offline) | `tests_offline/test_ac17_new_app.py` | 577b492 |
 
-Sau `e44de64` chỉ còn đổi: kiểm trùng tên test, lọc crash native, và kết thúc `upgrade_check`; các dòng ghi `bb2ddbf`
-không được chạy lại toàn bộ trên commit cuối. Cờ `-Filter`, `-AppiumPort`, `-ShowWindow`: chạy đạt ở
-`0154365813603Z`. Nhận diện crash banking: kiểm bằng crash **cố ý** (`am crash`) ra `FAIL_PRODUCT`; evidence ở
-`evidence/acceptance/m1-crash/injected`, để ngoài lịch sử Hermes.
+Cờ `-Filter`, `-AppiumPort`, `-ShowWindow`: chạy đạt ở `0154365813603Z` (trước refactor; `run_tests.ps1` không đổi).
+Crash banking: kiểm bằng `am crash` cố ý trước refactor; sau refactor chỉ kiểm offline.
 
 ## 8. Addendum correctness
 
@@ -102,7 +100,7 @@ không được chạy lại toàn bộ trên commit cuối. Cờ `-Filter`, `-A
 | 3. Crash banking | Xác nhận, đã sửa | chỉ assertion mới thành FAIL_PRODUCT → xét crash đúng package trong test | offline và crash cố ý |
 | 4. Logic dùng chung | Đã làm | `mda/verdict.py` | — |
 
-File: `mda/{verdict,app,catalog}.py`, `scripts/{learn.py,run_tests.ps1,exit_code.ps1,appium.ps1,upgrade_check.*}`,
+File (vị trí trước refactor): `mda/{verdict,app,catalog}.py`, `scripts/{learn.py,run_tests.ps1,exit_code.ps1,appium.ps1,upgrade_check.*}`,
 `apps/banking/{screens.py,runtime.py,tests/conftest.py}`, `tests/conftest.py`, `tests_offline/`.
 
 ## 9. Giới hạn và việc còn mở
@@ -128,3 +126,53 @@ Các checkbox M1 trong `ROADMAP.md` đã tick theo bằng chứng trên. M2–M6
 2. Chấp nhận cặp upgrade build cục bộ cho AC11 hay không.
 3. Có gỡ `evidence/`, `memory/` khỏi Git không.
 4. Cho phép push nhánh và merge vào `main` không.
+
+## 12. Tính tổng quát của framework (AC17)
+
+**Phải sửa (loại A), đã xử lý.** Dòng tính theo `b29f305`.
+
+| Chỗ gắn | Xử lý |
+| --- | --- |
+| `mda/evidence.py:15-17` nạp profile Sauce khi import | bỏ |
+| `mda/app.py` là adapter Sauce nằm trong lõi | chuyển sang `apps/saucelabs/pages.py` |
+| `mda/app.py:36` chỉ Sauce dùng được kiến thức đã học | `mda/knowledge.py` nhận `app_id` |
+| `apps/banking/runtime.py:21-78`, hai conftest lặp vòng đời session và verdict | `mda/{testing,device,session}.py` |
+| `apps/banking/screens.py:17,53-80` thao tác chung chỉ có ở một app | `mda/screen.py`, `mda/verdict.py` |
+| `scripts/upgrade_check.py:13-32`, `.ps1:15-20` là flow banking | bước của app ở `apps/banking/upgrade.py`, có `-App` |
+| `scripts/explore.py:27`, `setup.ps1:24-27` gắn Sauce | tham số app; `apk_url` trong profile |
+
+**Giữ lại có chủ đích.** Adapter (B): locator, flow, expected value trong `apps/*`, `tests/`;
+`scripts/build_upgrade_apk.ps1` (công cụ build demo banking). Mặc định/lịch sử (C): app mặc định `saucelabs`,
+`learn.py` `DEFAULT_APP` cho run cũ, định dạng ngày được chuẩn hóa, test Sauce giữ ở `tests/`, AVD trong `env.ps1`.
+
+**Ranh giới.** Lõi: session/driver, APK, thao tác UI chung, evidence, verdict, chọn test, learner. App: package,
+activity, locator, flow, assertion, dữ liệu, suite, kiến thức theo app.
+
+**Thêm app mới:** `apps/<id>/app.json`, adapter (ví dụ `screens.py`), `tests/conftest.py`, `tests/test_*.py`, APK;
+`upgrade.py` nếu cần. **Không cần sửa code dùng chung** (đã chứng minh offline, chưa thử với APK thật thứ ba).
+
+**Lỗi do refactor, đã sửa:** `adcdad7` làm mọi case banking lỗi setup (exit 2) vì file test còn đọc
+`config.banking_run`; 108 test offline khi đó không chạy qua fixture thật nên không thấy. Sửa ở `577b492`, thêm
+`test_real_suites_wiring.py` chạy mọi case đăng ký tới ranh giới thiết bị.
+
+**Còn thiếu trước M5:** phải viết tay adapter và test; chưa sinh locator hay suite tự động; một APK đơn, AVD
+x86_64 API 33, `pm clear`; app Sauce học marker, app khác phải tự ghi `transition` mới dùng được.
+
+**Chập chờn đã gặp:** một lần `upgrade_check` thoát 2 vì UiAutomator2 lỗi `mSealed` khi đọc cây giao diện lúc có
+toast; chạy lại đạt.
+
+## 13. `qa_tools/` (của agent khác)
+
+- Trạng thái Git: **untracked**, không bị ignore; tôi không sửa, không commit, không đưa vào pipeline.
+- 15 test của nó pass trên máy này. Không có logic riêng cho Sauce/banking; `apk_preflight` đọc profile bất kỳ.
+- Không code nào của runner import `qa_tools`; chạy bình thường không cần evidence cũ.
+- Chồng chéo: `apk_preflight` tự đọc APK và kiểm package/minSdk/ABI như `mda/apk.py`. Đề xuất `mda/apk.py` là
+  nguồn quyết định khi cài; preflight chỉ tư vấn. Preflight mặc định ABI `x86_64`, API 33 (trùng AVD hiện tại);
+  nó thêm kiểm activity, chữ ký, locator mà runner không có.
+
+## 14. Trước khi gỡ `evidence/`, `memory/` khỏi Git
+
+Thử trên bản sao sạch (ở `66855ba`): 8 test trong `tests_offline/` (`test_contract`,
+`test_idempotency_and_history`, `test_real_replays_baseline`) **fail** vì cần run thật trong `evidence/runs/`; cần
+đổi thành skip hoặc đóng gói fixture trước. `qa_tools`: 3 test skip khi thiếu APK/run; khi có APK mà thiếu
+`.tools\jdk`, 2 test fail vì `apksigner` không chạy được.

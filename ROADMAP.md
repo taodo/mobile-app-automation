@@ -72,6 +72,16 @@ Use a separate banking transfer_validation suite. Reuse the current app profile 
 - [x] Execute the new suite alone, one exact case, both original defaults and all banking cases. Verify selection, evidence and repeatability with AI off. Include negative selection checks and an APK mismatch check. Distinguish fixtures from emulator observations.
 - [x] Update README and PROGRESS with actual commands, results, outstanding criteria, integration target and tested revision. Git baseline already exists on GitHub. Reconcile the local folder with it before editing.
 
+### M1.7 Framework genericity (AC17)
+
+Sauce Labs and BankAppDemo are reference apps. A new Android app is onboarded with its own profile, adapter and
+tests; shared code does not change.
+
+- [x] AC17: a temporary app that is neither reference app is discovered, listed, selected and run through the real
+  hooks and learner in an isolated tree without their configuration, with zero shared-source edits. Proven offline
+  with a fake device (`tests_offline/test_ac17_new_app.py`); this is not proof of compatibility with a real APK.
+  Guide: `docs/ONBOARDING.md`.
+
 ## M2 — Hermes Learn & Improve
 
 - Learn from exploratory, deterministic, failed, inconclusive and recovered runs. Maintain app/build isolation and idempotent re-analysis. Preserve business verdicts and distinguish new, recurring, changed, resolved and incomplete results.

@@ -16,7 +16,7 @@ python scripts\learn.py --run <run folder> [--runs <runs root>] [--out <output r
   lại không nhân đôi. Verdict pytest không bị lịch sử thay đổi.
 - Danh tính lỗi: crash = exception + message + frame đầu tiên của app; sai nghiệp vụ = assertion + expected/actual.
 - Kiến thức runner dùng được: **screen_ready**. Runner ghi XML trước/sau thao tác mở sản phẩm (`transition`); learner
-  chọn element chỉ có ở màn sau (ưu tiên clickable, có text, có content-desc). Run sau, `mda.app.App.apply_ready_marker`
+  chọn element chỉ có ở màn sau (ưu tiên clickable, có text, có content-desc). Run sau, `apps/saucelabs/pages.py` (`App.apply_ready_marker`)
   đọc `memory\saucelabs\knowledge.json`, chờ marker, ghi `apply_knowledge` (`PASS` / `NOT_MET` / `APP_CRASHED`), rồi
   assertion nghiệp vụ cũ vẫn chạy nguyên. `NOT_MET` thì candidate bị ngừng dùng.
 - Đây là điều kiện chờ, không phải tăng tốc: nó bảo đảm đã sang đúng màn trước khi đọc `productTV`

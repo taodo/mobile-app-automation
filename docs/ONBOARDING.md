@@ -1,7 +1,7 @@
 # Onboarding a new Android app
 
 A new app adds its own files under `apps/<app_id>/` and needs no change to `mda/`, `scripts/` or `pytest.ini`.
-Use an `app_id` that is a valid Python name (letters, digits, underscore): its modules are imported as
+Use an `app_id` that is a Python identifier (starts with a letter or underscore, not a keyword): its modules are imported as
 `apps.<app_id>.<module>`.
 
 ## Who owns what
@@ -105,7 +105,8 @@ def test_added_note_is_listed_first(notes):
 ```
 
 - Exactly one `@pytest.mark.case(ID)` per test and per parameter; IDs are unique inside the app.
-- The test function name (with parameter id) is the history identity: do not rename it later.
+- The test function name (with parameter id) is the history identity: do not rename it later. It must be unique
+  inside the app, across files.
 - Optional `@pytest.mark.origin(run=..., steps=..., finding=...)` is copied into `summary.json`.
 - Expected values come from the test's own input or a stated requirement, never from the screen under test.
 - Put stable values in `check`: a failure is identified by check name, expected and actual. Only timestamps
@@ -132,7 +133,8 @@ a higher versionCode. See `apps/banking/upgrade.py`.
 
 ## Hermes
 
-Every run of an app is analysed and remembered under `memory/<app_id>/` without extra work. Learning a
+`run_tests.ps1` analyses every run and remembers it under `memory/<app_id>/`. A direct pytest run or
+`explore.py` does not: run `python scripts\learn.py --run <run folder>`. Learning a
 screen-ready marker needs the adapter to record `transition` steps (`step`, `from_screen`, `to_screen`, `before`
 and `after` hierarchy files), and using one needs it to call `mda.knowledge.ready_candidate(knowledge,
 build_key, step, app_id)` and `apply_ready_marker(...)`. `apps/saucelabs/pages.py` (`open_product`) is the only
@@ -144,12 +146,20 @@ example; skipping this is fine.
 .\scripts\run_tests.ps1 -App <app_id> -ListSuites    # no emulator needed
 .\scripts\run_tests.ps1 -App <app_id> -ListCases     # no emulator needed
 .\scripts\run_tests.ps1 -App <app_id>
+.\scripts\run_tests.ps1 -App <app_id> -Case <case_id>    # one case from any suite
+.\scripts\run_tests.ps1 -App <app_id> -Suite all
 ```
+
+Run app tests through the runner (or pass the files to pytest): a bare `pytest` only collects `tests/`. Listings
+need the project environment (`scripts\setup.ps1`); the runner also checks `D:\Android\AVD` first.
 
 `scripts/explore.py start <serial> <app_id>` is the interactive driver for finding locators (it needs an Appium
 server, default `http://127.0.0.1:4723`, override with `MDA_APPIUM`).
 
 ## Limits
+
+A confirmed crash also turns a remote Appium timeout or missing-element error into `FAIL_PRODUCT`. Thread ids and
+bare hex tokens of 16 characters or more are normalised too.
 
 Android emulator only (AVD `mda_api33`, x86_64, API 33); UiAutomator2; a single APK file (no split APKs); state
 reset is `pm clear`, so data held on a server is not reset; runs call no model.

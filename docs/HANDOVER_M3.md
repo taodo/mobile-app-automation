@@ -1,7 +1,8 @@
 # Handover M3 — Optional AI through the official Hermes Agent
 
-Status: implemented and verified on the emulator with the **real Hermes Agent CLI and a simulated model endpoint**.
-Not verified against a paid OpenAI or Anthropic model (no key or budget was provided). Branch
+Status: implemented, verified on the emulator with the real Hermes Agent CLI (simulated model), and **OpenAI live
+owner UAT passed** for recovery and AI-off replay (below). Anthropic not verified with a real model.
+Branch
 `feature/m3-hermes-agent-integration`, based on the integrated M2 merge `5e50aad`.
 
 ## What changed
@@ -59,6 +60,17 @@ Offline: 349 tests pass. Independent review: Codex (gpt-6.2-sol) accepted after 
 The demo runs used an isolated copy of memory and runs under `.cache\m3\demo` (`.cache\m3\recovery_demo.ps1`) and a
 local stub endpoint (`.cache\m3\stub_model.py`) that answers like a model; it is not a language model.
 
+## Owner UAT with a real model (2026-12-14, Banking 1.0 (1), BANK-001)
+
+| Run | What happened |
+|---|---|
+| `20261214T1117307990660Z-replay` | Controlled fault on `btn_login`, `-AI -Provider openai`. Hermes Agent called OpenAI once: model `gpt-6-luna` (from `hermes-1-usage.json`), provider `openai-api`, 1 request, 5,695 tokens, session `20261214_181853_15dc0d`. Proposal `new UiSelector().text("LOGIN")` validated through Appium, stored as verified alternative `alt-ec56c418`. PASS, exit 0. |
+| `20261214T1123162949020Z-replay` | Same fault, AI off. `reuse_locator PASS` of `alt-ec56c418` (source run above), 0 model requests. PASS, exit 0. |
+
+Report changes after UAT: a newly verified alternative appears under `Học mới`; a Hermes turn that reports no request
+count shows `Không rõ` instead of 0 (`Gọi AI` = model requests; `Hermes Agent: N lần gọi` = Hermes invocations).
+Both UAT reports were re-rendered into a scratch folder from the unchanged evidence and show these lines.
+
 ## Owner live smoke test (needs a key and spending approval)
 
 ```powershell
@@ -68,7 +80,8 @@ $env:PYTEST_ADDOPTS = '-p scripts.locator_fault'
 powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -AI -Provider openai -Model <model-id>
 ```
 
-Unverified until then: a real model's proposal quality, real token counts, real latency.
+Verified with OpenAI by the owner run above. Still unverified: Anthropic with a real model; proposal quality beyond
+this one locator.
 
 ## Limitations
 

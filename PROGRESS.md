@@ -1,6 +1,7 @@
 # Progress
 
-- **M3 Optional AI through the official Hermes Agent: implemented, owner UAT pending** (2026-12-14). Emulator:
+- **M3 Optional AI through the official Hermes Agent: owner UAT passed with OpenAI (`gpt-6-luna`, 1 request, 5,695
+  tokens, then AI-off reuse with 0 requests); integration awaits owner approval; Anthropic not verified live** (2026-12-14). Emulator:
   regression unchanged with AI off (0 calls); controlled `btn_login` fault recovered by real Hermes 0.22.2 with a
   simulated model, then reused with 0 calls; known product failures unchanged with `-AI`. Paid OpenAI/Anthropic
   not verified. `docs/HANDOVER_M3.md`, `docs/UAT_M3_VI.md`.

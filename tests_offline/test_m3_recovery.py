@@ -807,3 +807,73 @@ def test_verdict_guard_under_a_real_app_conftest(tmp_path):
     assert results['test_verified']['status'] == 'FAIL_PRODUCT'
     assert results['test_crashed']['status'] == 'FAIL_PRODUCT'
     assert json.loads((run / 'run.json').read_text(encoding='utf-8'))['ai_enabled'] is False
+
+
+def test_new_verified_alternative_is_learned_and_a_reuse_is_not(tmp_path, clock, agent):
+    first = learned(tmp_path, clock, agent)
+    _, report = analyse(tmp_path, first)  # re-analysis reports the teaching run as before
+    assert '1 locator thay thế đã xác minh' in report
+    second = new_run(tmp_path, ai=False)
+    driver = Driver()
+    session(tmp_path, driver, second, ai=False)
+    blocked_find(driver, clock)
+    check(second)
+    _, report = analyse(tmp_path, second)
+    assert 'locator thay thế đã xác minh' not in report.split('Học mới:')[1].splitlines()[0]
+    assert 'dùng lại locator đã xác minh: 1' in report
+
+
+def test_first_analysis_lists_the_new_alternative_under_learning(tmp_path, clock, agent):
+    run = new_run(tmp_path)
+    driver = Driver()
+    session(tmp_path, driver, run)
+    blocked_find(driver, clock)
+    check(run)
+    _, report = analyse(tmp_path, run)
+    assert '1 locator thay thế đã xác minh' in report.split('Học mới:')[1].splitlines()[0]
+
+
+@pytest.mark.parametrize('usage, header, agent_line', [
+    ({'agent_invocations': 1, 'session_id': 's'}, 'Gọi AI: Không rõ', 'yêu cầu model: Không rõ'),
+    ({'agent_invocations': 1, 'api_calls': 0, 'total_tokens': 0, 'session_id': 's'}, 'Gọi AI: 0', 'yêu cầu model: 0'),
+])
+def test_missing_request_count_is_unknown_and_a_reported_zero_stays_zero(tmp_path, clock, agent, usage, header,
+                                                                       agent_line):
+    agent.answer = {'status': 'ok', 'locator': NEW, 'reason': 'renamed', 'evidence': 'hermes-1.json', 'usage': usage}
+    run = new_run(tmp_path)
+    driver = Driver()
+    session(tmp_path, driver, run)
+    blocked_find(driver, clock)
+    check(run)
+    _, report = analyse(tmp_path, run)
+    assert header in report and agent_line in report and '1 lần gọi' in report
+    assert ('model calls: Không rõ' in report) == ('Không rõ' in header)
+
+
+def test_hermes_that_could_not_start_is_a_known_zero(tmp_path, clock, agent):
+    agent.answer = {'status': 'unavailable', 'locator': None, 'reason': 'Hermes credentials unavailable',
+                    'evidence': 'hermes-1.json', 'usage': {'agent_invocations': 1}}
+    run = new_run(tmp_path)
+    driver = Driver()
+    session(tmp_path, driver, run)
+    with pytest.raises(NoSuchElementException):
+        blocked_find(driver, clock)
+    meta = run.read_meta()
+    assert meta['model_calls'] == 0 and meta['model_calls_unknown'] is False
+    _, report = analyse(tmp_path, run, status='ERROR_INCONCLUSIVE')
+    assert 'Gọi AI: 0' in report
+
+
+def test_reuse_after_the_teaching_run_is_archived_is_not_new_learning(tmp_path, clock, agent):
+    first = learned(tmp_path, clock, agent)
+    second = new_run(tmp_path, ai=False)
+    driver = Driver()
+    session(tmp_path, driver, second, ai=False)
+    blocked_find(driver, clock)
+    check(second)
+    for path in first.dir.iterdir():
+        path.unlink()
+    first.dir.rmdir()
+    _, report = analyse(tmp_path, second)
+    assert report.split('Học mới:')[1].splitlines()[0].strip() == 'chưa có'
+    assert 'dùng lại locator đã xác minh: 1' in report

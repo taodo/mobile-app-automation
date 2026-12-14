@@ -68,6 +68,7 @@ class Settings:
         self.enabled, self.provider, self.model = enabled, provider, model
         self.timeout, self.max_calls = timeout, max_calls
         self.calls, self.model_calls, self.involved = 0, 0, False
+        self.calls_unknown = False  # a Hermes turn ran but reported no request count
 
     @classmethod
     def from_env(cls):
@@ -252,7 +253,10 @@ class Recovery:
         ran = status != 'unavailable' or bool(calls or usage.get('session_id'))
         settings.model_calls += calls
         settings.involved = settings.involved or ran
-        self.run.meta(model_calls=settings.model_calls, ai_involved=settings.involved)
+        # Hermes ran but reported no request count: the run total is unknown, never shown as 0
+        settings.calls_unknown = settings.calls_unknown or (ran and not isinstance(usage.get('api_calls'), int))
+        self.run.meta(model_calls=settings.model_calls, ai_involved=settings.involved,
+                      model_calls_unknown=settings.calls_unknown)
 
         locator, reason, element = answer.get('locator'), str(answer.get('reason') or ''), None
         result = RESULTS.get(status, 'INVALID')

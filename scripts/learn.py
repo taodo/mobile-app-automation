@@ -691,6 +691,10 @@ def fresh_knowledge(old, new, current):
     fresh = [f'{len(candidates)} candidate màn sẵn sàng'] if candidates else []
     fresh += [f'{len(steps)} bước chuyển màn mới quan sát'] if steps else []
     fresh += [f'{len(failures)} danh tính lỗi mới'] if failures else []
+    # learned here = verified and taught by this very run; a run that only reuses one is not its source
+    saved = [a for a, alt in (new.get('locator_alternatives') or {}).items()
+             if alt.get('status') == 'verified' and alt.get('source_run') == current['id']]
+    fresh += [f'{len(saved)} locator thay thế đã xác minh'] if saved else []
     return fresh
 
 
@@ -722,10 +726,9 @@ def ai_lines(current):
 
         def total(key):
             measured = [u[key] for u in usage if isinstance(u.get(key), int)]
-            if not measured:
-                return 'không đo được'
-            return f'{sum(measured)}' + (f' (đo được {len(measured)}/{len(usage)} lần)'
-                                         if len(measured) < len(usage) else '')
+            if len(measured) < len(usage):  # Hermes ran but did not report it: never shown as 0
+                return 'Không rõ' + (f' (đo được {sum(measured)} ở {len(measured)}/{len(usage)} lần)' if measured else '')
+            return f'{sum(measured)}'
 
         lines.append(f"Hermes Agent: {len(usage)} lần gọi | yêu cầu model: {total('api_calls')} | "
                      f"token: {total('total_tokens')}")
@@ -746,6 +749,8 @@ def short_block(current, runs, old, new, measured):
     else:
         scope = ', '.join(map(str, ids))
     calls = meta.get('model_calls', 0 if meta.get('ai_involved') is False else 'không ghi')
+    if meta.get('model_calls_unknown'):  # a Hermes turn ran without a reported request count
+        calls = 'Không rõ'
     failures = []
     if current['kind'] == 'replay':
         statuses = [o['status'] for o in obs.values()]
@@ -818,7 +823,7 @@ def report(current, runs, before, after, warnings, report_dir, summary, measured
     lines = [*short_block(current, runs, old, new, measured), '', DETAILS, '',
              f"- Run: `{current['id']}` ({current['kind']}, {'AI phục hồi' if 'ai_enabled' in meta else 'AI điều khiển'}: "
              f"{'có' if meta.get('ai_involved') else 'không'}, "
-             f"model calls: {meta.get('model_calls', 'không ghi')})",
+             f"model calls: {'Không rõ' if meta.get('model_calls_unknown') else meta.get('model_calls', 'không ghi')})",
              f"- Evidence: `{current['dir']}`",
              f"- Thiết bị: {json.dumps(meta.get('device'), ensure_ascii=False)}",
              '- Lịch sử so sánh: không, run giả lập' if controlled(current) else

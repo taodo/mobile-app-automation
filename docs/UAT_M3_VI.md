@@ -65,8 +65,13 @@ Kỳ vọng:
 
 | Run | Báo cáo |
 |---|---|
-| Lần 1 | `AI: có, vì locator bị chặn: ...btn_login`, `Phục hồi: 1 lần thử, 1 được xác minh`, `Gọi AI` từ 1 trở lên (số request model mà Hermes báo; 0 nếu Hermes không báo được số liệu), BANK-001 PASS |
-| Lần 2 | `Gọi AI: 0`, `dùng lại locator đã xác minh: 1`, BANK-001 PASS |
+| Lần 1 | `AI: có, vì locator bị chặn: ...btn_login`, `Phục hồi: 1 lần thử, 1 được xác minh`, `Học mới: 1 locator thay thế đã xác minh`, `Gọi AI` từ 1 trở lên, BANK-001 PASS |
+| Lần 2 | `Gọi AI: 0`, `Học mới: chưa có`, `dùng lại locator đã xác minh: 1`, BANK-001 PASS |
+
+`Gọi AI` là số request model mà Hermes báo. `Hermes Agent: N lần gọi` là số lần gọi Hermes, tách riêng. Nếu Hermes đã
+chạy nhưng không báo được số request thì báo cáo ghi `Không rõ`, không ghi 0. Kết quả owner UAT 2026-12-14: lần 1
+(`20261214T1117307990660Z-replay`) gọi OpenAI thật, model `gpt-6-luna`, 1 request, 5.695 token, PASS; lần 2
+(`20261214T1123162949020Z-replay`) tắt AI, dùng lại locator, 0 request, PASS.
 
 Nếu model đề xuất sai, test không PASS nhờ AI: kết quả là ERROR (chưa kết luận), exit 2.
 

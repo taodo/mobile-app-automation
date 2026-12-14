@@ -1,0 +1,1679 @@
+{
+  "app_id": "saucelabs",
+  "builds": {
+    "318ef64bdcaff18e576d962ab1f557e0a2683b9b5210a6bb6b25cb0caeef62b4|2.2.0 (25)": {
+      "build": "2.2.0 (25)",
+      "runs": [
+        "20261213T130635805971Z-exploratory",
+        "20261213T1317213939318Z-replay",
+        "20261213T1323136550006Z-replay",
+        "20261213T1333378708004Z-replay",
+        "20261213T1338510748561Z-replay",
+        "20261213T1509137260080Z-replay",
+        "20261213T1513387626577Z-replay",
+        "20261213T1527407919838Z-replay",
+        "20261213T1532595730272Z-replay"
+      ],
+      "tests": {
+        "test_cart_edits_keep_right_items_quantities_and_total": [
+          {
+            "run_id": "20261213T1317213939318Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1323136550006Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1333378708004Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1338510748561Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1509137260080Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1513387626577Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1527407919838Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1532595730272Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          }
+        ],
+        "test_checkout_review_follows_changed_quantity_and_order_empties_cart": [
+          {
+            "run_id": "20261213T1317213939318Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1323136550006Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1333378708004Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1338510748561Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1509137260080Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1513387626577Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1527407919838Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          },
+          {
+            "run_id": "20261213T1532595730272Z-replay",
+            "status": "PASS",
+            "message": null,
+            "signature": null
+          }
+        ],
+        "test_bolt_tshirt_cart_quantity_matches_selection": [
+          {
+            "run_id": "20261213T1317213939318Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1323136550006Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1333378708004Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1338510748561Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "142-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "143-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1509137260080Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "152-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "152-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "153-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "153-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1513387626577Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1527407919838Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1532595730272Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "cart quantity: expected '1', got '10'",
+            "signature": {
+              "id": "9c7d50f4ab",
+              "kind": "assertion",
+              "text": "cart quantity: expected \"1\", got \"10\"",
+              "files": [
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.png",
+                "157-test_bolt_tshirt_cart_quantity_matches_selection-check.xml",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.png",
+                "158-test_bolt_tshirt_cart_quantity_matches_selection-test_end.xml"
+              ]
+            }
+          }
+        ],
+        "test_listed_product_opens_without_crash[2nd-position]": [
+          {
+            "run_id": "20261213T1317213939318Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1323136550006Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1333378708004Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1338510748561Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "147-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1509137260080Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "158-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "158-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1513387626577Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1527407919838Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1532595730272Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+            "signature": {
+              "id": "e01b5a1dcf",
+              "kind": "crash",
+              "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[2nd-position].log",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.png",
+                "164-test_listed_product_opens_without_crash-2nd-position--test_e.xml"
+              ]
+            }
+          }
+        ],
+        "test_listed_product_opens_without_crash[7th-position]": [
+          {
+            "run_id": "20261213T1317213939318Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1323136550006Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1333378708004Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1338510748561Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "151-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1509137260080Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/productTV: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "163-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "163-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1513387626577Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1527407919838Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          },
+          {
+            "run_id": "20261213T1532595730272Z-replay",
+            "status": "FAIL_PRODUCT",
+            "message": "App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6",
+            "signature": {
+              "id": "fc0e8034ba",
+              "kind": "crash",
+              "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+              "files": [
+                "crash-test_listed_product_opens_without_crash[7th-position].log",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.png",
+                "170-test_listed_product_opens_without_crash-7th-position--test_e.xml"
+              ]
+            }
+          }
+        ]
+      },
+      "failures": {
+        "9c7d50f4ab": {
+          "test": "test_bolt_tshirt_cart_quantity_matches_selection",
+          "kind": "assertion",
+          "text": "cart quantity: expected \"1\", got \"10\"",
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ]
+        },
+        "e01b5a1dcf": {
+          "test": "test_listed_product_opens_without_crash[2nd-position]",
+          "kind": "crash",
+          "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ]
+        },
+        "fc0e8034ba": {
+          "test": "test_listed_product_opens_without_crash[7th-position]",
+          "kind": "crash",
+          "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6 @ ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ]
+        }
+      },
+      "locators": {
+        "xpath=(//*[@resource-id=\"com.saucelabs.mydemoapp.android:id/productIV\"])[1]": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=minusIV": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=plusIV": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=cartBt": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Bike Light']]/android.widget.ImageView": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "text=Sauce Labs Bike Light": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "scrollto"
+          ]
+        },
+        "id=cartRL": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=shoppingBt": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=sortIV": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=priceAscCL": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Onesie']]/android.widget.ImageView": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Test.allTheThings() T-Shirt']]/android.widget.ImageView": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=removeBt": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=username1TV": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=loginBtn": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=paymentBtn": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=fullNameET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=address1ET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=cityET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=zipET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=countryET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=nameET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=cardNumberET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=expirationDateET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=securityCodeET": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=shoopingBt": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Bolt T-Shirt']]/android.widget.ImageView": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "aid=Green color": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Backpack (green)']]/android.widget.ImageView": {
+          "runs": [
+            "20261213T130635805971Z-exploratory"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/productTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "catalog title",
+            "detail product",
+            "cart title",
+            "back shows product"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/sortIV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/priceAscCL": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap",
+            "first product after price sort"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Onesie']]/*[@resource-id='com.saucelabs.mydemoapp.android:id/productIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/priceTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "detail unit price"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/plusIV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/noTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "detail quantity",
+            "detail quantity before add",
+            "selected quantity",
+            "cart quantity"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/cartBt": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/cartTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "cart badge"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Test.allTheThings() T-Shirt']]/*[@resource-id='com.saucelabs.mydemoapp.android:id/productIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/cartRL": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/itemsTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "cart item count"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/totalPriceTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "cart total"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/scrollView": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "cart lines"
+          ]
+        },
+        "xpath=//*[@resource-id='com.saucelabs.mydemoapp.android:id/productRV']/*[.//*[@text='Sauce Labs Onesie']]//*[@resource-id='com.saucelabs.mydemoapp.android:id/plusIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[@resource-id='com.saucelabs.mydemoapp.android:id/productRV']/*[.//*[@text='Sauce Labs Onesie']]//*[@resource-id='com.saucelabs.mydemoapp.android:id/minusIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[@resource-id='com.saucelabs.mydemoapp.android:id/productRV']/*[.//*[@text='Sauce Labs Onesie']]//*[@resource-id='com.saucelabs.mydemoapp.android:id/removeBt']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/username1TV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/loginBtn": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/enterShippingAddressTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "shipping step",
+            "review step"
+          ]
+        },
+        "fullNameET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "address1ET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "cityET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "zipET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "countryET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/paymentBtn": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/enterPaymentMethodTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "payment step"
+          ]
+        },
+        "nameET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "cardNumberET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "expirationDateET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "securityCodeET": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "type"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/itemNumberTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "review item count"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/totalAmountTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "review total incl. delivery"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/titleTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "review product"
+          ]
+        },
+        "xpath=//*[@resource-id='com.saucelabs.mydemoapp.android:id/productRV']/*[.//*[@text='Test.allTheThings() T-Shirt']]//*[@resource-id='com.saucelabs.mydemoapp.android:id/plusIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/amountTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "delivery fee"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/completeTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "order confirmation"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/shoopingBt": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "id=com.saucelabs.mydemoapp.android:id/noItemTitleTV": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "cart empty after order"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Bolt T-Shirt']]/*[@resource-id='com.saucelabs.mydemoapp.android:id/productIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Backpack (green)']]/*[@resource-id='com.saucelabs.mydemoapp.android:id/productIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        },
+        "xpath=//*[android.widget.TextView[@text='Sauce Labs Bike Light']]/*[@resource-id='com.saucelabs.mydemoapp.android:id/productIV']": {
+          "runs": [
+            "20261213T1317213939318Z-replay",
+            "20261213T1323136550006Z-replay",
+            "20261213T1333378708004Z-replay",
+            "20261213T1338510748561Z-replay",
+            "20261213T1509137260080Z-replay",
+            "20261213T1513387626577Z-replay",
+            "20261213T1527407919838Z-replay",
+            "20261213T1532595730272Z-replay"
+          ],
+          "actions": [
+            "tap"
+          ]
+        }
+      },
+      "candidates": {
+        "ready-699e895e": {
+          "id": "ready-699e895e",
+          "type": "screen_ready",
+          "app_id": "saucelabs",
+          "build": "2.2.0 (25)",
+          "step": "open_product",
+          "from_screen": "catalog",
+          "screen": "product_detail",
+          "marker": "com.saucelabs.mydemoapp.android:id/cartBt",
+          "source_run": "20261213T1509137260080Z-replay",
+          "observations": 5,
+          "evidence": [
+            "20261213T1509137260080Z-replay/007-test_cart_edits_keep_right_items_quantities_and_total-before.xml",
+            "20261213T1509137260080Z-replay/009-test_cart_edits_keep_right_items_quantities_and_total-check.xml"
+          ],
+          "other_possible_markers": [
+            "com.saucelabs.mydemoapp.android:id/addToCartLL",
+            "com.saucelabs.mydemoapp.android:id/aroundIV",
+            "com.saucelabs.mydemoapp.android:id/colorRV",
+            "com.saucelabs.mydemoapp.android:id/minusIV",
+            "com.saucelabs.mydemoapp.android:id/noTV",
+            "com.saucelabs.mydemoapp.android:id/plusIV",
+            "com.saucelabs.mydemoapp.android:id/rattingLL"
+          ],
+          "status": "verified",
+          "applications": [
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 9,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 22,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 50,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 76,
+              "test": "test_checkout_review_follows_changed_quantity_and_order_empties_cart",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 150,
+              "test": "test_bolt_tshirt_cart_quantity_matches_selection",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 163,
+              "test": "test_listed_product_opens_without_crash[2nd-position]",
+              "result": "APP_CRASHED"
+            },
+            {
+              "run_id": "20261213T1513387626577Z-replay",
+              "seq": 169,
+              "test": "test_listed_product_opens_without_crash[7th-position]",
+              "result": "APP_CRASHED"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 9,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 22,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 50,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 76,
+              "test": "test_checkout_review_follows_changed_quantity_and_order_empties_cart",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 150,
+              "test": "test_bolt_tshirt_cart_quantity_matches_selection",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 163,
+              "test": "test_listed_product_opens_without_crash[2nd-position]",
+              "result": "APP_CRASHED"
+            },
+            {
+              "run_id": "20261213T1527407919838Z-replay",
+              "seq": 169,
+              "test": "test_listed_product_opens_without_crash[7th-position]",
+              "result": "APP_CRASHED"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 9,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 22,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 50,
+              "test": "test_cart_edits_keep_right_items_quantities_and_total",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 76,
+              "test": "test_checkout_review_follows_changed_quantity_and_order_empties_cart",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 150,
+              "test": "test_bolt_tshirt_cart_quantity_matches_selection",
+              "result": "PASS"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 163,
+              "test": "test_listed_product_opens_without_crash[2nd-position]",
+              "result": "APP_CRASHED"
+            },
+            {
+              "run_id": "20261213T1532595730272Z-replay",
+              "seq": 169,
+              "test": "test_listed_product_opens_without_crash[7th-position]",
+              "result": "APP_CRASHED"
+            }
+          ]
+        }
+      },
+      "exploratory": [
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 29,
+          "type": "BUG",
+          "text": "F1 crash: tapping Sauce Labs Bike Light image (name-sorted catalog, position 7) at step 024 closed the app. logcat ArrayIndexOutOfBoundsException length=6 index=6 ProductCatalogFragment.java:156 (crash-01-bike-light.log). Precondition: cart held Backpack x2."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 32,
+          "type": "OBSERVED",
+          "text": "After the F1 crash and relaunch, the cart is empty: Backpack x2 added before the crash is lost (in-memory cart)."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 45,
+          "type": "OBSERVED",
+          "text": "In-cart +/- on Onesie: 2->3 gave 4 Items / total per 039-04x evidence, back to 2 gave 3 Items. Expected computed from 7.99x3+15.99=39.96 and 7.99x2+15.99=31.97."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 52,
+          "type": "OBSERVED",
+          "text": "Remove Item on the Onesie line left only Test.allTheThings x1, 1 Items, $ 15.99 (step 051). Action took ~6s wall-clock vs ~2s for other taps (UI appears blocked). Label reads '1 Items'."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 58,
+          "type": "OBSERVED",
+          "text": "Shipping validation: empty submit flags required fields. Country error text renders cut off as 'Please provide your' (057 screenshot)."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 71,
+          "type": "OBSERVED",
+          "text": "Order review: 2 x 15.99 = 31.98 + DHL 5.99 = total $ 37.97, '2 Items'. No per-line quantity on review; card number shown unmasked."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 87,
+          "type": "OBSERVED",
+          "text": "Change-of-mind at review: cart qty 2->3, re-checkout; review showed 3 Items $ 53.96 (=3x15.99+5.99). Shipping and payment forms are blank again on the second pass. Place Order reached 'Checkout Complete'."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 94,
+          "type": "BUG",
+          "text": "F3 quantity: detail stepper showed 1, tapped Add to cart for Sauce Labs Bolt T-Shirt; badge 10, cart qty 10, 10 Items, $ 159.90 (steps 091-093). Expected 1 / $ 15.99."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 103,
+          "type": "OBSERVED",
+          "text": "Two colours of Onesie are kept as two lines (black, green), 2 Items $ 15.98. Minus on black line at qty 1 removed it; green line remains, 1 Items $ 7.99. Colour verified from screenshots only (no colour name in hierarchy)."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 111,
+          "type": "BUG",
+          "text": "F2 crash: position 2 of the catalog crashes with NullPointerException ProductCatalogFragment.java:156 - Bike Light when price-ascending (step 108, crash-02) and Backpack (green) when name-ascending (step 110, crash-03)."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "seq": 112,
+          "type": "NOT_TRIED",
+          "text": "Not tried: descending sorts, other product variants beyond those listed, review-star dialog, locked-out/visual users, bad card data validation, billing-address unchecked, rotation, background/resume mid-checkout, menu screens (WebView, QR, geo, biometrics, drawing), deep links, real network faults."
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "type": "CRASH",
+          "file": "crash-01-bike-light.log",
+          "exception": "java.lang.ArrayIndexOutOfBoundsException",
+          "detail": "length=6; index=6",
+          "location": "com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+          "text": "java.lang.ArrayIndexOutOfBoundsException: length=6; index=6"
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "type": "CRASH",
+          "file": "crash-02-bike-price-asc.log",
+          "exception": "java.lang.NullPointerException",
+          "detail": "Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+          "location": "com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+          "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference"
+        },
+        {
+          "run_id": "20261213T130635805971Z-exploratory",
+          "source": "exploratory",
+          "type": "CRASH",
+          "file": "crash-03-green-backpack.log",
+          "exception": "java.lang.NullPointerException",
+          "detail": "Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference",
+          "location": "com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)",
+          "text": "java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference"
+        }
+      ]
+    }
+  }
+}

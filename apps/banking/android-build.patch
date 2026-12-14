@@ -1,0 +1,54 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index 556be86..1ad4ae0 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -1,8 +1,9 @@
+ apply plugin: 'com.android.application'
+ 
+ android {
+-    compileSdkVersion 27
+-    buildToolsVersion '27.0.3'
++    namespace 'com.example.mikebanks.bankscorpfinancial'
++    compileSdkVersion 33
++    buildToolsVersion '34.0.0'
+     defaultConfig {
+         applicationId "com.example.mikebanks.bankscorpfinancial"
+         minSdkVersion 19
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index dc64d11..abf72c3 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.example.mikebanks.bankscorpfinancial">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ 
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+diff --git a/build.gradle b/build.gradle
+index 077cb2f..dae23de 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -4,10 +4,10 @@ buildscript {
+     
+     repositories {
+         google()
+-        jcenter()
++        mavenCentral()
+     }
+     dependencies {
+-        classpath 'com.android.tools.build:gradle:3.1.4'
++        classpath 'com.android.tools.build:gradle:8.5.2'
+         
+ 
+         // NOTE: Do not place your application dependencies here; they belong
+@@ -18,7 +18,7 @@ buildscript {
+ allprojects {
+     repositories {
+         google()
+-        jcenter()
++        mavenCentral()
+     }
+ }
+ 

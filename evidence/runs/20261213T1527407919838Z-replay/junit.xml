@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="227.457" timestamp="2026-12-13T22:27:44.044946+07:00" hostname="DESKTOP-KLPJ7E2"><testcase classname="tests.test_purchase" name="test_cart_edits_keep_right_items_quantities_and_total" time="68.691" /><testcase classname="tests.test_purchase" name="test_checkout_review_follows_changed_quantity_and_order_empties_cart" time="76.579" /><testcase classname="tests.test_purchase" name="test_bolt_tshirt_cart_quantity_matches_selection" time="21.706"><failure message="mda.app.ProductFailure: cart quantity: expected '1', got '10'">tests\test_purchase.py:88: in test_bolt_tshirt_cart_quantity_matches_selection
+    app.check('cart quantity', lambda: app.text('noTV'), '1')
+mda\app.py:130: in check
+    raise ProductFailure(f'{what}: expected {expected!r}, got {seen!r}')
+E   mda.app.ProductFailure: cart quantity: expected '1', got '10'</failure></testcase><testcase classname="tests.test_purchase" name="test_listed_product_opens_without_crash[2nd-position]" time="26.143"><failure message="mda.app.ProductFailure: App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference">mda\app.py:88: in wait
+    return WebDriverWait(self.driver, timeout, 0.3, ignored_exceptions=TRANSIENT).until(lambda _: condition())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\support\wait.py:121: in until
+    raise TimeoutException(message, screen, stacktrace)
+E   selenium.common.exceptions.TimeoutException: Message: 
+E   Stacktrace:
+E   NoSuchElementError: An element could not be located on the page using the given search parameters.
+E       at AndroidUiautomator2Driver.findElOrEls (file:///D:/Project/mobile-app-automation/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:57:15)
+E       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+E       at async AndroidUiautomator2Driver.findElOrElsWithProcessing (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:75:16)
+E       at async AndroidUiautomator2Driver.findElement (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:13:12)
+E       at async runWithCommandTimeout.restart (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:88:28)
+E       at async runWithCommandTimeout (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/command-timeout.js:24:16)
+E       at async runCommandPromise (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:80:20)
+E       at async Acquisition.&lt;anonymous&gt; (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:359:24)
+E       at async Acquisition.runTask (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/asyncbox/build/lib/lock/lock.js:230:32)
+
+During handling of the above exception, another exception occurred:
+tests\test_purchase.py:99: in test_listed_product_opens_without_crash
+    app.open_product(product, 'product detail opened')
+mda\app.py:166: in open_product
+    self.apply_ready_marker('open_product')
+mda\app.py:182: in apply_ready_marker
+    self.find(locator)
+mda\app.py:95: in find
+    return self.wait(lambda: self.driver.find_element(*locator), f'element {locator[1]}', timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mda\app.py:90: in wait
+    self.fail_if_crashed(f'waiting for {what}')
+mda\app.py:79: in fail_if_crashed
+    raise ProductFailure(f'App crashed while {doing}: {cause}')
+E   mda.app.ProductFailure: App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference</failure></testcase><testcase classname="tests.test_purchase" name="test_listed_product_opens_without_crash[7th-position]" time="33.379"><failure message="mda.app.ProductFailure: App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6">mda\app.py:88: in wait
+    return WebDriverWait(self.driver, timeout, 0.3, ignored_exceptions=TRANSIENT).until(lambda _: condition())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\support\wait.py:121: in until
+    raise TimeoutException(message, screen, stacktrace)
+E   selenium.common.exceptions.TimeoutException: Message: 
+E   Stacktrace:
+E   NoSuchElementError: An element could not be located on the page using the given search parameters.
+E       at AndroidUiautomator2Driver.findElOrEls (file:///D:/Project/mobile-app-automation/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:57:15)
+E       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+E       at async AndroidUiautomator2Driver.findElOrElsWithProcessing (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:75:16)
+E       at async AndroidUiautomator2Driver.findElement (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:13:12)
+E       at async runWithCommandTimeout.restart (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:88:28)
+E       at async runWithCommandTimeout (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/command-timeout.js:24:16)
+E       at async runCommandPromise (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:80:20)
+E       at async Acquisition.&lt;anonymous&gt; (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:359:24)
+E       at async Acquisition.runTask (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/asyncbox/build/lib/lock/lock.js:230:32)
+
+During handling of the above exception, another exception occurred:
+tests\test_purchase.py:99: in test_listed_product_opens_without_crash
+    app.open_product(product, 'product detail opened')
+mda\app.py:166: in open_product
+    self.apply_ready_marker('open_product')
+mda\app.py:182: in apply_ready_marker
+    self.find(locator)
+mda\app.py:95: in find
+    return self.wait(lambda: self.driver.find_element(*locator), f'element {locator[1]}', timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mda\app.py:90: in wait
+    self.fail_if_crashed(f'waiting for {what}')
+mda\app.py:79: in fail_if_crashed
+    raise ProductFailure(f'App crashed while {doing}: {cause}')
+E   mda.app.ProductFailure: App crashed while waiting for element com.saucelabs.mydemoapp.android:id/cartBt: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6</failure></testcase></testsuite></testsuites>

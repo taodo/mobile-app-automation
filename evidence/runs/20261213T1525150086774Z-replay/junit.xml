@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="56.212" timestamp="2026-12-13T22:25:18.097692+07:00" hostname="DESKTOP-KLPJ7E2"><testcase classname="apps.banking.tests.test_transfers" name="test_transfer_updates_both_balances_and_histories" time="56.190" /></testsuite></testsuites>

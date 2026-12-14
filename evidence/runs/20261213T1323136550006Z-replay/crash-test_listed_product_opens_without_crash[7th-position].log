@@ -1,0 +1,19 @@
+--------- beginning of crash
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: FATAL EXCEPTION: main
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: Process: com.saucelabs.mydemoapp.android, PID: 6403
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: java.lang.ArrayIndexOutOfBoundsException: length=6; index=6
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment.lambda$setAdapter$0$ProductCatalogFragment(ProductCatalogFragment.java:156)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment$$ExternalSyntheticLambda0.OnClick(Unknown Source:4)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.adapters.ProductsAdapter$1.onClick(ProductsAdapter.java:57)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.view.View.performClick(View.java:7542)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.view.View.performClickInternal(View.java:7519)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.view.View.-$$Nest$mperformClickInternal(Unknown Source:0)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.view.View$PerformClick.run(View.java:29476)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-13 20:27:27.208  6403  6403 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)

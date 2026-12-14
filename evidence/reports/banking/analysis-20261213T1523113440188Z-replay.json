@@ -1,0 +1,109 @@
+{
+  "run_id": "20261213T1523113440188Z-replay",
+  "app_id": "banking",
+  "build": "1.0 (1)",
+  "history_run_ids": [
+    "20261213T1518053046740Z-exploratory",
+    "20261213T1521396333692Z-replay"
+  ],
+  "cases": [
+    {
+      "test": "test_leaving_unconfirmed_transfer_preserves_balances_and_histories",
+      "status": "PASS",
+      "comparison": "first_seen_pass",
+      "signature": null,
+      "previous_run_id": null,
+      "evidence": []
+    },
+    {
+      "test": "test_transfer_updates_both_balances_and_histories",
+      "status": "PASS",
+      "comparison": "first_seen_pass",
+      "signature": null,
+      "previous_run_id": null,
+      "evidence": []
+    }
+  ],
+  "totals": {
+    "first_seen_pass": 2
+  },
+  "learned": [
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/lst_accounts",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "accessibility id=Open navigation drawer",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Make a Transfer\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Cash ($120.00)\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Reserve ($30.00)\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/btn_confirm_transfer",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Accounts\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Cash\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/lst_transactions",
+      "source_run": "20261213T1523113440188Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "-android uiautomator=new UiSelector().text(\"Reserve\")",
+      "source_run": "20261213T1523113440188Z-replay"
+    }
+  ],
+  "applied": [],
+  "warnings": []
+}

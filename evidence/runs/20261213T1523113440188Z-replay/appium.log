@@ -1,0 +1,978 @@
+2026-12-13 15:23:13:226 [Appium] Welcome to Appium v4.1.0
+2026-12-13 15:23:13:228 [Appium] Non-default server args:
+2026-12-13 15:23:13:228 [Appium] {
+  address: '127.0.0.1',
+  logNoColors: true,
+  port: 4741
+}
+2026-12-13 15:23:13:229 [Appium] Attempting to load driver uiautomator2...
+2026-12-13 15:23:13:722 [HTTP] Appium REST http interface listener started on http://127.0.0.1:4741
+2026-12-13 15:23:13:723 [Appium] Available drivers:
+2026-12-13 15:23:13:723 [Appium]   - uiautomator2@10.8.5 (automationName 'UiAutomator2')
+2026-12-13 15:23:13:723 [Appium] No plugins have been installed. Use the "appium plugin" command to install the one(s) you want to use.
+2026-12-13 15:23:13:970 [HTTP] --> GET /status 
+2026-12-13 15:23:13:976 [HTTP] <-- GET /status 200 5 ms - 110
+2026-12-13 15:23:14:742 [HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"appium:automationName":"UiAutomator2","platformName":"Android","appium:udid":"emulator-5580","appium:appPackage":"com.example.mikebanks.bankscorpfinancial","appium:appActivity":"com.example.mikebanks.bankscorpfinancial.LaunchActivity","appium:appWaitActivity":"*","appium:noReset":true,"appium:disableWindowAnimation":true,"appium:newCommandTimeout":300}}}
+2026-12-13 15:23:14:746 [Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+2026-12-13 15:23:14:746 [Appium] The 'uiautomator2' driver was installed and matched caps.
+2026-12-13 15:23:14:746 [Appium] Will require it at D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver
+2026-12-13 15:23:14:747 [AppiumDriver@cf23] Appium v4.1.0 creating new AndroidUiautomator2Driver (v10.8.5) session
+2026-12-13 15:23:14:747 [AppiumDriver@cf23] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+2026-12-13 15:23:14:747 [AppiumDriver@cf23] Appium's BaseDriver version is 11.0.3
+2026-12-13 15:23:14:748 [AppiumDriver@cf23] AndroidUiautomator2Driver's BaseDriver version is 11.0.3
+2026-12-13 15:23:14:751 [068d5d8d][AndroidUiautomator2Driver@dc35] Session created with session id: 068d5d8d-4e66-4e81-b0c7-0bf4416ee765
+2026-12-13 15:23:14:757 [068d5d8d][ADB] Found 1 'build-tools' folders under 'D:\Android\Sdk' (newest first):
+2026-12-13 15:23:14:758 [068d5d8d][ADB]     D:\Android\Sdk\build-tools\34.0.0
+2026-12-13 15:23:14:758 [068d5d8d][ADB] Using 'adb.exe' from 'D:\Android\Sdk\platform-tools\adb.exe'
+2026-12-13 15:23:14:782 [068d5d8d][AndroidUiautomator2Driver@dc35] Retrieving device list
+2026-12-13 15:23:14:807 [068d5d8d][AndroidUiautomator2Driver@dc35] Using device: emulator-5580
+2026-12-13 15:23:14:808 [068d5d8d][BaseDriver] Subscribing dc356b65-2119-4db4-b3c4-33595561dca9 to topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:23:14:808 [068d5d8d][BaseDriver] Subscribing dc356b65-2119-4db4-b3c4-33595561dca9 to topic 'uiautomator2:sessionUdidContended'
+2026-12-13 15:23:14:808 [068d5d8d][BaseDriver] Subscribing dc356b65-2119-4db4-b3c4-33595561dca9 to topic 'uiautomator2:sessionUdidReleased'
+2026-12-13 15:23:14:839 [068d5d8d][BaseDriver] Unsubscribing dc356b65-2119-4db4-b3c4-33595561dca9 from topic 'uiautomator2:sessionUdidContended'
+2026-12-13 15:23:14:840 [068d5d8d][BaseDriver] Unsubscribing dc356b65-2119-4db4-b3c4-33595561dca9 from topic 'uiautomator2:sessionUdidReleased'
+2026-12-13 15:23:14:840 [068d5d8d][ADB] Using 'adb.exe' from 'D:\Android\Sdk\platform-tools\adb.exe'
+2026-12-13 15:23:14:860 [068d5d8d][AndroidUiautomator2Driver@dc35] Starting 'com.example.mikebanks.bankscorpfinancial' directly on the device
+2026-12-13 15:23:14:891 [068d5d8d][ADB] Getting device platform version
+2026-12-13 15:23:14:923 [068d5d8d][AndroidUiautomator2Driver@dc35] Relaxing hidden api policy
+2026-12-13 15:23:15:018 [068d5d8d][ADB] Using 'aapt2.exe' from 'D:\Android\Sdk\build-tools\34.0.0\aapt2.exe'
+2026-12-13 15:23:15:267 [068d5d8d][AndroidUiautomator2Driver@dc35] Server packages are not going to be (re)installed
+2026-12-13 15:23:15:328 [068d5d8d][ADB] Adding packages ["io.appium.settings","io.appium.uiautomator2.server","io.appium.uiautomator2.server.test"] to Doze whitelist
+2026-12-13 15:23:15:482 [068d5d8d][AndroidUiautomator2Driver@dc35] Starting UIAutomator2 server 11.7.8
+2026-12-13 15:23:15:483 [068d5d8d][AndroidUiautomator2Driver@dc35] Using UIAutomator2 server from 'D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver\node_modules\appium-uiautomator2-server\apks\appium-uiautomator2-server-v11.7.8.apk' and test from 'D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver\node_modules\appium-uiautomator2-server\apks\appium-uiautomator2-server-debug-androidTest.apk'
+2026-12-13 15:23:15:483 [068d5d8d][AndroidUiautomator2Driver@dc35] Waiting up to 30000ms for UiAutomator2 to be online...
+2026-12-13 15:23:15:503 [068d5d8d][AndroidUiautomator2Driver@dc35] socket hang up
+2026-12-13 15:23:16:772 [068d5d8d][AndroidUiautomator2Driver@dc35] Screen already unlocked, doing nothing
+2026-12-13 15:23:16:773 [068d5d8d][AndroidUiautomator2Driver@dc35] Starting 'com.example.mikebanks.bankscorpfinancial/com.example.mikebanks.bankscorpfinancial.LaunchActivityand waiting for 'com.example.mikebanks.bankscorpfinancial/*'
+2026-12-13 15:23:18:216 [068d5d8d][BaseDriver] Unsubscribing dc356b65-2119-4db4-b3c4-33595561dca9 from topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:23:18:216 [068d5d8d][BaseDriver] Subscribing dc356b65-2119-4db4-b3c4-33595561dca9 to topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:23:18:216 [068d5d8d][AppiumDriver@cf23] New AndroidUiautomator2Driver session created successfully, session 068d5d8d-4e66-4e81-b0c7-0bf4416ee765 added to master session list
+2026-12-13 15:23:18:218 [HTTP] <-- POST /session 200 3476 ms - 1210
+2026-12-13 15:23:18:220 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_username"}
+2026-12-13 15:23:18:783 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 563 ms - 137
+2026-12-13 15:23:18:784 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000000e/displayed 
+2026-12-13 15:23:18:799 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000000e/displayed 200 15 ms - 14
+2026-12-13 15:23:18:800 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000000e/text 
+2026-12-13 15:23:18:801 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:18:814 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000000e/text 200 14 ms - 20
+2026-12-13 15:23:18:815 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:23:19:005 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 190 ms - 93344
+2026-12-13 15:23:19:006 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:23:19:007 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:19:035 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 29 ms - 17631
+2026-12-13 15:23:19:060 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_create_account"}
+2026-12-13 15:23:19:084 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 24 ms - 137
+2026-12-13 15:23:19:085 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/displayed 
+2026-12-13 15:23:19:098 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/displayed 200 13 ms - 14
+2026-12-13 15:23:19:099 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/enabled 
+2026-12-13 15:23:19:111 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/enabled 200 11 ms - 14
+2026-12-13 15:23:19:112 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/click {}
+2026-12-13 15:23:19:192 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000012/click 200 80 ms - 14
+2026-12-13 15:23:19:193 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_first_name"}
+2026-12-13 15:23:19:340 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 146 ms - 137
+2026-12-13 15:23:19:341 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/displayed 
+2026-12-13 15:23:19:913 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/displayed 200 571 ms - 14
+2026-12-13 15:23:19:914 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/click {}
+2026-12-13 15:23:19:990 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/click 200 77 ms - 14
+2026-12-13 15:23:19:991 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/clear {}
+2026-12-13 15:23:20:623 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/clear 200 631 ms - 14
+2026-12-13 15:23:20:624 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/value {"text":"Replay","value":["R","e","p","l","a","y"]}
+2026-12-13 15:23:20:624 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:21:941 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001b/value 200 1317 ms - 14
+2026-12-13 15:23:21:942 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_last_name"}
+2026-12-13 15:23:22:603 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 660 ms - 137
+2026-12-13 15:23:22:603 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/displayed 
+2026-12-13 15:23:22:616 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/displayed 200 12 ms - 14
+2026-12-13 15:23:22:617 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/click {}
+2026-12-13 15:23:22:696 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/click 200 76 ms - 14
+2026-12-13 15:23:22:698 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/clear {}
+2026-12-13 15:23:23:279 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/clear 200 581 ms - 14
+2026-12-13 15:23:23:279 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/value {"text":"Tester","value":["T","e","s","t","e","r"]}
+2026-12-13 15:23:23:280 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:24:612 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001c/value 200 1332 ms - 14
+2026-12-13 15:23:24:616 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_country"}
+2026-12-13 15:23:25:288 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 673 ms - 137
+2026-12-13 15:23:25:288 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/displayed 
+2026-12-13 15:23:25:300 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/displayed 200 11 ms - 14
+2026-12-13 15:23:25:301 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/click {}
+2026-12-13 15:23:25:375 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/click 200 73 ms - 14
+2026-12-13 15:23:25:379 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/clear {}
+2026-12-13 15:23:25:965 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/clear 200 588 ms - 14
+2026-12-13 15:23:25:966 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/value {"text":"Canada","value":["C","a","n","a","d","a"]}
+2026-12-13 15:23:25:967 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:27:296 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001d/value 200 1330 ms - 14
+2026-12-13 15:23:27:298 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_username"}
+2026-12-13 15:23:27:335 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 36 ms - 137
+2026-12-13 15:23:27:336 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/displayed 
+2026-12-13 15:23:27:973 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/displayed 200 637 ms - 14
+2026-12-13 15:23:27:974 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/click {}
+2026-12-13 15:23:28:616 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/click 200 642 ms - 14
+2026-12-13 15:23:28:617 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/clear {}
+2026-12-13 15:23:28:634 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/clear 200 16 ms - 14
+2026-12-13 15:23:28:634 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/value {"text":"ReplayDemo","value":["R","e","p","l","a","y","D","e","m","o"]}
+2026-12-13 15:23:28:635 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:29:955 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001e/value 200 1320 ms - 14
+2026-12-13 15:23:29:957 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_password"}
+2026-12-13 15:23:30:620 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 663 ms - 137
+2026-12-13 15:23:30:621 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/displayed 
+2026-12-13 15:23:30:635 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/displayed 200 14 ms - 14
+2026-12-13 15:23:30:636 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/click {}
+2026-12-13 15:23:31:362 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/click 200 725 ms - 14
+2026-12-13 15:23:31:363 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/clear {}
+2026-12-13 15:23:31:379 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/clear 200 16 ms - 14
+2026-12-13 15:23:31:380 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/value {"text":"DemoPass123","value":["D","e","m","o","P","a","s","s","1","2","3"]}
+2026-12-13 15:23:31:380 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:32:676 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff0000001f/value 200 1295 ms - 14
+2026-12-13 15:23:32:677 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_password_confirm"}
+2026-12-13 15:23:33:313 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 635 ms - 137
+2026-12-13 15:23:33:314 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/displayed 
+2026-12-13 15:23:33:325 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/displayed 200 10 ms - 14
+2026-12-13 15:23:33:325 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/click {}
+2026-12-13 15:23:33:966 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/click 200 640 ms - 14
+2026-12-13 15:23:33:966 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/clear {}
+2026-12-13 15:23:33:982 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/clear 200 15 ms - 14
+2026-12-13 15:23:33:983 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/value {"text":"DemoPass123","value":["D","e","m","o","P","a","s","s","1","2","3"]}
+2026-12-13 15:23:33:983 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:35:566 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000020/value 200 1583 ms - 14
+2026-12-13 15:23:35:568 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:23:35:776 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 207 ms - 14
+2026-12-13 15:23:35:779 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:23:36:246 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 468 ms - 14
+2026-12-13 15:23:36:247 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_create_account"}
+2026-12-13 15:23:36:562 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 315 ms - 137
+2026-12-13 15:23:36:562 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/displayed 
+2026-12-13 15:23:36:583 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/displayed 200 21 ms - 14
+2026-12-13 15:23:36:584 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/enabled 
+2026-12-13 15:23:36:598 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/enabled 200 13 ms - 14
+2026-12-13 15:23:36:599 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/click {}
+2026-12-13 15:23:36:686 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000021/click 200 86 ms - 14
+2026-12-13 15:23:36:687 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_login"}
+2026-12-13 15:23:36:866 [068d5d8d][AndroidUiautomator2Driver@dc35] Got response with status 404: {"sessionId":"db2c22a9-ddb2-4f0e-9fac-2787c29c1c31","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:23:36:868 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 404 180 ms - 1728
+2026-12-13 15:23:37:370 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_login"}
+2026-12-13 15:23:37:388 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 17 ms - 137
+2026-12-13 15:23:37:388 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/displayed 
+2026-12-13 15:23:37:400 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/displayed 200 12 ms - 14
+2026-12-13 15:23:37:401 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/enabled 
+2026-12-13 15:23:37:412 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/enabled 200 11 ms - 14
+2026-12-13 15:23:37:413 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/click {}
+2026-12-13 15:23:37:496 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035a-ffff-ffff00000025/click 200 83 ms - 14
+2026-12-13 15:23:37:498 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_welcome"}
+2026-12-13 15:23:38:006 [068d5d8d][AndroidUiautomator2Driver@dc35] Got response with status 404: {"sessionId":"db2c22a9-ddb2-4f0e-9fac-2787c29c1c31","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:23:38:008 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 404 510 ms - 1728
+2026-12-13 15:23:38:510 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_welcome"}
+2026-12-13 15:23:38:550 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 40 ms - 137
+2026-12-13 15:23:38:551 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003b/displayed 
+2026-12-13 15:23:38:561 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003b/displayed 200 10 ms - 14
+2026-12-13 15:23:38:562 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_account"}
+2026-12-13 15:23:38:577 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 15 ms - 137
+2026-12-13 15:23:38:578 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/displayed 
+2026-12-13 15:23:38:589 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/displayed 200 10 ms - 14
+2026-12-13 15:23:38:589 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/enabled 
+2026-12-13 15:23:38:601 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/enabled 200 11 ms - 14
+2026-12-13 15:23:38:602 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/click {}
+2026-12-13 15:23:38:661 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000003d/click 200 59 ms - 14
+2026-12-13 15:23:38:663 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:23:38:987 [068d5d8d][AndroidUiautomator2Driver@dc35] Got response with status 404: {"sessionId":"db2c22a9-ddb2-4f0e-9fac-2787c29c1c31","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:23:38:988 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 404 324 ms - 1728
+2026-12-13 15:23:39:490 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:23:39:728 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 238 ms - 137
+2026-12-13 15:23:39:728 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/displayed 
+2026-12-13 15:23:39:739 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/displayed 200 10 ms - 14
+2026-12-13 15:23:39:739 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/click {}
+2026-12-13 15:23:40:283 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/click 200 543 ms - 14
+2026-12-13 15:23:40:284 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/clear {}
+2026-12-13 15:23:40:300 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/clear 200 16 ms - 14
+2026-12-13 15:23:40:301 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/value {"text":"Cash","value":["C","a","s","h"]}
+2026-12-13 15:23:40:301 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:41:624 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000075/value 200 1323 ms - 14
+2026-12-13 15:23:41:626 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_init_bal"}
+2026-12-13 15:23:42:281 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 655 ms - 137
+2026-12-13 15:23:42:281 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/displayed 
+2026-12-13 15:23:42:291 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/displayed 200 10 ms - 14
+2026-12-13 15:23:42:292 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/click {}
+2026-12-13 15:23:43:006 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/click 200 714 ms - 14
+2026-12-13 15:23:43:007 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/clear {}
+2026-12-13 15:23:43:030 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/clear 200 23 ms - 14
+2026-12-13 15:23:43:031 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/value {"text":"120.00","value":["1","2","0",".","0","0"]}
+2026-12-13 15:23:43:031 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:44:335 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000076/value 200 1304 ms - 14
+2026-12-13 15:23:44:337 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:23:44:570 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 233 ms - 14
+2026-12-13 15:23:44:570 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:23:44:995 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 424 ms - 14
+2026-12-13 15:23:44:996 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_payee"}
+2026-12-13 15:23:45:328 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 332 ms - 137
+2026-12-13 15:23:45:329 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/displayed 
+2026-12-13 15:23:45:348 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/displayed 200 19 ms - 14
+2026-12-13 15:23:45:349 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/enabled 
+2026-12-13 15:23:45:368 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/enabled 200 19 ms - 14
+2026-12-13 15:23:45:369 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/click {}
+2026-12-13 15:23:45:442 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035d-ffff-ffff00000078/click 200 73 ms - 14
+2026-12-13 15:23:45:444 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:23:45:879 [068d5d8d][AndroidUiautomator2Driver@dc35] Got response with status 404: {"sessionId":"db2c22a9-ddb2-4f0e-9fac-2787c29c1c31","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:23:45:880 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 404 436 ms - 1728
+2026-12-13 15:23:45:881 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/floating_action_btn"}
+2026-12-13 15:23:46:261 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 380 ms - 137
+2026-12-13 15:23:46:262 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/displayed 
+2026-12-13 15:23:46:272 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/displayed 200 10 ms - 14
+2026-12-13 15:23:46:273 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/enabled 
+2026-12-13 15:23:46:283 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/enabled 200 10 ms - 14
+2026-12-13 15:23:46:284 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/click {}
+2026-12-13 15:23:46:347 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000070/click 200 58 ms - 14
+2026-12-13 15:23:46:348 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:23:47:155 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 806 ms - 137
+2026-12-13 15:23:47:155 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/displayed 
+2026-12-13 15:23:47:169 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/displayed 200 14 ms - 14
+2026-12-13 15:23:47:170 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/click {}
+2026-12-13 15:23:47:713 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/click 200 543 ms - 14
+2026-12-13 15:23:47:714 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/clear {}
+2026-12-13 15:23:47:731 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/clear 200 16 ms - 14
+2026-12-13 15:23:47:732 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/value {"text":"Reserve","value":["R","e","s","e","r","v","e"]}
+2026-12-13 15:23:47:732 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:49:242 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000085/value 200 1510 ms - 14
+2026-12-13 15:23:49:244 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_init_bal"}
+2026-12-13 15:23:49:898 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 654 ms - 137
+2026-12-13 15:23:49:898 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/displayed 
+2026-12-13 15:23:49:909 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/displayed 200 10 ms - 14
+2026-12-13 15:23:49:910 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/click {}
+2026-12-13 15:23:49:964 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/click 200 54 ms - 14
+2026-12-13 15:23:49:965 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/clear {}
+2026-12-13 15:23:50:628 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/clear 200 663 ms - 14
+2026-12-13 15:23:50:629 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/value {"text":"30.00","value":["3","0",".","0","0"]}
+2026-12-13 15:23:50:629 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:23:52:017 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000086/value 200 1388 ms - 14
+2026-12-13 15:23:52:019 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:23:52:579 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 544 ms - 14
+2026-12-13 15:23:52:582 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:23:53:497 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 915 ms - 14
+2026-12-13 15:23:53:498 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_payee"}
+2026-12-13 15:23:53:636 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 138 ms - 137
+2026-12-13 15:23:53:637 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/displayed 
+2026-12-13 15:23:53:651 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/displayed 200 13 ms - 14
+2026-12-13 15:23:53:651 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/enabled 
+2026-12-13 15:23:53:663 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/enabled 200 11 ms - 14
+2026-12-13 15:23:53:663 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/click {}
+2026-12-13 15:23:53:718 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035f-ffff-ffff00000088/click 200 54 ms - 14
+2026-12-13 15:23:53:720 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:23:54:025 [068d5d8d][AndroidUiautomator2Driver@dc35] Got response with status 404: {"sessionId":"db2c22a9-ddb2-4f0e-9fac-2787c29c1c31","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:23:54:026 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 404 306 ms - 1728
+2026-12-13 15:23:54:028 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:23:54:375 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 347 ms - 137
+2026-12-13 15:23:54:376 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000006f/displayed 
+2026-12-13 15:23:54:389 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000006f/displayed 200 13 ms - 14
+2026-12-13 15:23:54:389 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:23:54:390 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:54:420 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 31 ms - 25613
+2026-12-13 15:23:54:421 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:23:54:641 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 219 ms - 201792
+2026-12-13 15:23:54:642 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:23:54:643 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:54:666 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 24 ms - 25613
+2026-12-13 15:23:54:669 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"accessibility id","value":"Open navigation drawer"}
+2026-12-13 15:23:54:683 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 14 ms - 137
+2026-12-13 15:23:54:684 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/displayed 
+2026-12-13 15:23:54:738 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/displayed 200 53 ms - 14
+2026-12-13 15:23:54:739 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/enabled 
+2026-12-13 15:23:54:786 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/enabled 200 46 ms - 14
+2026-12-13 15:23:54:787 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/click {}
+2026-12-13 15:23:54:897 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/click 200 109 ms - 14
+2026-12-13 15:23:54:899 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Make a Transfer\")"}
+2026-12-13 15:23:55:004 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 103 ms - 137
+2026-12-13 15:23:55:004 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/displayed 
+2026-12-13 15:23:55:852 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/displayed 200 848 ms - 14
+2026-12-13 15:23:55:853 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/enabled 
+2026-12-13 15:23:55:866 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/enabled 200 13 ms - 14
+2026-12-13 15:23:55:867 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/click {}
+2026-12-13 15:23:55:925 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/click 200 58 ms - 14
+2026-12-13 15:23:55:928 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc"}
+2026-12-13 15:23:56:343 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 414 ms - 137
+2026-12-13 15:23:56:344 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/displayed 
+2026-12-13 15:23:56:878 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/displayed 200 533 ms - 14
+2026-12-13 15:23:56:878 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/enabled 
+2026-12-13 15:23:56:889 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/enabled 200 10 ms - 14
+2026-12-13 15:23:56:889 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/click {}
+2026-12-13 15:23:56:948 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/click 200 58 ms - 14
+2026-12-13 15:23:56:950 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Cash ($120.00)\")"}
+2026-12-13 15:23:57:225 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 275 ms - 137
+2026-12-13 15:23:57:226 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/displayed 
+2026-12-13 15:23:57:611 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/displayed 200 385 ms - 14
+2026-12-13 15:23:57:611 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/enabled 
+2026-12-13 15:23:57:624 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/enabled 200 13 ms - 14
+2026-12-13 15:23:57:625 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/click {}
+2026-12-13 15:23:58:349 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0361-ffff-ffff000000a8/click 200 723 ms - 14
+2026-12-13 15:23:58:350 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc"}
+2026-12-13 15:23:58:370 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 20 ms - 137
+2026-12-13 15:23:58:370 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/displayed 
+2026-12-13 15:23:58:382 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/displayed 200 11 ms - 14
+2026-12-13 15:23:58:383 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/element {"using":"class name","value":"android.widget.TextView"}
+2026-12-13 15:23:58:397 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009e/element 200 14 ms - 137
+2026-12-13 15:23:58:397 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a3/text 
+2026-12-13 15:23:58:398 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:58:408 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a3/text 200 10 ms - 26
+2026-12-13 15:23:58:408 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:23:58:586 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 178 ms - 113744
+2026-12-13 15:23:58:587 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:23:58:588 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:23:58:605 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 17 ms - 20780
+2026-12-13 15:23:58:607 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc"}
+2026-12-13 15:23:58:627 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 19 ms - 137
+2026-12-13 15:23:58:627 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/displayed 
+2026-12-13 15:23:58:637 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/displayed 200 10 ms - 14
+2026-12-13 15:23:58:638 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/enabled 
+2026-12-13 15:23:58:648 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/enabled 200 10 ms - 14
+2026-12-13 15:23:58:649 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/click {}
+2026-12-13 15:23:58:729 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/click 200 79 ms - 14
+2026-12-13 15:23:58:732 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Reserve ($30.00)\")"}
+2026-12-13 15:23:58:790 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 58 ms - 137
+2026-12-13 15:23:58:791 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/displayed 
+2026-12-13 15:23:59:376 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/displayed 200 585 ms - 14
+2026-12-13 15:23:59:377 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/enabled 
+2026-12-13 15:23:59:388 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/enabled 200 11 ms - 14
+2026-12-13 15:23:59:389 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/click {}
+2026-12-13 15:24:00:065 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-0362-ffff-ffff000000ad/click 200 675 ms - 14
+2026-12-13 15:24:00:066 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc"}
+2026-12-13 15:24:00:095 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 28 ms - 137
+2026-12-13 15:24:00:096 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/displayed 
+2026-12-13 15:24:00:105 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/displayed 200 10 ms - 14
+2026-12-13 15:24:00:106 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/element {"using":"class name","value":"android.widget.TextView"}
+2026-12-13 15:24:00:118 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a1/element 200 12 ms - 137
+2026-12-13 15:24:00:119 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a4/text 
+2026-12-13 15:24:00:119 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:00:130 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a4/text 200 10 ms - 28
+2026-12-13 15:24:00:130 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:00:316 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 185 ms - 113744
+2026-12-13 15:24:00:317 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:00:317 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:00:337 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 20 ms - 20780
+2026-12-13 15:24:00:340 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount"}
+2026-12-13 15:24:00:356 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 17 ms - 137
+2026-12-13 15:24:00:357 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/displayed 
+2026-12-13 15:24:00:368 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/displayed 200 11 ms - 14
+2026-12-13 15:24:00:369 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/click {}
+2026-12-13 15:24:00:426 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/click 200 56 ms - 14
+2026-12-13 15:24:00:430 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/clear {}
+2026-12-13 15:24:01:039 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/clear 200 612 ms - 14
+2026-12-13 15:24:01:040 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/value {"text":"37.25","value":["3","7",".","2","5"]}
+2026-12-13 15:24:01:041 [068d5d8d][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:02:765 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/value 200 1725 ms - 14
+2026-12-13 15:24:02:767 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:24:02:980 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 212 ms - 14
+2026-12-13 15:24:02:982 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:24:03:505 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/execute/sync 200 523 ms - 14
+2026-12-13 15:24:03:506 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount"}
+2026-12-13 15:24:03:784 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 277 ms - 137
+2026-12-13 15:24:03:785 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/displayed 
+2026-12-13 15:24:03:801 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/displayed 200 16 ms - 14
+2026-12-13 15:24:03:802 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/text 
+2026-12-13 15:24:03:802 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:03:813 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000009f/text 200 11 ms - 17
+2026-12-13 15:24:03:814 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:03:986 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 172 ms - 109620
+2026-12-13 15:24:03:987 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:03:988 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:04:008 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 20 ms - 20771
+2026-12-13 15:24:04:010 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_confirm_transfer"}
+2026-12-13 15:24:04:029 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 19 ms - 137
+2026-12-13 15:24:04:030 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/displayed 
+2026-12-13 15:24:04:040 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/displayed 200 10 ms - 14
+2026-12-13 15:24:04:041 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/enabled 
+2026-12-13 15:24:04:050 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/enabled 200 9 ms - 14
+2026-12-13 15:24:04:051 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/click {}
+2026-12-13 15:24:04:117 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000a2/click 200 66 ms - 14
+2026-12-13 15:24:04:118 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"accessibility id","value":"Open navigation drawer"}
+2026-12-13 15:24:04:187 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 69 ms - 137
+2026-12-13 15:24:04:188 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/displayed 
+2026-12-13 15:24:04:898 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/displayed 200 710 ms - 14
+2026-12-13 15:24:04:898 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/enabled 
+2026-12-13 15:24:04:907 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/enabled 200 8 ms - 14
+2026-12-13 15:24:04:908 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/click {}
+2026-12-13 15:24:05:880 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000038/click 200 972 ms - 14
+2026-12-13 15:24:05:881 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Accounts\")"}
+2026-12-13 15:24:05:902 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 21 ms - 137
+2026-12-13 15:24:05:903 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/displayed 
+2026-12-13 15:24:05:920 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/displayed 200 16 ms - 14
+2026-12-13 15:24:05:920 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/enabled 
+2026-12-13 15:24:05:933 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/enabled 200 13 ms - 14
+2026-12-13 15:24:05:934 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/click {}
+2026-12-13 15:24:06:014 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000005e/click 200 80 ms - 14
+2026-12-13 15:24:06:016 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:24:06:470 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 453 ms - 137
+2026-12-13 15:24:06:471 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bc/displayed 
+2026-12-13 15:24:07:035 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bc/displayed 200 565 ms - 14
+2026-12-13 15:24:07:036 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:07:036 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:07:062 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 25 ms - 25621
+2026-12-13 15:24:07:063 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:07:237 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 173 ms - 191780
+2026-12-13 15:24:07:238 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:07:238 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:07:265 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 27 ms - 25621
+2026-12-13 15:24:07:267 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Cash\")"}
+2026-12-13 15:24:07:281 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 14 ms - 137
+2026-12-13 15:24:07:282 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/displayed 
+2026-12-13 15:24:07:294 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/displayed 200 12 ms - 14
+2026-12-13 15:24:07:295 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/enabled 
+2026-12-13 15:24:07:309 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/enabled 200 13 ms - 14
+2026-12-13 15:24:07:309 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/click {}
+2026-12-13 15:24:08:048 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000bf/click 200 738 ms - 14
+2026-12-13 15:24:08:050 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_account_balance"}
+2026-12-13 15:24:08:070 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 21 ms - 137
+2026-12-13 15:24:08:071 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000cd/displayed 
+2026-12-13 15:24:08:081 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000cd/displayed 200 10 ms - 14
+2026-12-13 15:24:08:081 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:08:082 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:08:106 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 25 ms - 32381
+2026-12-13 15:24:08:108 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:08:284 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 176 ms - 153052
+2026-12-13 15:24:08:287 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/back {}
+2026-12-13 15:24:08:288 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:08:352 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/back 200 63 ms - 14
+2026-12-13 15:24:08:354 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:24:08:947 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 593 ms - 137
+2026-12-13 15:24:08:947 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000f4/displayed 
+2026-12-13 15:24:08:956 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000f4/displayed 200 9 ms - 14
+2026-12-13 15:24:08:957 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Reserve\")"}
+2026-12-13 15:24:08:974 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 17 ms - 137
+2026-12-13 15:24:08:975 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/displayed 
+2026-12-13 15:24:08:990 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/displayed 200 15 ms - 14
+2026-12-13 15:24:08:991 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/enabled 
+2026-12-13 15:24:09:004 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/enabled 200 13 ms - 14
+2026-12-13 15:24:09:005 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/click {}
+2026-12-13 15:24:09:762 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff000000fc/click 200 757 ms - 14
+2026-12-13 15:24:09:764 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_account_balance"}
+2026-12-13 15:24:09:786 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 22 ms - 137
+2026-12-13 15:24:09:787 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000105/displayed 
+2026-12-13 15:24:09:797 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff00000105/displayed 200 9 ms - 14
+2026-12-13 15:24:09:797 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:09:797 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:09:815 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 18 ms - 32386
+2026-12-13 15:24:09:817 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:09:987 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 170 ms - 150508
+2026-12-13 15:24:09:990 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/back {}
+2026-12-13 15:24:09:990 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:10:057 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/back 200 67 ms - 14
+2026-12-13 15:24:10:059 [068d5d8d][HTTP] --> POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:24:10:640 [HTTP] <-- POST /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element 200 581 ms - 137
+2026-12-13 15:24:10:640 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000012c/displayed 
+2026-12-13 15:24:10:653 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/element/00000000-0000-035c-ffff-ffff0000012c/displayed 200 12 ms - 14
+2026-12-13 15:24:10:654 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:10:836 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 182 ms - 191780
+2026-12-13 15:24:10:837 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:10:837 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:10:857 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 20 ms - 25451
+2026-12-13 15:24:10:859 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:11:042 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 182 ms - 191780
+2026-12-13 15:24:11:043 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:11:043 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:11:061 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 18 ms - 25451
+2026-12-13 15:24:11:064 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:11:240 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 175 ms - 191780
+2026-12-13 15:24:11:242 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:11:242 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:11:262 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 20 ms - 25451
+2026-12-13 15:24:11:264 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:11:452 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 188 ms - 191780
+2026-12-13 15:24:11:453 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:11:453 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:11:472 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 19 ms - 25451
+2026-12-13 15:24:11:474 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:11:657 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 183 ms - 191780
+2026-12-13 15:24:11:659 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:11:660 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:11:713 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 50 ms - 25451
+2026-12-13 15:24:11:715 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:12:010 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 295 ms - 191780
+2026-12-13 15:24:12:011 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:12:012 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:12:037 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 25 ms - 25451
+2026-12-13 15:24:12:039 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 
+2026-12-13 15:24:12:225 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/screenshot 200 186 ms - 191780
+2026-12-13 15:24:12:226 [068d5d8d][HTTP] --> GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 
+2026-12-13 15:24:12:227 [068d5d8d][AndroidUiautomator2Driver@dc35] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:12:245 [HTTP] <-- GET /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765/source 200 18 ms - 25451
+2026-12-13 15:24:12:252 [068d5d8d][HTTP] --> DELETE /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765 
+2026-12-13 15:24:12:253 [068d5d8d][BaseDriver] Unsubscribing dc356b65-2119-4db4-b3c4-33595561dca9 from topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:24:12:494 [068d5d8d][AndroidUiautomator2Driver@dc35] Restoring hidden api policy to the device default configuration
+2026-12-13 15:24:12:558 [068d5d8d][AppiumDriver@cf23] Removing session 068d5d8d-4e66-4e81-b0c7-0bf4416ee765 from our master session list
+2026-12-13 15:24:12:559 [HTTP] <-- DELETE /session/068d5d8d-4e66-4e81-b0c7-0bf4416ee765 200 306 ms - 14
+2026-12-13 15:24:12:715 [HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"appium:automationName":"UiAutomator2","platformName":"Android","appium:udid":"emulator-5580","appium:appPackage":"com.example.mikebanks.bankscorpfinancial","appium:appActivity":"com.example.mikebanks.bankscorpfinancial.LaunchActivity","appium:appWaitActivity":"*","appium:noReset":true,"appium:disableWindowAnimation":true,"appium:newCommandTimeout":300}}}
+2026-12-13 15:24:12:718 [Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+2026-12-13 15:24:12:719 [Appium] The 'uiautomator2' driver was installed and matched caps.
+2026-12-13 15:24:12:719 [Appium] Will require it at D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver
+2026-12-13 15:24:12:721 [AppiumDriver@cf23] Appium v4.1.0 creating new AndroidUiautomator2Driver (v10.8.5) session
+2026-12-13 15:24:12:721 [AppiumDriver@cf23] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+2026-12-13 15:24:12:721 [AppiumDriver@cf23] Appium's BaseDriver version is 11.0.3
+2026-12-13 15:24:12:722 [AppiumDriver@cf23] AndroidUiautomator2Driver's BaseDriver version is 11.0.3
+2026-12-13 15:24:12:727 [fbc8bf5e][AndroidUiautomator2Driver@3542] Session created with session id: fbc8bf5e-17bb-4500-8592-b4edb1bb663d
+2026-12-13 15:24:12:729 [fbc8bf5e][ADB] Using 'adb.exe' from 'D:\Android\Sdk\platform-tools\adb.exe'
+2026-12-13 15:24:12:776 [fbc8bf5e][AndroidUiautomator2Driver@3542] Retrieving device list
+2026-12-13 15:24:12:822 [fbc8bf5e][AndroidUiautomator2Driver@3542] Using device: emulator-5580
+2026-12-13 15:24:12:824 [fbc8bf5e][BaseDriver] Subscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba to topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:24:12:825 [fbc8bf5e][BaseDriver] Subscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba to topic 'uiautomator2:sessionUdidContended'
+2026-12-13 15:24:12:825 [fbc8bf5e][BaseDriver] Subscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba to topic 'uiautomator2:sessionUdidReleased'
+2026-12-13 15:24:12:855 [fbc8bf5e][BaseDriver] Unsubscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba from topic 'uiautomator2:sessionUdidContended'
+2026-12-13 15:24:12:855 [fbc8bf5e][BaseDriver] Unsubscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba from topic 'uiautomator2:sessionUdidReleased'
+2026-12-13 15:24:12:857 [fbc8bf5e][ADB] Using 'adb.exe' from 'D:\Android\Sdk\platform-tools\adb.exe'
+2026-12-13 15:24:12:885 [fbc8bf5e][AndroidUiautomator2Driver@3542] Starting 'com.example.mikebanks.bankscorpfinancial' directly on the device
+2026-12-13 15:24:12:922 [fbc8bf5e][ADB] Getting device platform version
+2026-12-13 15:24:12:952 [fbc8bf5e][AndroidUiautomator2Driver@3542] Relaxing hidden api policy
+2026-12-13 15:24:13:046 [fbc8bf5e][ADB] Using 'aapt2.exe' from 'D:\Android\Sdk\build-tools\34.0.0\aapt2.exe'
+2026-12-13 15:24:13:249 [fbc8bf5e][AndroidUiautomator2Driver@3542] Server packages are not going to be (re)installed
+2026-12-13 15:24:13:310 [fbc8bf5e][ADB] Adding packages ["io.appium.settings","io.appium.uiautomator2.server","io.appium.uiautomator2.server.test"] to Doze whitelist
+2026-12-13 15:24:13:528 [fbc8bf5e][AndroidUiautomator2Driver@3542] Starting UIAutomator2 server 11.7.8
+2026-12-13 15:24:13:529 [fbc8bf5e][AndroidUiautomator2Driver@3542] Using UIAutomator2 server from 'D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver\node_modules\appium-uiautomator2-server\apks\appium-uiautomator2-server-v11.7.8.apk' and test from 'D:\Project\mobile-app-automation\.appium\node_modules\appium-uiautomator2-driver\node_modules\appium-uiautomator2-server\apks\appium-uiautomator2-server-debug-androidTest.apk'
+2026-12-13 15:24:13:529 [fbc8bf5e][AndroidUiautomator2Driver@3542] Waiting up to 30000ms for UiAutomator2 to be online...
+2026-12-13 15:24:13:549 [fbc8bf5e][AndroidUiautomator2Driver@3542] socket hang up
+2026-12-13 15:24:14:806 [fbc8bf5e][AndroidUiautomator2Driver@3542] Screen already unlocked, doing nothing
+2026-12-13 15:24:14:806 [fbc8bf5e][AndroidUiautomator2Driver@3542] Starting 'com.example.mikebanks.bankscorpfinancial/com.example.mikebanks.bankscorpfinancial.LaunchActivityand waiting for 'com.example.mikebanks.bankscorpfinancial/*'
+2026-12-13 15:24:16:285 [fbc8bf5e][BaseDriver] Unsubscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba from topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:24:16:285 [fbc8bf5e][BaseDriver] Subscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba to topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:24:16:285 [fbc8bf5e][AppiumDriver@cf23] New AndroidUiautomator2Driver session created successfully, session fbc8bf5e-17bb-4500-8592-b4edb1bb663d added to master session list
+2026-12-13 15:24:16:287 [HTTP] <-- POST /session 200 3577 ms - 1210
+2026-12-13 15:24:16:289 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_username"}
+2026-12-13 15:24:16:880 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 591 ms - 137
+2026-12-13 15:24:16:880 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000000e/displayed 
+2026-12-13 15:24:16:896 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000000e/displayed 200 16 ms - 14
+2026-12-13 15:24:16:897 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000000e/text 
+2026-12-13 15:24:16:897 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:16:910 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000000e/text 200 12 ms - 20
+2026-12-13 15:24:16:910 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:24:17:095 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 184 ms - 92740
+2026-12-13 15:24:17:096 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:17:096 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:17:127 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 31 ms - 17631
+2026-12-13 15:24:17:129 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_create_account"}
+2026-12-13 15:24:17:157 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 28 ms - 137
+2026-12-13 15:24:17:158 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/displayed 
+2026-12-13 15:24:17:169 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/displayed 200 11 ms - 14
+2026-12-13 15:24:17:170 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/enabled 
+2026-12-13 15:24:17:180 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/enabled 200 10 ms - 14
+2026-12-13 15:24:17:181 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/click {}
+2026-12-13 15:24:17:262 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000012/click 200 81 ms - 14
+2026-12-13 15:24:17:264 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_first_name"}
+2026-12-13 15:24:17:388 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:17:389 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 125 ms - 1728
+2026-12-13 15:24:17:891 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_first_name"}
+2026-12-13 15:24:18:000 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 109 ms - 137
+2026-12-13 15:24:18:000 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/displayed 
+2026-12-13 15:24:18:009 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/displayed 200 9 ms - 14
+2026-12-13 15:24:18:010 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/click {}
+2026-12-13 15:24:18:063 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/click 200 53 ms - 14
+2026-12-13 15:24:18:064 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/clear {}
+2026-12-13 15:24:18:688 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/clear 200 623 ms - 14
+2026-12-13 15:24:18:688 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/value {"text":"Replay","value":["R","e","p","l","a","y"]}
+2026-12-13 15:24:18:689 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:20:008 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001b/value 200 1320 ms - 14
+2026-12-13 15:24:20:010 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_last_name"}
+2026-12-13 15:24:20:661 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 651 ms - 137
+2026-12-13 15:24:20:662 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/displayed 
+2026-12-13 15:24:20:673 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/displayed 200 11 ms - 14
+2026-12-13 15:24:20:674 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/click {}
+2026-12-13 15:24:21:321 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/click 200 647 ms - 14
+2026-12-13 15:24:21:322 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/clear {}
+2026-12-13 15:24:21:337 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/clear 200 15 ms - 14
+2026-12-13 15:24:21:338 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/value {"text":"Tester","value":["T","e","s","t","e","r"]}
+2026-12-13 15:24:21:338 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:22:680 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001c/value 200 1341 ms - 14
+2026-12-13 15:24:22:681 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_country"}
+2026-12-13 15:24:23:345 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 663 ms - 137
+2026-12-13 15:24:23:346 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/displayed 
+2026-12-13 15:24:23:357 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/displayed 200 11 ms - 14
+2026-12-13 15:24:23:358 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/click {}
+2026-12-13 15:24:23:407 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/click 200 48 ms - 14
+2026-12-13 15:24:23:409 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/clear {}
+2026-12-13 15:24:24:019 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/clear 200 610 ms - 14
+2026-12-13 15:24:24:020 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/value {"text":"Canada","value":["C","a","n","a","d","a"]}
+2026-12-13 15:24:24:021 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:25:336 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001d/value 200 1315 ms - 14
+2026-12-13 15:24:25:337 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_username"}
+2026-12-13 15:24:26:005 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 668 ms - 137
+2026-12-13 15:24:26:006 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/displayed 
+2026-12-13 15:24:26:017 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/displayed 200 11 ms - 14
+2026-12-13 15:24:26:018 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/click {}
+2026-12-13 15:24:26:078 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/click 200 59 ms - 14
+2026-12-13 15:24:26:080 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/clear {}
+2026-12-13 15:24:26:674 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/clear 200 595 ms - 14
+2026-12-13 15:24:26:675 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/value {"text":"ReplayDemo","value":["R","e","p","l","a","y","D","e","m","o"]}
+2026-12-13 15:24:26:676 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:27:989 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001e/value 200 1313 ms - 14
+2026-12-13 15:24:27:990 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_password"}
+2026-12-13 15:24:28:645 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 655 ms - 137
+2026-12-13 15:24:28:646 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/displayed 
+2026-12-13 15:24:28:657 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/displayed 200 11 ms - 14
+2026-12-13 15:24:28:658 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/click {}
+2026-12-13 15:24:29:360 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/click 200 702 ms - 14
+2026-12-13 15:24:29:361 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/clear {}
+2026-12-13 15:24:29:377 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/clear 200 16 ms - 14
+2026-12-13 15:24:29:377 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/value {"text":"DemoPass123","value":["D","e","m","o","P","a","s","s","1","2","3"]}
+2026-12-13 15:24:29:378 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:30:673 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff0000001f/value 200 1295 ms - 14
+2026-12-13 15:24:30:674 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_password_confirm"}
+2026-12-13 15:24:31:307 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 632 ms - 137
+2026-12-13 15:24:31:307 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/displayed 
+2026-12-13 15:24:31:317 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/displayed 200 10 ms - 14
+2026-12-13 15:24:31:318 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/click {}
+2026-12-13 15:24:31:968 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/click 200 649 ms - 14
+2026-12-13 15:24:31:968 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/clear {}
+2026-12-13 15:24:31:984 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/clear 200 15 ms - 14
+2026-12-13 15:24:31:985 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/value {"text":"DemoPass123","value":["D","e","m","o","P","a","s","s","1","2","3"]}
+2026-12-13 15:24:31:985 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:32:653 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000020/value 200 661 ms - 14
+2026-12-13 15:24:32:655 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:24:32:881 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 223 ms - 14
+2026-12-13 15:24:32:882 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:24:33:327 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 445 ms - 14
+2026-12-13 15:24:33:329 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_create_account"}
+2026-12-13 15:24:33:685 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 356 ms - 137
+2026-12-13 15:24:33:686 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/displayed 
+2026-12-13 15:24:33:702 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/displayed 200 16 ms - 14
+2026-12-13 15:24:33:703 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/enabled 
+2026-12-13 15:24:33:713 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/enabled 200 10 ms - 14
+2026-12-13 15:24:33:713 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/click {}
+2026-12-13 15:24:33:766 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000021/click 200 53 ms - 14
+2026-12-13 15:24:33:768 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_login"}
+2026-12-13 15:24:33:917 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:33:918 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 150 ms - 1728
+2026-12-13 15:24:34:420 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_login"}
+2026-12-13 15:24:34:445 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 25 ms - 137
+2026-12-13 15:24:34:445 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/displayed 
+2026-12-13 15:24:34:456 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/displayed 200 11 ms - 14
+2026-12-13 15:24:34:457 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/enabled 
+2026-12-13 15:24:34:466 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/enabled 200 9 ms - 14
+2026-12-13 15:24:34:467 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/click {}
+2026-12-13 15:24:34:545 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0370-ffff-ffff00000025/click 200 78 ms - 14
+2026-12-13 15:24:34:547 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_welcome"}
+2026-12-13 15:24:34:625 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:34:631 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 80 ms - 1728
+2026-12-13 15:24:35:133 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_welcome"}
+2026-12-13 15:24:35:590 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 457 ms - 137
+2026-12-13 15:24:35:590 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003b/displayed 
+2026-12-13 15:24:35:603 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003b/displayed 200 12 ms - 14
+2026-12-13 15:24:35:603 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_account"}
+2026-12-13 15:24:35:622 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 19 ms - 137
+2026-12-13 15:24:35:623 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/displayed 
+2026-12-13 15:24:35:633 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/displayed 200 10 ms - 14
+2026-12-13 15:24:35:633 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/enabled 
+2026-12-13 15:24:35:644 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/enabled 200 11 ms - 14
+2026-12-13 15:24:35:645 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/click {}
+2026-12-13 15:24:36:734 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000003d/click 200 1089 ms - 14
+2026-12-13 15:24:36:736 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:24:36:751 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 15 ms - 137
+2026-12-13 15:24:36:752 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/displayed 
+2026-12-13 15:24:36:763 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/displayed 200 11 ms - 14
+2026-12-13 15:24:36:764 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/click {}
+2026-12-13 15:24:36:851 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/click 200 84 ms - 14
+2026-12-13 15:24:36:860 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/clear {}
+2026-12-13 15:24:37:340 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/clear 200 487 ms - 14
+2026-12-13 15:24:37:341 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/value {"text":"Cash","value":["C","a","s","h"]}
+2026-12-13 15:24:37:341 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:38:636 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000075/value 200 1295 ms - 14
+2026-12-13 15:24:38:638 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_init_bal"}
+2026-12-13 15:24:39:293 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 656 ms - 137
+2026-12-13 15:24:39:294 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/displayed 
+2026-12-13 15:24:39:304 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/displayed 200 10 ms - 14
+2026-12-13 15:24:39:305 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/click {}
+2026-12-13 15:24:39:361 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/click 200 54 ms - 14
+2026-12-13 15:24:39:362 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/clear {}
+2026-12-13 15:24:40:029 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/clear 200 667 ms - 14
+2026-12-13 15:24:40:030 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/value {"text":"120.00","value":["1","2","0",".","0","0"]}
+2026-12-13 15:24:40:030 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:41:338 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000076/value 200 1308 ms - 14
+2026-12-13 15:24:41:340 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:24:41:549 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 209 ms - 14
+2026-12-13 15:24:41:550 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:24:42:038 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 488 ms - 14
+2026-12-13 15:24:42:039 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_payee"}
+2026-12-13 15:24:42:396 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 357 ms - 137
+2026-12-13 15:24:42:397 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/displayed 
+2026-12-13 15:24:42:407 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/displayed 200 9 ms - 14
+2026-12-13 15:24:42:407 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/enabled 
+2026-12-13 15:24:42:417 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/enabled 200 9 ms - 14
+2026-12-13 15:24:42:417 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/click {}
+2026-12-13 15:24:42:491 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0373-ffff-ffff00000078/click 200 74 ms - 14
+2026-12-13 15:24:42:493 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:24:42:925 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:42:926 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 433 ms - 1728
+2026-12-13 15:24:42:927 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/floating_action_btn"}
+2026-12-13 15:24:43:303 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 375 ms - 137
+2026-12-13 15:24:43:303 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/displayed 
+2026-12-13 15:24:43:314 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/displayed 200 10 ms - 14
+2026-12-13 15:24:43:314 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/enabled 
+2026-12-13 15:24:43:323 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/enabled 200 9 ms - 14
+2026-12-13 15:24:43:324 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/click {}
+2026-12-13 15:24:43:381 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000070/click 200 56 ms - 14
+2026-12-13 15:24:43:383 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:24:44:197 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 814 ms - 137
+2026-12-13 15:24:44:198 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/displayed 
+2026-12-13 15:24:44:210 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/displayed 200 12 ms - 14
+2026-12-13 15:24:44:210 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/click {}
+2026-12-13 15:24:44:750 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/click 200 539 ms - 14
+2026-12-13 15:24:44:751 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/clear {}
+2026-12-13 15:24:44:766 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/clear 200 15 ms - 14
+2026-12-13 15:24:44:767 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/value {"text":"Reserve","value":["R","e","s","e","r","v","e"]}
+2026-12-13 15:24:44:767 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:46:250 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000085/value 200 1483 ms - 14
+2026-12-13 15:24:46:252 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_init_bal"}
+2026-12-13 15:24:46:907 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 656 ms - 137
+2026-12-13 15:24:46:908 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/displayed 
+2026-12-13 15:24:46:918 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/displayed 200 10 ms - 14
+2026-12-13 15:24:46:919 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/click {}
+2026-12-13 15:24:47:001 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/click 200 81 ms - 14
+2026-12-13 15:24:47:001 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/clear {}
+2026-12-13 15:24:47:642 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/clear 200 640 ms - 14
+2026-12-13 15:24:47:643 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/value {"text":"30.00","value":["3","0",".","0","0"]}
+2026-12-13 15:24:47:644 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:49:006 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000086/value 200 1342 ms - 14
+2026-12-13 15:24:49:014 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:24:49:243 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 235 ms - 14
+2026-12-13 15:24:49:244 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:24:49:724 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 480 ms - 14
+2026-12-13 15:24:49:725 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/btn_add_payee"}
+2026-12-13 15:24:50:016 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 291 ms - 137
+2026-12-13 15:24:50:017 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/displayed 
+2026-12-13 15:24:50:028 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/displayed 200 10 ms - 14
+2026-12-13 15:24:50:028 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/enabled 
+2026-12-13 15:24:50:038 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/enabled 200 10 ms - 14
+2026-12-13 15:24:50:039 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/click {}
+2026-12-13 15:24:50:100 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0375-ffff-ffff00000088/click 200 57 ms - 14
+2026-12-13 15:24:50:101 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_payee_name"}
+2026-12-13 15:24:50:428 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:50:430 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 328 ms - 1728
+2026-12-13 15:24:50:430 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:24:50:754 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 323 ms - 137
+2026-12-13 15:24:50:755 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000006f/displayed 
+2026-12-13 15:24:50:764 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000006f/displayed 200 9 ms - 14
+2026-12-13 15:24:50:765 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:50:765 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:50:793 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 28 ms - 25613
+2026-12-13 15:24:50:794 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:24:50:977 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 182 ms - 201080
+2026-12-13 15:24:50:978 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:50:979 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:51:006 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 27 ms - 25613
+2026-12-13 15:24:51:010 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"accessibility id","value":"Open navigation drawer"}
+2026-12-13 15:24:51:035 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 25 ms - 137
+2026-12-13 15:24:51:036 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 
+2026-12-13 15:24:51:051 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 200 15 ms - 14
+2026-12-13 15:24:51:051 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 
+2026-12-13 15:24:51:063 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 200 11 ms - 14
+2026-12-13 15:24:51:064 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click {}
+2026-12-13 15:24:51:169 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click 200 105 ms - 14
+2026-12-13 15:24:51:170 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Make a Transfer\")"}
+2026-12-13 15:24:51:618 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 448 ms - 137
+2026-12-13 15:24:51:619 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/displayed 
+2026-12-13 15:24:51:653 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/displayed 200 34 ms - 14
+2026-12-13 15:24:51:653 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/enabled 
+2026-12-13 15:24:51:666 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/enabled 200 12 ms - 14
+2026-12-13 15:24:51:667 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/click {}
+2026-12-13 15:24:51:731 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/click 200 62 ms - 14
+2026-12-13 15:24:51:732 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc"}
+2026-12-13 15:24:52:237 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 504 ms - 137
+2026-12-13 15:24:52:237 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/displayed 
+2026-12-13 15:24:52:719 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/displayed 200 482 ms - 14
+2026-12-13 15:24:52:720 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/enabled 
+2026-12-13 15:24:52:729 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/enabled 200 9 ms - 14
+2026-12-13 15:24:52:729 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/click {}
+2026-12-13 15:24:52:815 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/click 200 83 ms - 14
+2026-12-13 15:24:52:816 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Cash ($120.00)\")"}
+2026-12-13 15:24:52:940 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 123 ms - 137
+2026-12-13 15:24:52:941 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/displayed 
+2026-12-13 15:24:53:463 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/displayed 200 522 ms - 14
+2026-12-13 15:24:53:463 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/enabled 
+2026-12-13 15:24:53:474 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/enabled 200 11 ms - 14
+2026-12-13 15:24:53:475 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/click {}
+2026-12-13 15:24:54:180 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0377-ffff-ffff000000a8/click 200 705 ms - 14
+2026-12-13 15:24:54:181 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_sending_acc"}
+2026-12-13 15:24:54:203 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 21 ms - 137
+2026-12-13 15:24:54:204 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/displayed 
+2026-12-13 15:24:54:219 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/displayed 200 15 ms - 14
+2026-12-13 15:24:54:219 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/element {"using":"class name","value":"android.widget.TextView"}
+2026-12-13 15:24:54:239 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009e/element 200 20 ms - 137
+2026-12-13 15:24:54:240 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a3/text 
+2026-12-13 15:24:54:240 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:54:249 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a3/text 200 9 ms - 26
+2026-12-13 15:24:54:250 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:24:54:414 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 163 ms - 113164
+2026-12-13 15:24:54:415 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:54:415 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:54:438 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 23 ms - 20780
+2026-12-13 15:24:54:440 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc"}
+2026-12-13 15:24:54:457 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 16 ms - 137
+2026-12-13 15:24:54:457 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/displayed 
+2026-12-13 15:24:54:466 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/displayed 200 9 ms - 14
+2026-12-13 15:24:54:467 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/enabled 
+2026-12-13 15:24:54:476 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/enabled 200 9 ms - 14
+2026-12-13 15:24:54:477 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/click {}
+2026-12-13 15:24:54:548 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/click 200 65 ms - 14
+2026-12-13 15:24:54:549 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Reserve ($30.00)\")"}
+2026-12-13 15:24:54:621 [fbc8bf5e][AndroidUiautomator2Driver@3542] Got response with status 404: {"sessionId":"30bc00a9-b7df-4797-8fa0-9fa3dd9eec7f","value":{"error":"no such element","message":"An element could not be located on the page using the given search parameters","stacktrace":"io.appium.uiautomator2.common.exceptions.ElementNotFoundException: An element could not be located on the page using the given search parameters\n\tat io.appium.uiautomator2.handler.FindElement.safeHandle(FindElement.java:63)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:269)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:263)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:357)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)\n\tat io.netty.channel.AbstractChann…
+2026-12-13 15:24:54:623 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 404 74 ms - 1728
+2026-12-13 15:24:55:125 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Reserve ($30.00)\")"}
+2026-12-13 15:24:55:195 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 71 ms - 137
+2026-12-13 15:24:55:196 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/displayed 
+2026-12-13 15:24:55:209 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/displayed 200 13 ms - 14
+2026-12-13 15:24:55:210 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/enabled 
+2026-12-13 15:24:55:220 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/enabled 200 10 ms - 14
+2026-12-13 15:24:55:220 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/click {}
+2026-12-13 15:24:55:882 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0378-ffff-ffff000000ad/click 200 661 ms - 14
+2026-12-13 15:24:55:883 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/spn_select_receiving_acc"}
+2026-12-13 15:24:55:907 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 24 ms - 137
+2026-12-13 15:24:55:907 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/displayed 
+2026-12-13 15:24:55:917 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/displayed 200 9 ms - 14
+2026-12-13 15:24:55:918 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/element {"using":"class name","value":"android.widget.TextView"}
+2026-12-13 15:24:55:932 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a1/element 200 14 ms - 137
+2026-12-13 15:24:55:932 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a4/text 
+2026-12-13 15:24:55:933 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:55:943 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000a4/text 200 10 ms - 28
+2026-12-13 15:24:55:943 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:24:56:121 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 177 ms - 113164
+2026-12-13 15:24:56:121 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:56:122 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:56:141 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 19 ms - 20780
+2026-12-13 15:24:56:161 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount"}
+2026-12-13 15:24:56:180 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 19 ms - 137
+2026-12-13 15:24:56:180 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/displayed 
+2026-12-13 15:24:56:190 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/displayed 200 9 ms - 14
+2026-12-13 15:24:56:190 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/click {}
+2026-12-13 15:24:56:264 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/click 200 73 ms - 14
+2026-12-13 15:24:56:266 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/clear {}
+2026-12-13 15:24:56:857 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/clear 200 591 ms - 14
+2026-12-13 15:24:56:858 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/value {"text":"19.50","value":["1","9",".","5","0"]}
+2026-12-13 15:24:56:858 [fbc8bf5e][BaseDriver] The following arguments are not known and will be ignored: value
+2026-12-13 15:24:58:161 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/value 200 1303 ms - 14
+2026-12-13 15:24:58:162 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: isKeyboardShown","args":[]}
+2026-12-13 15:24:58:440 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 277 ms - 14
+2026-12-13 15:24:58:441 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync {"script":"mobile: hideKeyboard","args":[{}]}
+2026-12-13 15:24:58:862 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/execute/sync 200 421 ms - 14
+2026-12-13 15:24:58:863 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount"}
+2026-12-13 15:24:59:207 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 343 ms - 137
+2026-12-13 15:24:59:207 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/displayed 
+2026-12-13 15:24:59:217 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/displayed 200 10 ms - 14
+2026-12-13 15:24:59:218 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/text 
+2026-12-13 15:24:59:218 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:59:229 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000009f/text 200 11 ms - 17
+2026-12-13 15:24:59:229 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:24:59:401 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 171 ms - 109100
+2026-12-13 15:24:59:402 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:24:59:403 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:24:59:430 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 27 ms - 20771
+2026-12-13 15:24:59:432 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"accessibility id","value":"Open navigation drawer"}
+2026-12-13 15:24:59:445 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 13 ms - 137
+2026-12-13 15:24:59:446 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 
+2026-12-13 15:24:59:457 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 200 11 ms - 14
+2026-12-13 15:24:59:458 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 
+2026-12-13 15:24:59:467 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 200 8 ms - 14
+2026-12-13 15:24:59:467 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click {}
+2026-12-13 15:25:00:036 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click 200 568 ms - 14
+2026-12-13 15:25:00:042 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Accounts\")"}
+2026-12-13 15:25:00:526 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 486 ms - 137
+2026-12-13 15:25:00:526 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/displayed 
+2026-12-13 15:25:00:544 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/displayed 200 17 ms - 14
+2026-12-13 15:25:00:544 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/enabled 
+2026-12-13 15:25:00:557 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/enabled 200 12 ms - 14
+2026-12-13 15:25:00:558 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/click {}
+2026-12-13 15:25:00:608 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff0000005e/click 200 50 ms - 14
+2026-12-13 15:25:00:614 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:25:01:088 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 477 ms - 137
+2026-12-13 15:25:01:089 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000b8/displayed 
+2026-12-13 15:25:02:129 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000b8/displayed 200 1040 ms - 14
+2026-12-13 15:25:02:130 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:02:130 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:02:148 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 18 ms - 25451
+2026-12-13 15:25:02:149 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:02:324 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 174 ms - 190188
+2026-12-13 15:25:02:325 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:02:326 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:02:342 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 17 ms - 25451
+2026-12-13 15:25:02:345 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Cash\")"}
+2026-12-13 15:25:02:358 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 13 ms - 137
+2026-12-13 15:25:02:359 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/displayed 
+2026-12-13 15:25:02:381 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/displayed 200 22 ms - 14
+2026-12-13 15:25:02:381 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/enabled 
+2026-12-13 15:25:02:394 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/enabled 200 12 ms - 14
+2026-12-13 15:25:02:395 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/click {}
+2026-12-13 15:25:03:147 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000bb/click 200 752 ms - 14
+2026-12-13 15:25:03:148 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_account_balance"}
+2026-12-13 15:25:03:170 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 21 ms - 137
+2026-12-13 15:25:03:170 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000c9/displayed 
+2026-12-13 15:25:03:180 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000c9/displayed 200 9 ms - 14
+2026-12-13 15:25:03:180 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:03:181 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:03:199 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 18 ms - 27666
+2026-12-13 15:25:03:200 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:03:374 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 173 ms - 112472
+2026-12-13 15:25:03:376 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/back {}
+2026-12-13 15:25:03:377 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:03:439 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/back 200 62 ms - 14
+2026-12-13 15:25:03:439 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:25:04:025 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 585 ms - 137
+2026-12-13 15:25:04:025 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000e4/displayed 
+2026-12-13 15:25:04:036 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000e4/displayed 200 11 ms - 14
+2026-12-13 15:25:04:037 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:04:211 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 174 ms - 190188
+2026-12-13 15:25:04:212 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:04:212 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:04:231 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 19 ms - 25452
+2026-12-13 15:25:04:234 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Reserve\")"}
+2026-12-13 15:25:04:255 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 21 ms - 137
+2026-12-13 15:25:04:256 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/displayed 
+2026-12-13 15:25:04:273 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/displayed 200 17 ms - 14
+2026-12-13 15:25:04:273 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/enabled 
+2026-12-13 15:25:04:286 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/enabled 200 13 ms - 14
+2026-12-13 15:25:04:287 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/click {}
+2026-12-13 15:25:05:025 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000ec/click 200 738 ms - 14
+2026-12-13 15:25:05:027 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/txt_account_balance"}
+2026-12-13 15:25:05:052 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 25 ms - 137
+2026-12-13 15:25:05:053 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000f5/displayed 
+2026-12-13 15:25:05:063 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff000000f5/displayed 200 10 ms - 14
+2026-12-13 15:25:05:064 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:05:064 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:05:087 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 23 ms - 27669
+2026-12-13 15:25:05:088 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:05:254 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 165 ms - 110244
+2026-12-13 15:25:05:256 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/back {}
+2026-12-13 15:25:05:257 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:05:320 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/back 200 63 ms - 14
+2026-12-13 15:25:05:322 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/lst_accounts"}
+2026-12-13 15:25:05:915 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 593 ms - 137
+2026-12-13 15:25:05:915 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000110/displayed 
+2026-12-13 15:25:05:926 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000110/displayed 200 10 ms - 14
+2026-12-13 15:25:05:926 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:06:096 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 169 ms - 190188
+2026-12-13 15:25:06:097 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:06:098 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:06:115 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 18 ms - 25452
+2026-12-13 15:25:06:118 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"accessibility id","value":"Open navigation drawer"}
+2026-12-13 15:25:06:133 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 15 ms - 137
+2026-12-13 15:25:06:134 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 
+2026-12-13 15:25:06:144 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/displayed 200 10 ms - 14
+2026-12-13 15:25:06:144 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 
+2026-12-13 15:25:06:154 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/enabled 200 10 ms - 14
+2026-12-13 15:25:06:155 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click {}
+2026-12-13 15:25:06:206 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000038/click 200 51 ms - 14
+2026-12-13 15:25:06:210 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"-android uiautomator","value":"new UiSelector().text(\"Make a Transfer\")"}
+2026-12-13 15:25:07:203 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 994 ms - 137
+2026-12-13 15:25:07:204 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/displayed 
+2026-12-13 15:25:07:224 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/displayed 200 20 ms - 14
+2026-12-13 15:25:07:225 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/enabled 
+2026-12-13 15:25:07:237 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/enabled 200 12 ms - 14
+2026-12-13 15:25:07:238 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/click {}
+2026-12-13 15:25:07:307 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000097/click 200 69 ms - 14
+2026-12-13 15:25:07:315 [fbc8bf5e][HTTP] --> POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element {"using":"id","value":"com.example.mikebanks.bankscorpfinancial:id/edt_transfer_amount"}
+2026-12-13 15:25:07:398 [HTTP] <-- POST /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element 200 87 ms - 137
+2026-12-13 15:25:07:399 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000125/displayed 
+2026-12-13 15:25:08:256 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000125/displayed 200 856 ms - 14
+2026-12-13 15:25:08:256 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000125/text 
+2026-12-13 15:25:08:256 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:08:266 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/element/00000000-0000-0372-ffff-ffff00000125/text 200 9 ms - 27
+2026-12-13 15:25:08:266 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 
+2026-12-13 15:25:08:434 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/screenshot 200 167 ms - 113452
+2026-12-13 15:25:08:453 [fbc8bf5e][HTTP] --> GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 
+2026-12-13 15:25:08:453 [fbc8bf5e][AndroidUiautomator2Driver@3542] Driver proxy active, passing request on via HTTP proxy
+2026-12-13 15:25:08:471 [HTTP] <-- GET /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d/source 200 18 ms - 20780
+2026-12-13 15:25:08:475 [fbc8bf5e][HTTP] --> DELETE /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d 
+2026-12-13 15:25:08:475 [fbc8bf5e][BaseDriver] Unsubscribing 3542e29a-d3da-41b3-bc95-15b5d47bf4ba from topic 'uiautomator2:sessionUdidClaimed'
+2026-12-13 15:25:08:712 [fbc8bf5e][AndroidUiautomator2Driver@3542] Restoring hidden api policy to the device default configuration
+2026-12-13 15:25:08:780 [fbc8bf5e][AppiumDriver@cf23] Removing session fbc8bf5e-17bb-4500-8592-b4edb1bb663d from our master session list
+2026-12-13 15:25:08:780 [HTTP] <-- DELETE /session/fbc8bf5e-17bb-4500-8592-b4edb1bb663d 200 306 ms - 14

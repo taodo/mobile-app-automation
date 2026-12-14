@@ -1,0 +1,19 @@
+{
+  "run_id": "20261213T1531444051391Z-replay",
+  "app_id": "banking",
+  "kind": "replay",
+  "ai_involved": false,
+  "model_calls": 0,
+  "started_at": "2026-12-13T15:31:47.580+00:00",
+  "finished_at": "2026-12-13T15:32:21.273+00:00",
+  "pytest_exit": 1,
+  "package": "com.example.mikebanks.bankscorpfinancial",
+  "build": "1.0 (1)",
+  "apk_sha256": "daee0c5c73497a919c995d89975b249d7a6275ec6edc7f9d0027e12110afe89d",
+  "device": {
+    "serial": "emulator-5580",
+    "android": "13",
+    "api": "33",
+    "model": "sdk_gphone64_x86_64"
+  }
+}

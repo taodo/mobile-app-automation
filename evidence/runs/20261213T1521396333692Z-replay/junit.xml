@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="2" time="82.732" timestamp="2026-12-13T22:21:43.665209+07:00" hostname="DESKTOP-KLPJ7E2"><testcase classname="apps.banking.tests.test_transfers" name="test_transfer_updates_both_balances_and_histories" time="40.549"><error message="failed on setup with &quot;selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception&#10;Stacktrace:&#10;NoSuchElementError: An element could not be located on the page using the given search parameters.&#10;[+9 more lines; full report in element text]">apps\banking\tests\test_transfers.py:11: in accounts
+    accounts = screen.setup_accounts()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+apps\banking\screens.py:109: in setup_accounts
+    accounts = self.accounts()
+               ^^^^^^^^^^^^^^^
+apps\banking\screens.py:119: in accounts
+    row = names.find_element(AppiumBy.XPATH, "..")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webelement.py:566: in find_element
+    return self._execute(Command.FIND_CHILD_ELEMENT, {"using": by, "value": value})["value"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webelement.py:532: in _execute
+    return self._parent.execute(command, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\appium\webdriver\webdriver.py:458: in execute
+    return super().execute(driver_command, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webdriver.py:569: in execute
+    self.error_handler.check_response(response)
+.venv\Lib\site-packages\appium\webdriver\errorhandler.py:39: in check_response
+    super().check_response({'status': error, 'value': value})
+.venv\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:234: in check_response
+    raise exception_class(message, screen, stacktrace)
+E   selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+E   Stacktrace:
+E   NoSuchElementError: An element could not be located on the page using the given search parameters.
+E       at AndroidUiautomator2Driver.findElOrEls (file:///D:/Project/mobile-app-automation/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:57:15)
+E       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+E       at async AndroidUiautomator2Driver.findElOrElsWithProcessing (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:75:16)
+E       at async AndroidUiautomator2Driver.findElementFromElement (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:40:12)
+E       at async runWithCommandTimeout.restart (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:88:28)
+E       at async runWithCommandTimeout (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/command-timeout.js:24:16)
+E       at async runCommandPromise (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:80:20)
+E       at async Acquisition.&lt;anonymous&gt; (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:359:24)
+E       at async Acquisition.runTask (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/asyncbox/build/lib/lock/lock.js:230:32)</error></testcase><testcase classname="apps.banking.tests.test_transfers" name="test_leaving_unconfirmed_transfer_preserves_balances_and_histories" time="40.918"><error message="failed on setup with &quot;selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception&#10;Stacktrace:&#10;NoSuchElementError: An element could not be located on the page using the given search parameters.&#10;[+9 more lines; full report in element text]">apps\banking\tests\test_transfers.py:11: in accounts
+    accounts = screen.setup_accounts()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+apps\banking\screens.py:109: in setup_accounts
+    self.add_account("Reserve", Decimal("30.00"))
+               ^^^^^^^^^^^^^^^
+apps\banking\screens.py:119: in accounts
+    if node.get("resource-id") == rid(list_id)[1]), None)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webelement.py:566: in find_element
+    return self._execute(Command.FIND_CHILD_ELEMENT, {"using": by, "value": value})["value"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webelement.py:532: in _execute
+    return self._parent.execute(command, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\appium\webdriver\webdriver.py:458: in execute
+    return super().execute(driver_command, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\selenium\webdriver\remote\webdriver.py:569: in execute
+    self.error_handler.check_response(response)
+.venv\Lib\site-packages\appium\webdriver\errorhandler.py:39: in check_response
+    super().check_response({'status': error, 'value': value})
+.venv\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:234: in check_response
+    raise exception_class(message, screen, stacktrace)
+E   selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+E   Stacktrace:
+E   NoSuchElementError: An element could not be located on the page using the given search parameters.
+E       at AndroidUiautomator2Driver.findElOrEls (file:///D:/Project/mobile-app-automation/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/build/lib/commands/find.js:57:15)
+E       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+E       at async AndroidUiautomator2Driver.findElOrElsWithProcessing (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:75:16)
+E       at async AndroidUiautomator2Driver.findElementFromElement (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/commands/find.js:40:12)
+E       at async runWithCommandTimeout.restart (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:88:28)
+E       at async runWithCommandTimeout (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/command-timeout.js:24:16)
+E       at async runCommandPromise (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:80:20)
+E       at async Acquisition.&lt;anonymous&gt; (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/@appium/base-driver/build/lib/basedriver/driver.js:359:24)
+E       at async Acquisition.runTask (file:///D:/Project/mobile-app-automation/.tools/appium/node_modules/asyncbox/build/lib/lock/lock.js:230:32)</error></testcase></testsuite></testsuites>

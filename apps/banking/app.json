@@ -1,0 +1,8 @@
+{
+    "activity":  "com.example.mikebanks.bankscorpfinancial.LaunchActivity",
+    "apk":  "apk/banking/bank-app-demo-1.0-1.apk",
+    "apk_sha256":  "daee0c5c73497a919c995d89975b249d7a6275ec6edc7f9d0027e12110afe89d",
+    "tests":  "apps/banking/tests",
+    "package":  "com.example.mikebanks.bankscorpfinancial",
+    "app_id":  "banking"
+}

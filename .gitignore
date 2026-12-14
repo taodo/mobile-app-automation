@@ -1,0 +1,8 @@
+.venv/
+.tools/
+.cache/
+.android/
+.appium/
+_ref/
+apk/
+__pycache__/

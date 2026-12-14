@@ -1,0 +1,98 @@
+{
+  "run_id": "20261213T1521396333692Z-replay",
+  "app_id": "banking",
+  "build": "1.0 (1)",
+  "history_run_ids": [
+    "20261213T1518053046740Z-exploratory"
+  ],
+  "cases": [
+    {
+      "test": "test_leaving_unconfirmed_transfer_preserves_balances_and_histories",
+      "status": "ERROR_INCONCLUSIVE",
+      "comparison": "inconclusive",
+      "signature": "inconclusive: ERROR_INCONCLUSIVE: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception",
+      "previous_run_id": null,
+      "evidence": []
+    },
+    {
+      "test": "test_transfer_updates_both_balances_and_histories",
+      "status": "ERROR_INCONCLUSIVE",
+      "comparison": "inconclusive",
+      "signature": "inconclusive: ERROR_INCONCLUSIVE: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception",
+      "previous_run_id": null,
+      "evidence": []
+    }
+  ],
+  "totals": {
+    "inconclusive": 2
+  },
+  "learned": [
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_username",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/btn_create_account",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_first_name",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_last_name",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_country",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_password",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_password_confirm",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/btn_login",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/btn_add_account",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_payee_name",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "com.example.mikebanks.bankscorpfinancial:id/edt_init_bal",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/btn_add_payee",
+      "source_run": "20261213T1521396333692Z-replay"
+    },
+    {
+      "type": "locator",
+      "locator": "id=com.example.mikebanks.bankscorpfinancial:id/floating_action_btn",
+      "source_run": "20261213T1521396333692Z-replay"
+    }
+  ],
+  "applied": [],
+  "warnings": []
+}

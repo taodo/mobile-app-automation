@@ -18,3 +18,11 @@ function Start-MdaAppium([int]$Port, [string]$LogFile) {
         }
     }
 }
+
+# A crash dialog left by an earlier suite (Sauce Labs crash cases) covers whatever app starts next.
+# force-stop closes it and keeps app data. Only the runner's own test apps are touched.
+function Stop-MdaApps([string]$Adb, [string]$Serial) {
+    foreach ($file in Get-ChildItem "$Root\apps\*\app.json") {
+        & $Adb -s $Serial shell am force-stop (Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json).package | Out-Null
+    }
+}

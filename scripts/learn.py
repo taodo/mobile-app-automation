@@ -92,6 +92,7 @@ def label_builds(runs):
 VOLATILE = [
     (r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?', '<time>'),
     (r'\d\d-\d\d \d\d:\d\d:\d\d\.\d+', '<time>'),
+    (r'\d{4}/\d\d/\d\d - \d\d:\d\d(?: [AP]M)?', '<time>'),  # banking history rows
     (r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', '<uuid>'),
     (r'@[0-9a-f]{5,16}\b', '@<obj>'),
     (r'\b0x[0-9a-f]+\b', '<hex>'),
@@ -127,8 +128,9 @@ def signature(run, item):
     """Stable identity of one failed test in one run."""
     test = item['test']
     crash_file = run['dir'] / f'crash-{test}.log'
-    check = next((s for s in reversed(run['steps']) if s.get('test') == test and s.get('action') == 'check'
-                  and s.get('result') == 'FAIL'), None)
+    check = next((s for s in reversed(run['steps']) if s.get('test') == test and s.get('result') == 'FAIL'
+                  # older banking runs put the check name in 'action'; both carry 'check'
+                  and (s.get('action') == 'check' or s.get('check'))), None)
     crash = None
     if crash_file.exists():
         crash = parse_crash(crash_file.read_text(encoding='utf-8', errors='replace'), run['meta'].get('package'))

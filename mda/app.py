@@ -14,6 +14,7 @@ from selenium.common.exceptions import (NoSuchElementException, StaleElementRefe
 from selenium.webdriver.support.ui import WebDriverWait
 
 from mda.evidence import PACKAGE
+from mda.verdict import check_fields, own_crash
 
 FOREGROUND = 4
 TRANSIENT = (NoSuchElementException, StaleElementReferenceException)
@@ -70,7 +71,7 @@ class App:
 
     def crash_log(self):
         log = self.adb('logcat', '-b', 'crash', '-d')
-        return log if PACKAGE in log else ''
+        return log if own_crash(log, PACKAGE) else ''
 
     def fail_if_crashed(self, doing):
         log = self.crash_log()
@@ -120,9 +121,9 @@ class App:
                 break
             time.sleep(0.3)
         ok = seen == expected
-        files = self.record('check', 'PASS' if ok else 'FAIL', shot=True, check=what, locator=self.last_locator,
-                    expected=json.loads(json.dumps(expected, default=str)),
-                    actual=json.loads(json.dumps(seen, default=str)))
+        files = self.record(**check_fields(what, ok, json.loads(json.dumps(expected, default=str)),
+                                           json.loads(json.dumps(seen, default=str))),
+                            shot=True, locator=self.last_locator)
         if not ok:
             if isinstance(seen, str) and seen.startswith('<unreadable'):
                 self.fail_if_crashed(f'checking {what}')

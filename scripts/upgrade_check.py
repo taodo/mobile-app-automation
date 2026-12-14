@@ -11,6 +11,7 @@ from apps.banking.runtime import APP, connect, create_run, device, record  # noq
 from apps.banking.screens import BankingScreen, ProductFailure, rid  # noqa: E402
 from mda.apk import Adb, install  # noqa: E402
 from mda.evidence import now  # noqa: E402
+from mda.verdict import classify, error_message, open_crash_window, own_crash  # noqa: E402
 
 TEST = 'upgrade_check'
 AMOUNT = Decimal('37.25')
@@ -42,6 +43,7 @@ def main(argv=None):
     installer, adb = Adb(serial), device(serial)
     driver = run = None
     try:
+        open_crash_window(adb)
         old = install(APP, installer, mode='fresh')
         os.environ['MDA_APK_SHA256'] = old['sha256']
         run = create_run('upgrade', serial, adb, os.environ.get('MDA_RUN_DIR'))
@@ -69,12 +71,15 @@ def main(argv=None):
         screen.check('histories survive upgrade', after[1], before[1])
         code, verdict = 0, 'PASS'
         print(f'PASS: balances {after[0]} and {sum(map(len, after[1].values()))} history rows survived')
-    except ProductFailure as err:
+    except Exception as err:
+        crash = own_crash(adb('logcat', '-d', '-b', 'crash'), APP['package']) if run else ''
+        if classify('call', err, ProductFailure, lambda: crash) != 'FAIL_PRODUCT':
+            traceback.print_exc(file=sys.stdout)
+            return 2
         code, verdict = 1, 'FAIL_PRODUCT'
-        print(f'FAIL: {err}')
-    except Exception:
-        traceback.print_exc(file=sys.stdout)
-        return 2
+        if crash:
+            (run.dir / f'crash-{TEST}.log').write_text(crash, encoding='utf-8')
+        print(f'FAIL: {error_message(err)}')
     finally:
         if driver:
             driver.quit()

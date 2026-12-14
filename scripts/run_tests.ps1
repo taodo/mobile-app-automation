@@ -17,6 +17,7 @@ $ErrorActionPreference = 'Stop'
 if ($args.Count) { Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red; exit 2 }
 . "$PSScriptRoot\env.ps1"
 . "$PSScriptRoot\appium.ps1"
+. "$PSScriptRoot\exit_code.ps1"
 $python = "$Root\.venv\Scripts\python.exe"
 $env:PYTHONPATH = $Root
 $appium = $null
@@ -73,12 +74,8 @@ try {
     $installed = Invoke-Mda (@('mda.apk', 'install') + $apkArgs + "--serial=$serial" + "--mode=$InstallMode") | ConvertFrom-Json
     Write-Host "Installed: $($installed.build) sha256 $($installed.sha256) (mode $InstallMode)"
 
-    # A crash dialog left by an earlier suite (Sauce Labs crash cases) covers whatever app starts next.
-    # force-stop closes it and keeps app data. Only the runner's own test apps are touched.
     $ErrorActionPreference = 'Continue'
-    foreach ($file in Get-ChildItem "$Root\apps\*\app.json") {
-        & $adb -s $serial shell am force-stop (Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json).package | Out-Null
-    }
+    Stop-MdaApps $adb $serial
 
     $runId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffffffZ') + '-replay'
     $env:MDA_RUN_DIR = "$Root\evidence\runs\$runId"
@@ -95,13 +92,7 @@ try {
     $pytestArgs = @('-m', 'pytest') + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
                   @('--rootdir', $Root, '-v', '-p', 'no:cacheprovider', "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
     & $python @pytestArgs | Tee-Object -FilePath "$env:MDA_RUN_DIR\pytest.log"
-    # pytest: 0 pass, 1 test failures; anything else (collection, usage, no tests) is a setup problem.
-    $code = if ($LASTEXITCODE -in 0, 1) { $LASTEXITCODE } else { 2 }
-    # Nothing but setup errors means no test gave a verdict: report that as a setup failure, not a test failure.
-    if ($code -eq 1 -and (Test-Path "$env:MDA_RUN_DIR\summary.json")) {
-        $statuses = @((Get-Content "$env:MDA_RUN_DIR\summary.json" -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_.status })
-        if (-not ($statuses -contains 'PASS' -or $statuses -contains 'FAIL_PRODUCT')) { $code = 2 }
-    }
+    $code = Get-MdaExitCode $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json"
     Write-Host "Run evidence: $env:MDA_RUN_DIR"
     if (Test-Path "$env:MDA_RUN_DIR\summary.json") {
         & $python "$PSScriptRoot\learn.py" --run $env:MDA_RUN_DIR

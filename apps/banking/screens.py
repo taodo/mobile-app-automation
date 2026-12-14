@@ -11,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 from apps.banking.runtime import PACKAGE, record
+from mda.verdict import check_fields
 
 
 class ProductFailure(AssertionError):
@@ -71,8 +72,8 @@ class BankingScreen:
 
     def check(self, name, actual, expected, locator=None):
         equal = actual == expected
-        record(self.run, self.phase, name, result="PASS" if equal else "FAIL",
-               test=self.test, locator=locator, check=name, actual=actual, expected=expected,
+        record(self.run, self.phase, **check_fields(name, equal, expected, actual),
+               test=self.test, locator=locator, label=name,
                png=self.driver.get_screenshot_as_png(), xml=self.driver.page_source)
         if not equal:
             raise ProductFailure(f"{name}: expected {expected!r}, observed {actual!r}")

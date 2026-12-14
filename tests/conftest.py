@@ -13,8 +13,9 @@ from mda.app import Adb, App, ProductFailure  # noqa: E402
 from mda.catalog import case_id  # noqa: E402
 from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, new_run_id, now  # noqa: E402
 from mda.session import apk_meta, executed_meta, identity, selection_meta  # noqa: E402
+from mda.verdict import add_phase, classify, error_message, open_crash_window  # noqa: E402
 
-RESULTS = []
+RESULTS = {}  # test name -> its single row
 
 
 def pytest_configure(config):
@@ -51,7 +52,7 @@ def app(request):
     adb, run = config._mda_adb, config._mda_run
     test_id = request.node.name
     adb('shell', 'pm', 'clear', PACKAGE)  # clean state for this one app only
-    adb('logcat', '-b', 'crash', '-c')
+    open_crash_window(adb)
     options = UiAutomator2Options().load_capabilities({
         'platformName': 'Android', 'appium:udid': os.environ['MDA_SERIAL'], 'appium:appPackage': PACKAGE,
         'appium:appActivity': ACTIVITY, 'appium:appWaitActivity': '*', 'appium:noReset': True,
@@ -66,41 +67,52 @@ def app(request):
         driver.quit()
 
 
+def crash_of(helper):
+    """This package's crash since the current test began; '' when there is none or it cannot be read."""
+    if not helper:
+        return ''
+    try:
+        return helper.crash_log()
+    except Exception:  # evidence capture must not replace the real failure
+        return ''
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    failed = report.failed
-    if not (report.when == 'call' or failed):
+    failed, phase = report.failed, report.when
+    if not (phase == 'call' or failed):
         return
-    if not failed:
-        status = 'SKIPPED' if report.skipped else 'PASS'
-    elif report.when == 'call' and call.excinfo.errisinstance(ProductFailure):
-        status = 'FAIL_PRODUCT'
-    else:
-        status = 'ERROR_INCONCLUSIVE'  # locator, setup or infrastructure: not evidence about the product
     helper = getattr(item, '_mda_app', None)
-    message = str(call.excinfo.value).split('\n')[0][:600] if failed else None
+    status, message, crash = 'PASS', None, ''
+    if report.skipped:
+        status = 'SKIPPED'
+    elif failed:
+        error = call.excinfo.value
+        crash = crash_of(helper) if phase != 'teardown' else ''
+        status = classify(phase, error, ProductFailure, lambda: crash)
+        message = error_message(error)
+        if status == 'FAIL_PRODUCT' and not isinstance(error, ProductFailure):
+            message = f'App crashed during a wait: {message}'
     if helper:
-        if failed:
-            try:
-                log = helper.crash_log()
-                if log:
-                    (helper.run.dir / f'crash-{item.name}.log').write_text(log, encoding='utf-8')
-            except Exception:  # evidence capture must not replace the real failure
-                pass
+        if crash:
+            (helper.run.dir / f'crash-{item.name}.log').write_text(crash, encoding='utf-8')
         try:
-            helper.record('test_end', status, shot=failed, message=message)
+            if phase == 'teardown':  # the driver may already be gone
+                helper.record('teardown_error', status, message=message)
+            else:
+                helper.record('test_end', status, shot=failed, message=message)
         except WebDriverException:
             pass
     marker = item.get_closest_marker('origin')
-    RESULTS.append({'test': item.name, 'case': case_id(item), 'status': status, 'message': message,
-                    'origin': marker.kwargs if marker else None})
+    add_phase(RESULTS, {'test': item.name, 'case': case_id(item), 'origin': marker.kwargs if marker else None},
+              phase, status, message)
 
 
 def pytest_sessionfinish(session, exitstatus):
     if session.config.option.collectonly:
         return
     run = session.config._mda_run
-    run.meta(finished_at=now(), pytest_exit=int(exitstatus), **executed_meta(RESULTS))
-    (run.dir / 'summary.json').write_text(json.dumps(RESULTS, indent=2, ensure_ascii=False), encoding='utf-8')
+    run.meta(finished_at=now(), pytest_exit=int(exitstatus), **executed_meta(list(RESULTS.values())))
+    (run.dir / 'summary.json').write_text(json.dumps(list(RESULTS.values()), indent=2, ensure_ascii=False), encoding='utf-8')

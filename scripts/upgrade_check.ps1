@@ -20,6 +20,7 @@ try {
     & $python -m mda.apk check --app=banking "--apk=$NewApk"
     if ($LASTEXITCODE -ne 0) { throw 'The newer APK was rejected (see above)' }
     $serial = & "$PSScriptRoot\start_emulator.ps1" -ShowWindow:$ShowWindow | Select-Object -Last 1
+    Stop-MdaApps "$env:ANDROID_HOME\platform-tools\adb.exe" $serial
     $env:MDA_SERIAL = $serial
     $env:MDA_APPIUM = "http://127.0.0.1:$AppiumPort"
     $runId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffffffZ') + '-upgrade'

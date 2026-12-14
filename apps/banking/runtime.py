@@ -76,9 +76,9 @@ def save_summary(run, results):
 
 
 def record(run, phase, action, *, result="DONE", test=None, locator=None,
-           check=None, expected=None, actual=None, png=None, xml=None, **extra):
+           check=None, expected=None, actual=None, png=None, xml=None, label=None, **extra):
     seq = run.next_seq()
-    evidence = run.capture(seq, action, png, xml)
+    evidence = run.capture(seq, label or action, png, xml)
     run.step(seq=seq, phase=phase, action=action, result=result, test=test,
              locator=locator, check=check, expected=expected, actual=actual,
              evidence=evidence, **extra)

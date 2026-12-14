@@ -22,7 +22,9 @@ def own_crash(log, package):
             if f'Process: {package},' in block]
     if java:
         return '\n'.join(java)
-    return log if f'>>> {package} <<<' in log else ''  # native crash
+    # Native crash: keep only this package's tombstone, never another process's Java crash in the same buffer.
+    native = '\n'.join(line for line in log.splitlines() if 'AndroidRuntime' not in line)
+    return '\n'.join(block for block in native.split('*** *** ***') if f'>>> {package} <<<' in block)
 
 
 def classify(phase, error, product, crashed):

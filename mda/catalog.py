@@ -67,6 +67,10 @@ def registry(config, cases):
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
         raise SetupError(f"Duplicate case ID in app {config['app_id']}: {', '.join(duplicates)}")
+    names = [r['test'] for r in rows]
+    repeated = sorted({n for n in names if names.count(n) > 1})
+    if repeated:  # results and Hermes history are keyed by test name: two files may not share one
+        raise SetupError(f"Duplicate test name in app {config['app_id']}: {', '.join(repeated)}")
     return rows
 
 

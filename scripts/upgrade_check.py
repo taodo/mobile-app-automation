@@ -1,10 +1,13 @@
 """Seed user data on the pinned banking build, upgrade in place, verify it survived. Run by upgrade_check.ps1."""
 import argparse
 import os
+import subprocess
 import sys
 import traceback
 from decimal import Decimal
 from pathlib import Path
+
+from selenium.common.exceptions import WebDriverException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from apps.banking.runtime import APP, connect, create_run, device, record  # noqa: E402
@@ -72,7 +75,10 @@ def main(argv=None):
         code, verdict = 0, 'PASS'
         print(f'PASS: balances {after[0]} and {sum(map(len, after[1].values()))} history rows survived')
     except Exception as err:
-        crash = own_crash(adb('logcat', '-d', '-b', 'crash'), APP['package']) if run else ''
+        try:
+            crash = own_crash(adb('logcat', '-d', '-b', 'crash'), APP['package']) if run else ''
+        except (OSError, subprocess.SubprocessError):
+            crash = ''  # an unreadable buffer proves nothing and must not hide the failure itself
         if classify('call', err, ProductFailure, lambda: crash) != 'FAIL_PRODUCT':
             traceback.print_exc(file=sys.stdout)
             return 2
@@ -82,7 +88,10 @@ def main(argv=None):
         print(f'FAIL: {error_message(err)}')
     finally:
         if driver:
-            driver.quit()
+            try:
+                driver.quit()
+            except WebDriverException as err:  # a dead session must not discard the verdict
+                print(f'WARNING: driver.quit failed: {error_message(err)}')
     run.meta(finished_at=now(), result=verdict)
     return code
 

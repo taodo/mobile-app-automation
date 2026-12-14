@@ -37,7 +37,7 @@ def cases(analysis):
 def copy_real(tmp_path):
     runs = tmp_path / 'runs'
     for name in REAL:
-        source = ROOT / 'evidence' / 'runs' / name
+        source = ROOT / 'tests_offline' / 'fixtures' / 'runs' / name
         shutil.copytree(source, runs / name, ignore=shutil.ignore_patterns('*.png', '*.xml', 'appium.log'))
     return runs
 

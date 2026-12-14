@@ -204,7 +204,7 @@ def test_history_timestamps_do_not_change_the_identity(tmp_path):
     assert len(ids) == 1
 
 
-REAL_BANK_003 = sorted((ROOT / 'evidence' / 'runs').glob('20261214T*-replay'))
+REAL_BANK_003 = sorted((ROOT / 'tests_offline' / 'fixtures' / 'runs').glob('20261214T*-replay'))
 BANK_003 = 'test_confirming_completed_transfer_again_does_not_double_post'
 
 
@@ -214,10 +214,10 @@ def failed_bank_003(folder):
                                  for r in json.loads(path.read_text(encoding='utf-8')))
 
 
-@pytest.mark.skipif(len([p for p in REAL_BANK_003 if failed_bank_003(p)]) < 2, reason='no local BANK-003 runs')
 def test_real_bank_003_repeats_across_old_and_new_records(tmp_path):
     """REAL runs, copied. The newest copy is rewritten to the new record shape, the originals are not touched."""
     sources = [p for p in REAL_BANK_003 if failed_bank_003(p)]
+    assert len(sources) >= 2, 'tracked BANK-003 fixtures are missing'
     for source in sources:
         shutil.copytree(source, tmp_path / 'runs' / source.name, ignore=shutil.ignore_patterns('*.png', '*.xml', '*.log'))
     newest = tmp_path / 'runs' / sources[-1].name

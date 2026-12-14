@@ -2,7 +2,7 @@
 
 Offline rules enforced here:
 - Zero emulator, adb, Appium, or `run_tests.ps1` calls.
-- Real runs under `evidence/runs/` are strictly read-only and copied into
+- Real-run excerpts under `tests_offline/fixtures/runs/` are read-only and copied into
   isolated `tmp_path` folders before invoking `scripts/learn.py`.
 - Every learner invocation passes `--runs` and `--out` pointing exclusively at
   temporary directories.
@@ -21,7 +21,8 @@ from typing import Any
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 LEARN_SCRIPT = WORKSPACE_ROOT / "scripts" / "learn.py"
-REAL_RUNS_ROOT = WORKSPACE_ROOT / "evidence" / "runs"
+# Tracked excerpts of real runs (see fixtures/README.md), so a clean checkout needs no local evidence.
+REAL_RUNS_ROOT = WORKSPACE_ROOT / "tests_offline" / "fixtures" / "runs"
 
 REAL_REPLAY_1_ID = "20261213T1333378708004Z-replay"
 REAL_REPLAY_2_ID = "20261213T1338510748561Z-replay"
@@ -81,7 +82,7 @@ class LearnerResult:
 
 
 def copy_real_run(run_id: str, dest_runs_root: Path) -> Path:
-    """Copy a real read-only run folder from `evidence/runs/` into `dest_runs_root`."""
+    """Copy a read-only real-run fixture into `dest_runs_root`."""
     src = REAL_RUNS_ROOT / run_id
     assert src.is_dir(), f"Expected real evidence run directory to exist: {src}"
     dest = dest_runs_root / run_id

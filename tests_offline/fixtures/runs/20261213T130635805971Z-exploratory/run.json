@@ -1,0 +1,18 @@
+{
+  "run_id": "20261213T130635805971Z-exploratory",
+  "kind": "exploratory",
+  "ai_involved": true,
+  "started_at": "2026-12-13T13:06:35.808+00:00",
+  "apk_sha256": "318ef64bdcaff18e576d962ab1f557e0a2683b9b5210a6bb6b25cb0caeef62b4",
+  "package": "com.saucelabs.mydemoapp.android",
+  "build": "2.2.0 (25)",
+  "device": {
+    "deviceUDID": "emulator-5580",
+    "deviceModel": "sdk_gphone64_x86_64",
+    "platformVersion": "13",
+    "deviceApiLevel": 33,
+    "deviceScreenSize": "1080x2340",
+    "deviceScreenDensity": 440
+  },
+  "finished_at": "2026-12-13T13:15:41.257+00:00"
+}

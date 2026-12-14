@@ -199,13 +199,8 @@ def test_real_exploratory_coexisting_with_real_replays_preserves_replay_conclusi
 def test_real_banking_exploratory_does_not_crash_or_contaminate_saucelabs(
     isolated_env: tuple[Path, Path],
 ) -> None:
-    """REAL DATA: Real banking exploratory run (if present) runs cleanly and stays isolated."""
-    import pytest
-
+    """REAL DATA: Real banking exploratory run runs cleanly and stays isolated."""
     banking_exp_id = "20261213T1518053046740Z-exploratory"
-    if not (REAL_RUNS_ROOT / banking_exp_id).is_dir():
-        pytest.skip(f"Optional real banking exploratory run not present: {banking_exp_id}")
-
     runs_root, out_root = isolated_env
     bank_exp_dir = copy_real_run(banking_exp_id, runs_root)
     r1_dir = copy_real_run(REAL_REPLAY_1_ID, runs_root)

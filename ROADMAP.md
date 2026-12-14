@@ -8,15 +8,18 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 
 ## Starting point and order
 
-| Milestone | State at handover | Exit evidence |
+| Milestone | Status (2026-12-14) | Exit evidence |
 | --- | --- | --- |
-| M0 Exploratory and replay | Tested locally, source uploaded, owner UAT pending | Sauce evidence linked to five repeatable pytest cases |
-| M1 Reusable runner | **Ready for owner UAT** — tested on branch, not merged | Suite and case selection, additional QA cases, APK and upgrade checks below |
-| M2 Hermes | Partial implementation already integrated locally | Learn, apply, evaluate and retire unsuitable knowledge |
-| M3 Optional AI | Planned after M1 and M2 | Verified fallback and deterministic reuse |
-| M4 Optional personas | Planned after M3 | Distinct checks and evidence per strategy |
-| M5 Assisted onboarding | Planned after M4 | Discover, export and replay an app from a clean profile |
-| M6 End-to-end validation | Planned after M5 | Owner UAT and release decision |
+| M0 Exploratory and replay | Existing tested baseline | Sauce evidence linked to five repeatable pytest cases |
+| M1 Reusable runner | **READY_FOR_OWNER_UAT** — tested on branch, not merged | Suite and case selection, additional QA cases, APK and upgrade checks, AC17 below; `docs/HANDOVER_M1.md` |
+| M2 Hermes | PARTIALLY_IMPLEMENTED — history comparison, per-app/build knowledge, learned readiness marker | Learn, apply, evaluate and retire unsuitable knowledge |
+| M3 Optional AI | PLANNED | Verified fallback and deterministic reuse |
+| M4 Optional personas | PLANNED | Distinct checks and evidence per strategy |
+| M5 Assisted onboarding | PLANNED | Discover, export and replay an app from a clean profile |
+| M6 End-to-end validation | PLANNED | Owner UAT and release decision |
+
+Product vision: `CORE_VISION.md`. It records business rule import and review for the M5 scope discussion; this is
+not implemented and not part of M1.
 
 The latest local handover used Android 13 / API 33. Both replays used zero model calls.
 

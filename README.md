@@ -1,5 +1,8 @@
 # Mobile regression suites (Android emulator)
 
+**Before starting development, read [CORE_VISION.md](CORE_VISION.md) (product vision), [ROADMAP.md](ROADMAP.md)
+(milestone scope and acceptance) and [PROGRESS.md](PROGRESS.md) (current status).** New apps: `docs/ONBOARDING.md`.
+
 Appium (UiAutomator2) + pytest tests exported from an exploratory session on Sauce Labs My Demo App 2.2.0 (25).
 Replay needs no Claude, no AI key and no model call.
 
@@ -83,7 +86,9 @@ Unit prices are read from the catalog during the test; totals are computed from 
 - `evidence/report.md` - report of the last analysed run (either app); per app and run in
   `evidence/reports/<app_id>/`
 - `memory/<app_id>/knowledge.json` - learner knowledge, per app and build (see `docs/HERMES.md`)
-- Offline tests of the learner, no device: `.venv\Scripts\python.exe -m pytest tests_offline hermes\tests --rootdir .`
+- Offline tests, no device: `.venv\Scripts\python.exe -m pytest tests_offline hermes\tests qa_tools\tests --rootdir .`
+  (run fixtures are tracked in `tests_offline/fixtures`)
+- `evidence/` and `memory/` are local only, not in Git
 - `docs/EXPLORATORY_FINDINGS.md` - findings from the AI-driven session
 
 `scripts/explore.py` is the interactive driver used for the exploratory session (needs an Appium server on 4723).

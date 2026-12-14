@@ -11,7 +11,7 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 | Milestone | State at handover | Exit evidence |
 | --- | --- | --- |
 | M0 Exploratory and replay | Tested locally, source uploaded, owner UAT pending | Sauce evidence linked to five repeatable pytest cases |
-| M1 Reusable runner | **Active** — shared runner demonstrated on two apps | Suite and case selection, additional QA cases, APK and upgrade checks below |
+| M1 Reusable runner | **Ready for owner UAT** — tested on branch, not merged | Suite and case selection, additional QA cases, APK and upgrade checks below |
 | M2 Hermes | Partial implementation already integrated locally | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | Planned after M1 and M2 | Verified fallback and deterministic reuse |
 | M4 Optional personas | Planned after M3 | Distinct checks and evidence per strategy |
@@ -28,28 +28,32 @@ The latest local handover used Android 13 / API 33. Both replays used zero model
 
 Complete and validate M1 before starting new M2 work. Reuse the existing PowerShell runner, app adapters, pytest fixtures, evidence and learner. Preserve existing command defaults. The following flags are M1 targets until verified.
 
+Verified locally on branch `feature/m1-reusable-automation-core` (2026-12-14); evidence and limits in
+`docs/HANDOVER_M1.md`. Owner UAT pending, not merged. The upgrade proof uses a locally built banking version bump
+(`docs/UPGRADE_PAIR.md`); it exercises no data migration.
+
 ### M1.1–M1.2 Shared execution and app profiles
 
 - [x] One runner starts the emulator, installs the configured APK, starts Appium, runs pytest and calls the learner for both apps.
-- [ ] Resolve package, pinned APK/hash, suite locations, defaults and app-specific settings consistently from app configuration. Keep business actions and assertions in the appropriate adapter. Avoid a framework rewrite or moving files solely for layout.
-- [ ] Preserve existing Sauce and banking commands, -Filter, -ShowWindow and -AppiumPort. Keep exit 0 for all pass, 1 for test failures and 2 for setup failure or no runnable tests.
+- [x] Resolve package, pinned APK/hash, suite locations, defaults and app-specific settings consistently from app configuration. Keep business actions and assertions in the appropriate adapter. Avoid a framework rewrite or moving files solely for layout.
+- [x] Preserve existing Sauce and banking commands, -Filter, -ShowWindow and -AppiumPort. Keep exit 0 for all pass, 1 for test failures and 2 for setup failure or no runnable tests.
 
 ### M1.3 APK lifecycle
 
-- [ ] Support -Apk for an explicit compatible APK. Keep default builds hash-pinned. Validate file, expected app identity and compatibility before modifying the app. Verify installed package, version name and code before tests. Record the actual input SHA-256 and build throughout evidence, reports and memory.
-- [ ] Support explicit fresh install and upgrade on the selected test emulator. Scope cleanup to the selected demo. Never silently uninstall on an upgrade error. Keep normal regression test isolation.
-- [ ] Demonstrate upgrade with two compatible, differently versioned APKs and persistent test data. Seed data in the older build and assert it survives on the newer build before any test reset. A same-version reinstall is a separate check. If a compatible pair is unavailable, record the blocker and leave this criterion open.
+- [x] Support -Apk for an explicit compatible APK. Keep default builds hash-pinned. Validate file, expected app identity and compatibility before modifying the app. Verify installed package, version name and code before tests. Record the actual input SHA-256 and build throughout evidence, reports and memory.
+- [x] Support explicit fresh install and upgrade on the selected test emulator. Scope cleanup to the selected demo. Never silently uninstall on an upgrade error. Keep normal regression test isolation.
+- [x] Demonstrate upgrade with two compatible, differently versioned APKs and persistent test data. Seed data in the older build and assert it survives on the newer build before any test reset. A same-version reinstall is a separate check. If a compatible pair is unavailable, record the blocker and leave this criterion open.
 
 ### M1.4 Multi-app execution
 
 - [x] Two apps replay through scripts/run_tests.ps1 with separate evidence and memory on the overnight baseline.
-- [ ] On final code, run Sauce then banking on the same emulator, retaining crash-dialog isolation. Verify app/build attribution and zero model calls. Report any baseline change with evidence.
+- [x] On final code, run Sauce then banking on the same emulator, retaining crash-dialog isolation. Verify app/build attribution and zero model calls. Report any baseline change with evidence.
 
 ### M1.5 Suite and case selection
 
-- [ ] Add -Suite and -Case (stable exact ID, including parameterized cases). Keep the existing defaults of purchase for Sauce and transfer for banking. Support -Suite all for the selected app and show available suites and case IDs through a documented command.
-- [ ] Validate selection before app installation or reset. Unknown, empty, incompatible or ambiguous selections must produce a clear error and exit 2. Document filter combinations. Never silently expand a selection.
-- [ ] Record selected versus executed cases. Deliberately unselected cases must not become missing results, fixes or regressions in Hermes. Preserve historical identities of the seven existing cases.
+- [x] Add -Suite and -Case (stable exact ID, including parameterized cases). Keep the existing defaults of purchase for Sauce and transfer for banking. Support -Suite all for the selected app and show available suites and case IDs through a documented command.
+- [x] Validate selection before app installation or reset. Unknown, empty, incompatible or ambiguous selections must produce a clear error and exit 2. Document filter combinations. Never silently expand a selection.
+- [x] Record selected versus executed cases. Deliberately unselected cases must not become missing results, fixes or regressions in Hermes. Preserve historical identities of the seven existing cases.
 
 ### M1.6 Add QA-authored cases to an onboarded app
 
@@ -64,9 +68,9 @@ Use a separate banking transfer_validation suite. Reuse the current app profile 
 | BANK-007 | Exact available balance | Check the boundary with applicable fees and balance rules |
 | BANK-008 | Restart after a successful transfer | Verify both balances and matching history survive restart |
 
-- [ ] Explore these cases against the local demo. Establish the expected behavior independently. Record unresolved rules as open questions. If the UI prevents an action, assert only what was exercised. Report observed defects as failures.
-- [ ] Execute the new suite alone, one exact case, both original defaults and all banking cases. Verify selection, evidence and repeatability with AI off. Include negative selection checks and an APK mismatch check. Distinguish fixtures from emulator observations.
-- [ ] Update README and PROGRESS with actual commands, results, outstanding criteria, integration target and tested revision. Git baseline already exists on GitHub. Reconcile the local folder with it before editing.
+- [x] Explore these cases against the local demo. Establish the expected behavior independently. Record unresolved rules as open questions. If the UI prevents an action, assert only what was exercised. Report observed defects as failures.
+- [x] Execute the new suite alone, one exact case, both original defaults and all banking cases. Verify selection, evidence and repeatability with AI off. Include negative selection checks and an APK mismatch check. Distinguish fixtures from emulator observations.
+- [x] Update README and PROGRESS with actual commands, results, outstanding criteria, integration target and tested revision. Git baseline already exists on GitHub. Reconcile the local folder with it before editing.
 
 ## M2 — Hermes Learn & Improve
 

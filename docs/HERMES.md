@@ -33,3 +33,9 @@ selected is left out of the comparison: it is not missing, fixed or regressed, a
 with its last older result. Runs without this metadata count as full runs. Test function names stay the history
 identity; knowledge stays per app and per build (APK SHA-256 read from the installed package).
 
+## Verdict and failure identity
+
+One row per executed case (`mda/verdict.py`). A teardown failure never replaces a product failure; after a passing
+call it makes the case `ERROR_INCONCLUSIVE` (runner exit 2 when nothing else gave a verdict). Both apps record
+failed business checks as `action=check`, so the identity is the assertion. A confirmed crash of the app under
+test takes precedence over an assertion as the failure identity.

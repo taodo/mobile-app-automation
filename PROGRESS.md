@@ -1,8 +1,8 @@
 # Progress
 
-- **M2 Hermes Learn & Improve: ready for owner UAT** (2026-12-14), local branch `feature/m2-hermes-learn-improve`,
-  not pushed or merged. Emulator: Banking learns and reuses, stale marker rejected, baseline verdicts unchanged,
-  245 offline tests. No speed or retry improvement; time is mostly UI commands. `docs/HANDOVER_M2.md`.
+- **M2 Hermes Learn & Improve: accepted by the owner** (2026-12-14) after UAT, with a shorter report; integrated
+  through the M2 pull request. Emulator: Banking learns and reuses, stale marker rejected, baseline verdicts unchanged,
+  247 offline tests. No speed or retry improvement; time is mostly UI commands. `docs/HANDOVER_M2.md`.
 - **M1 Reusable Automation Core: accepted by the owner** (2026-12-14), integrated through PR #1. Decisions, details
   and limits: `docs/HANDOVER_M1.md` section 17; owner steps: `docs/UAT_M1_VI.md`. Next milestone at that time: M2.
 - Closure changes verified independently and on the emulator. Offline: 214 pass here; 211 pass and 3 skip in a clean copy. Shared core is

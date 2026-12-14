@@ -12,7 +12,7 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 | --- | --- | --- |
 | M0 Exploratory and replay | Existing tested baseline | Sauce evidence linked to five repeatable pytest cases |
 | M1 Reusable runner | **Accepted by owner** — integrated through PR #1 | Suite and case selection, additional QA cases, APK and upgrade checks, AC17 below; `docs/HANDOVER_M1.md` |
-| M2 Hermes | **Ready for owner UAT** on a local branch: readiness knowledge for any app, retirement, timing; no speed gain shown (`docs/HANDOVER_M2.md`) | Learn, apply, evaluate and retire unsuitable knowledge |
+| M2 Hermes | **Accepted by owner** — integrated through the M2 pull request: readiness knowledge for any app, retirement, timing, short report; no speed gain shown (`docs/HANDOVER_M2.md`) | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | PLANNED | Verified fallback and deterministic reuse |
 | M4 Optional personas | PLANNED | Distinct checks and evidence per strategy |
 | M5 Assisted onboarding | PLANNED | Discover, export and replay an app from a clean profile |

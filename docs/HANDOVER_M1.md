@@ -13,9 +13,9 @@
 ## 2. Git
 
 - Nhánh: `feature/m1-reusable-automation-core`, tạo từ `origin/main` `f32a6ea` (local `main` vẫn ở `4ba9837`).
-- Commit code cuối: `577b492`, sau đó là commit tài liệu. Đích tích hợp: `main`.
-- Chưa commit: thay đổi do chạy test trong `evidence/`, `memory/` (đã track từ trước); `qa_tools/` (untracked).
-  `.gitignore` chặn file mới trong `evidence/`, `memory/`. Link evidence trong tài liệu trỏ tới file chỉ có ở máy này.
+- Commit code runtime cuối: `577b492`. Sau đó chỉ có tài liệu, `qa_tools`, fixture test và dọn Git.
+- Đã push nhánh và mở Draft PR vào `main`; chưa merge, chưa release.
+- `evidence/`, `memory/` không còn được Git track; file trên máy giữ nguyên. Lịch sử Git không bị viết lại.
 
 ## 3. Đã làm theo yêu cầu
 
@@ -124,8 +124,9 @@ Các checkbox M1 trong `ROADMAP.md` đã tick theo bằng chứng trên. M2–M6
 
 1. Xác nhận quy tắc BANK-003.
 2. Chấp nhận cặp upgrade build cục bộ cho AC11 hay không.
-3. Có gỡ `evidence/`, `memory/` khỏi Git không.
-4. Cho phép push nhánh và merge vào `main` không.
+3. Merge Draft PR vào `main` hay không (đọc cảnh báo ở đầu `docs/UAT_M1_VI.md` trước).
+
+Hướng dẫn chạy UAT: `docs/UAT_M1_VI.md`.
 
 ## 12. Tính tổng quát của framework (AC17)
 
@@ -161,18 +162,16 @@ x86_64 API 33, `pm clear`; app Sauce học marker, app khác phải tự ghi `tr
 **Chập chờn đã gặp:** một lần `upgrade_check` thoát 2 vì UiAutomator2 lỗi `mSealed` khi đọc cây giao diện lúc có
 toast; chạy lại đạt.
 
-## 13. `qa_tools/` (của agent khác)
+## 13. `qa_tools/` (của agent khác, do owner cho phép)
 
-- Trạng thái Git: **untracked**, không bị ignore; tôi không sửa, không commit, không đưa vào pipeline.
-- 15 test của nó pass trên máy này. Không có logic riêng cho Sauce/banking; `apk_preflight` đọc profile bất kỳ.
-- Không code nào của runner import `qa_tools`; chạy bình thường không cần evidence cũ.
-- Chồng chéo: `apk_preflight` tự đọc APK và kiểm package/minSdk/ABI như `mda/apk.py`. Đề xuất `mda/apk.py` là
-  nguồn quyết định khi cài; preflight chỉ tư vấn. Preflight mặc định ABI `x86_64`, API 33 (trùng AVD hiện tại);
-  nó thêm kiểm activity, chữ ký, locator mà runner không có.
+- Đã commit riêng, giữ nguyên chức năng. Thay đổi duy nhất: test dữ liệu thật skip kèm lý do khi thiếu SDK/Java,
+  và README ghi điều kiện cần.
+- Không thuộc runner; không code nào của runner import nó. `mda/apk.py` quyết định việc cài đặt, preflight chỉ tư vấn.
 
-## 14. Trước khi gỡ `evidence/`, `memory/` khỏi Git
+## 14. Tái lập từ bản clone sạch
 
-Thử trên bản sao sạch (ở `66855ba`): 8 test trong `tests_offline/` (`test_contract`,
-`test_idempotency_and_history`, `test_real_replays_baseline`) **fail** vì cần run thật trong `evidence/runs/`; cần
-đổi thành skip hoặc đóng gói fixture trước. `qa_tools`: 3 test skip khi thiếu APK/run; khi có APK mà thiếu
-`.tools\jdk`, 2 test fail vì `apksigner` không chạy được.
+- `tests_offline/fixtures/runs/`: trích đoạn đã lọc của 6 run thật; kết quả learner trên fixture trùng với run gốc.
+- Clone sạch (không `evidence/`, `memory/`, `apk/`): `tests_offline` + `hermes/tests` + `qa_tools/tests`
+  = 123 pass, 3 skip (hai test cần APK/Java, một test cần run crash-overlay), 0 fail.
+- Máy này: 126 pass.
+- Link tới `evidence/` trong tài liệu chỉ mở được trên máy có evidence.

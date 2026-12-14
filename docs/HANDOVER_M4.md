@@ -44,6 +44,13 @@ Offline: 396 tests pass (25 selection/report tests, helper tests with fixture XM
 reviewed the Claude side four rounds (shipping fields, hidden subtrees, sort duplicates, scroll seam: all fixed);
 Claude Sonnet 5.5 reviewed the Codex side (accepted; plan `personas` changed to a list for PowerShell 5.1).
 
+## Owner UAT (2026-12-14)
+- `20261214T1423318950054Z-replay` (owner): Banking `-Persona all`, 3 PASS + BANK-P01 FAIL_PRODUCT, exit 1, 0 model
+  calls. The M3 controlled `btn_login` fault was still loaded; the verified alternative `alt-ec56c418` was reused
+  successfully in all four cases: personas work with learned locators while AI is off.
+- `20261214T1432327207902Z-replay` (Lead, clean PowerShell, no fault plugin): same command, 3 PASS + BANK-P01
+  FAIL_PRODUCT, exit 1, 0 model calls, no locator reuse and no controlled-fault label. Assertions unchanged.
+
 ## Findings and limits
 - BANK-P01 reports a new UI finding: the accounts screen's add button has no accessible label. QA decides whether
   this is a defect; the assertion is not weakened.

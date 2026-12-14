@@ -2,7 +2,9 @@
 Any adapter may use it; Observer works for every adapter through the one driver.execute seam."""
 import json
 import os
+import re
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from appium.webdriver.common.appiumby import AppiumBy
@@ -19,7 +21,51 @@ MOVES = {Command.W3C_EXECUTE_SCRIPT, Command.W3C_EXECUTE_SCRIPT_ASYNC, Command.W
          MobileCommand.TERMINATE_APP, MobileCommand.BACKGROUND, MobileCommand.PRESS_KEYCODE, MobileCommand.LONG_PRESS_KEYCODE,
          MobileCommand.KEY_EVENT, MobileCommand.SHAKE, MobileCommand.LOCK, MobileCommand.UNLOCK, MobileCommand.SET_SCREEN_ORIENTATION,
          MobileCommand.SWITCH_TO_CONTEXT, Command.GET, Command.REFRESH}
-_not_met = set()  # (knowledge file, build, candidate) that already failed in this process
+_not_met = set()  # (knowledge file, build, candidate or alternative) that already failed in this process
+probing = 0  # > 0 while a learned marker is looked up: recovery must not answer for it
+
+
+@contextmanager
+def _probe():
+    global probing
+    probing += 1
+    try:
+        yield
+    finally:
+        probing -= 1
+
+
+def reject(knowledge, build_key, knowledge_id):
+    _not_met.add((str(knowledge), build_key, knowledge_id))
+
+
+_SELECTOR = (r'new\s+UiSelector\(\)(?:\s*\.\s*(?!scroll)[A-Za-z]\w*\s*'
+             r'\(\s*(?:-?\d+|true|false)?\s*\))*')  # one chain; strings and nested chains are collapsed to 0 first
+
+
+def read_only(locator):
+    """False for a locator that could act on the screen when it is looked up: -android uiautomator is code, so
+    only a chain of new UiSelector() calls passes (no UiScrollable, no scroll* method, nothing else)."""
+    if locator['using'] != '-android uiautomator':
+        return True
+    code = re.sub(r'"(?:[^"\\]|\\.)*"', '0', locator['value'].strip().removesuffix(';'))
+    inner, count = re.compile(rf'\(\s*{_SELECTOR}\s*\)'), 1
+    while count:
+        code, count = inner.subn('(0)', code)
+    return re.fullmatch(_SELECTOR, code) is not None
+
+
+def alternative(knowledge, build_key, app_id, original):
+    """Verified replacement of a locator for this exact app and build, from the file the learner wrote."""
+    if os.environ.get('MDA_HERMES', '').lower() == 'off':
+        return None
+    try:
+        return next((a for a in _build(knowledge, build_key, app_id).get('locator_alternatives', {}).values()
+                     if a['status'] == 'verified' and a['original'] == original
+                     and all(isinstance(a['replacement'][k], str) for k in ('using', 'value'))
+                     and read_only(a['replacement']) and a['id'] and a['source_run'] and (str(knowledge), build_key, a['id']) not in _not_met), None)
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        return None
 
 
 class _Found(dict):
@@ -76,7 +122,8 @@ def apply_ready_marker(found, step, knowledge, find, record):
     trace = {'candidate': found['id'], 'marker': found['marker'], 'step': step,
              'source_run': found['source_run'], 'knowledge_file': str(knowledge)}
     try:
-        find((AppiumBy.ID, found['marker']))
+        with _probe():
+            find((AppiumBy.ID, found['marker']))
     except ProductFailure:
         _trace(record, 'apply_knowledge', 'APP_CRASHED', **trace)
         raise

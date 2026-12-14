@@ -1,5 +1,9 @@
 # Progress
 
+- **M3 Optional AI through the official Hermes Agent: implemented, owner UAT pending** (2026-12-14). Emulator:
+  regression unchanged with AI off (0 calls); controlled `btn_login` fault recovered by real Hermes 0.22.2 with a
+  simulated model, then reused with 0 calls; known product failures unchanged with `-AI`. Paid OpenAI/Anthropic
+  not verified. `docs/HANDOVER_M3.md`, `docs/UAT_M3_VI.md`.
 - **M2 Hermes Learn & Improve: accepted by the owner** (2026-12-14) after UAT, with a shorter report; integrated
   through the M2 pull request. Emulator: Banking learns and reuses, stale marker rejected, baseline verdicts unchanged,
   247 offline tests. No speed or retry improvement; time is mostly UI commands. `docs/HANDOVER_M2.md`.

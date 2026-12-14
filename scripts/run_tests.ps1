@@ -7,6 +7,7 @@
 #   ... -Filter "cart or checkout"          pytest -k inside the selected suite
 #   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
 #   ... -Apk <path> [-InstallMode default|fresh|upgrade]
+#   ... -AI [-Provider openai|anthropic] [-Model <id>]
 #   ... -ShowWindow                         show the emulator window
 # Exit code: 2 any setup, infrastructure or inconclusive error (bad selection or APK, teardown, nothing executed,
 #   missing or invalid summary); else 1 product failure(s); else 0, at least one pass (skips allowed).
@@ -15,7 +16,7 @@
 #   parameter, missing value) stop it before the script starts, so they have neither.
 param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
       [string]$Suite, [string]$Case, [string]$Apk, [string]$InstallMode = 'default',
-      [switch]$ListSuites, [switch]$ListCases)
+      [switch]$ListSuites, [switch]$ListCases, [switch]$AI, [string]$Provider, [string]$Model)
 $ErrorActionPreference = 'Stop'
 # Without this a misspelt flag would be ignored and the whole default suite would run.
 if ($args.Count) {
@@ -36,6 +37,13 @@ function Invoke-Mda([string[]]$Arguments) {
 }
 
 try {
+    if (-not $AI -and ($PSBoundParameters.ContainsKey('Provider') -or $PSBoundParameters.ContainsKey('Model'))) {
+        throw '-Provider and -Model require -AI'
+    }
+    if ($PSBoundParameters.ContainsKey('Provider') -and $Provider -notin 'openai', 'anthropic') {
+        throw '-Provider must be openai or anthropic'
+    }
+    if ($PSBoundParameters.ContainsKey('Model') -and -not $Model.Trim()) { throw '-Model is empty' }
     # Inside the handler: a failing environment is a setup failure like any other.
     . "$PSScriptRoot\env.ps1"
     . "$PSScriptRoot\appium.ps1"
@@ -114,6 +122,15 @@ try {
     $env:MDA_APK_SHA256 = $installed.sha256
     $env:MDA_INSTALL_MODE = $InstallMode
     $env:MDA_SELECTION = [string]$planJson
+
+    $env:MDA_AI = $null
+    $env:MDA_AI_PROVIDER = $null
+    $env:MDA_AI_MODEL = $null
+    if ($AI) {
+        $env:MDA_AI = '1'
+        if ($Provider) { $env:MDA_AI_PROVIDER = $Provider.ToLowerInvariant() }
+        if ($Model) { $env:MDA_AI_MODEL = $Model }
+    }
 
     $appium = Start-MdaAppium $AppiumPort "$env:MDA_RUN_DIR\appium.log"
 

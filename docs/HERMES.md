@@ -33,7 +33,50 @@ Mọi app dùng chung, không cần sửa test hay adapter: `mda/knowledge.py` n
 Kiến thức nằm ở `memory\<app_id>\knowledge.json`, tách theo app và build (SHA-256 của APK). Sauce còn đường cũ: bước
 `open_product` trong `apps/saucelabs/pages.py` chờ marker đã học (tối đa 20 giây, một lần mỗi run nếu marker đã sai).
 
-Đây là chốt kiểm màn hình, chưa phải tăng tốc. Chưa có: học locator thay thế, đổi thời gian chờ.
+Đây là chốt kiểm màn hình, chưa phải tăng tốc. Chưa có: đổi thời gian chờ. Locator thay thế: xem Hermes Agent bên dưới.
+
+## Hermes Agent (M3, tùy chọn, tắt mặc định)
+
+Hai phần khác nhau, cùng tên Hermes:
+
+| Phần | Là gì | Khi nào chạy |
+|---|---|---|
+| Learner (`scripts/learn.py`, `mda/knowledge.py`) | Code của dự án, không AI | Mọi run |
+| **Hermes Agent** chính thức (NousResearch, `hermes` CLI) | Agent có model, memory, skills | Chỉ khi chạy với `-AI` và một locator bị chặn |
+
+Thứ tự khi một lệnh tìm **một** element (`find_element`) không thấy gì liên tục 5 giây, không có thao tác xen giữa:
+
+1. Locator thay thế **đã xác minh** trong `memory\<app_id>\knowledge.json` (đúng app, đúng build). Không gọi AI.
+2. Nếu chưa có và đang chạy `-AI`: gọi Hermes Agent một lần (`hermes -p mda-<app_id> -z ...`), gửi locator bị chặn,
+   tên test, vài locator vừa dùng thành công và danh sách element trên màn hình (dữ liệu UI được đánh dấu không tin
+   cậy, ô mật khẩu bị che, giá trị giống khóa bí mật bị che).
+3. Chỉ nhận một locator `id`, `accessibility id`, `xpath`, hoặc chuỗi `new UiSelector()` (không cuộn). Phải khớp đúng
+   một element. Không bấm, không chạy lệnh nào do model trả về. Element thay thế chỉ dùng để thao tác (bấm, nhập,
+   xóa, kiểm tra hiển thị) cho đến hết test; nếu test đọc chữ, thuộc tính hay đưa nó vào script thì bị từ chối như không tìm thấy, nên giá trị
+   nghiệp vụ luôn đọc từ locator gốc.
+4. Test tự làm tiếp bước của nó. Thay thế chỉ được coi là đúng khi một check nghiệp vụ sau đó đạt hoặc test PASS. Nếu test fail sau
+   một thay thế chưa được xác minh thì kết quả là `ERROR_INCONCLUSIVE`, không phải lỗi sản phẩm. Crash vẫn là
+   `FAIL_PRODUCT`. AI không bao giờ làm test PASS thay cho check.
+5. Learner lưu thay thế đã xác minh (kèm run, bước, phiên Hermes). Run sau dùng lại nó **trước khi** gọi AI, 0 model
+   call. Nếu nó không còn khớp thì ngừng dùng và quay về cách thường.
+
+Không bao giờ phục hồi: `find_elements` (số nhiều, dùng cho kiểm tra "đã biến mất"), chỉ dấu màn hình đã học, app đã
+crash, quá ngân sách (`MDA_AI_MAX_CALLS`, mặc định 3 lần gọi mỗi run), quá thời gian (`MDA_AI_TIMEOUT`, mặc định 120 giây).
+Kiểm tra "element đã biến mất" phải dùng `find_elements`.
+
+Hermes Agent chạy trong profile riêng mỗi app (`mda-<app_id>`) trong Hermes home của bộ cài (`D:\DevTools\Hermes\home`;
+nếu `HERMES_HOME` đã đặt thì dùng nó): memory, skills và session của profile đó tách khỏi profile mặc định của bạn.
+Profile chỉ bật toolset `memory` và `skills` (không có công cụ đọc file hay chạy lệnh), tắt mượn đăng nhập Claude
+Code/Codex CLI (`auth.adopt_external_logins: false`). Hermes chạy trong một thư mục tạm rỗng nên không nạp AGENTS.md hay
+ngữ cảnh của repo. `MDA_AI_TIMEOUT` áp dụng cho từng lệnh Hermes (chuẩn bị profile, gọi agent).
+
+Evidence mỗi lần gọi: `hermes-<n>.json` (prompt đã che, câu trả lời, mã thoát, trạng thái, launcher, Hermes home) và
+`hermes-<n>-usage.json` (số request model, token, model, provider, session; chỉ có khi Hermes báo được) trong thư mục
+run. Dòng `Gọi AI` của báo cáo là tổng số request model mà Hermes báo.
+
+Giới hạn: chữ hiển thị trên màn hình (trừ ô mật khẩu và giá trị trùng biến môi trường bí mật) được gửi cho model. Không
+bật `-AI` cho app hiển thị dữ liệu bí mật dạng chữ thường. Evidence thường của framework (XML, steps) vẫn ghi màn hình như
+ở M1/M2. Không ghi khóa API.
 
 ## Đo thời gian và so sánh
 

@@ -21,7 +21,7 @@ python scripts\learn.py --run <run folder> [--runs <runs root>] [--out <output r
   assertion nghiệp vụ cũ vẫn chạy nguyên. `NOT_MET` thì candidate bị ngừng dùng.
 - Đây là điều kiện chờ, không phải tăng tốc: nó bảo đảm đã sang đúng màn trước khi đọc `productTV`
   (id này có ở cả catalog lẫn màn chi tiết).
-- Banking: learner phân tích và so sánh lịch sử được; runner banking chưa đọc candidate (chỉ `mda.app` đọc).
+- Banking: learner phân tích và so sánh lịch sử được; runner banking chưa đọc candidate (chỉ `apps/saucelabs/pages.py` + `mda/knowledge.py` đọc).
 
 Test fixture (không phải bằng chứng về app):
 `.venv\Scripts\python.exe -m pytest hermes\tests --rootdir . -p no:cacheprovider`

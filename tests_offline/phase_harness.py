@@ -24,7 +24,7 @@ def fake_adb(*args, **kwargs):
             buffer.write_text('', encoding='utf-8')
             return ''
         return buffer.read_text(encoding='utf-8') if buffer.exists() else ''
-    return 'x'
+    return 'Success' if args[:3] == ('shell', 'pm', 'clear') else 'x'
 
 
 class Driver:
@@ -37,24 +37,19 @@ class Driver:
         pass
 
 
-if app == 'banking':
-    import apps.banking.runtime as runtime
-    from mda.evidence import Run
-    runtime.device = lambda serial: fake_adb
-    runtime.create_run = lambda kind, serial, adb, path=None: Run(Path(path).name, path)
-    runtime.connect = lambda serial: Driver()
-    runtime.reset = lambda adb: None
-    conftest = ROOT / 'apps' / 'banking' / 'tests' / 'conftest.py'
-else:
-    import appium.webdriver
-    import mda.app
-    import mda.session
-    mda.session.identity = lambda adb, package: {'package': package, 'version_name': '0', 'version_code': '0',
-                                                 'sha256': '0' * 64, 'build': '0 (0)'}
-    mda.app.Adb = lambda path, serial: fake_adb
-    mda.app.App.on_catalog = lambda self: None
-    appium.webdriver.Remote = lambda *a, **k: Driver()
+import mda.device  # noqa: E402
+import mda.session  # noqa: E402
+
+mda.device.emulator_adb = lambda serial: fake_adb
+mda.device.connect = lambda profile, serial: Driver()
+mda.session.identity = lambda adb, package: {'package': package, 'version_name': '0', 'version_code': '0',
+                                             'sha256': '0' * 64, 'build': '0 (0)'}
+if app == 'saucelabs':
+    import apps.saucelabs.pages
+    apps.saucelabs.pages.App.on_catalog = lambda self: None
     conftest = ROOT / 'tests' / 'conftest.py'
+else:
+    conftest = ROOT / 'apps' / app / 'tests' / 'conftest.py'
 
 spec = importlib.util.spec_from_file_location('real_conftest', conftest)
 module = importlib.util.module_from_spec(spec)

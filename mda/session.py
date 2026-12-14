@@ -1,10 +1,12 @@
-"""Run metadata shared by both pytest adapters: APK identity and selected/executed cases."""
+"""Run metadata of any app: creation, APK identity, selected/executed cases."""
 import json
 import os
+from pathlib import Path
 
 from mda.apk import installed_identity
 from mda.catalog import case_id
-from mda.config import SetupError
+from mda.config import ROOT, SetupError
+from mda.evidence import Run, new_run_id, now
 
 
 def identity(adb, package):
@@ -37,3 +39,22 @@ def selection_meta(items):
 def executed_meta(results):
     """results: summary.json rows. A skipped test was selected but not executed."""
     return {'executed_case_ids': [r['case'] for r in results if r['status'] != 'SKIPPED']}
+
+
+def memory_root():
+    return Path(os.environ.get('MDA_MEMORY') or ROOT / 'memory')
+
+
+def create_run(profile, kind, serial, adb, path=None):
+    """Run folder with the identity of the build installed on the device."""
+    run = Run(Path(path).name if path else new_run_id(kind), path)
+    run.meta(app_id=profile['app_id'], kind=kind, ai_involved=kind == 'exploratory', model_calls=0, started_at=now(),
+             finished_at=None, pytest_exit=None, package=profile['package'], build=None, apk_sha256=None,
+             device={'serial': serial})
+    run.meta(**apk_meta(identity(adb, profile['package'])), device={
+        'serial': serial,
+        'android': adb('shell', 'getprop', 'ro.build.version.release').strip(),
+        'api': adb('shell', 'getprop', 'ro.build.version.sdk').strip(),
+        'model': adb('shell', 'getprop', 'ro.product.model').strip(),
+    })
+    return run

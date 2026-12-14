@@ -92,7 +92,7 @@ def label_builds(runs):
 VOLATILE = [
     (r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)?', '<time>'),
     (r'\d\d-\d\d \d\d:\d\d:\d\d\.\d+', '<time>'),
-    (r'\d{4}/\d\d/\d\d - \d\d:\d\d(?: [AP]M)?', '<time>'),  # banking history rows
+    (r'\d{4}/\d\d/\d\d - \d\d:\d\d(?: [AP]M)?', '<time>'),  # date and time shown in list rows
     (r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', '<uuid>'),
     (r'@[0-9a-f]{5,16}\b', '@<obj>'),
     (r'\b0x[0-9a-f]+\b', '<hex>'),

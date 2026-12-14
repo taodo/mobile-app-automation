@@ -1,0 +1,127 @@
+"""pytest lifecycle shared by every app: run creation, per-test reset and driver, selection, verdicts, crashes.
+
+An app's tests/conftest.py needs only:
+
+    from mda.testing import app_hooks, app_session
+    pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_sessionfinish = app_hooks('<app_id>')
+"""
+import os
+import subprocess
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+import pytest
+from selenium.common.exceptions import WebDriverException
+
+from mda import device
+from mda import session as runs
+from mda.catalog import case_id
+from mda.config import ROOT, load
+from mda.evidence import now, record, save_summary
+from mda.verdict import ProductFailure, add_phase, classify, error_message, open_crash_window, own_crash
+
+
+def app_hooks(app_id):
+    """The four hooks of one app, in the order the docstring unpacks them."""
+    profile = load(app_id)
+
+    def pytest_configure(config):
+        config.addinivalue_line('markers', 'origin(run, steps, finding): exploratory evidence this test came from')
+        config.mda = None
+        if config.option.collectonly:
+            return  # listing tests must not touch the device or create a run folder
+        serial = os.environ.get('MDA_SERIAL', '')
+        if not serial.startswith('emulator-'):
+            raise pytest.UsageError(f'Set MDA_SERIAL to the test emulator (use scripts\\run_tests.ps1 -App {app_id}). '
+                                    'The suite clears app data, so it only runs against emulators.')
+        adb = device.emulator_adb(serial)
+        run = runs.create_run(profile, 'replay', serial, adb, os.environ.get('MDA_RUN_DIR'))
+        meta = run.read_meta()
+        config.mda = SimpleNamespace(
+            profile=profile, serial=serial, adb=adb, run=run, results={},
+            build_key=f"{meta['apk_sha256']}|{meta['build']}",
+            knowledge=runs.memory_root() / app_id / 'knowledge.json')
+
+    def pytest_collection_finish(session):
+        state = session.config.mda
+        if state:
+            state.run.meta(**runs.selection_meta(session.items))
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_makereport(item, call):
+        outcome = yield
+        _report(item, call, outcome.get_result())
+
+    def pytest_sessionfinish(session, exitstatus):
+        _finish(session.config, exitstatus)
+
+    return pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_sessionfinish
+
+
+@contextmanager
+def app_session(request):
+    """Clean app data, a new crash window and a driver for one test. Yields what an adapter needs."""
+    state, item = request.config.mda, request.node
+    device.reset(state.adb, state.profile['package'])
+    open_crash_window(state.adb)
+    item.mda_crash_window = True
+    record(state.run, 'replay', f"reset {state.profile['app_id']} app", test=item.name, actual='Success')
+    driver = device.connect(state.profile, state.serial)
+    item.mda_driver = driver
+    try:
+        yield SimpleNamespace(driver=driver, adb=state.adb, run=state.run, test=item.name, profile=state.profile,
+                              knowledge=state.knowledge, build_key=state.build_key)
+    finally:
+        item.mda_driver = None
+        driver.quit()
+
+
+def _crash_of(item):
+    """This package's crash since the current test began; '' when there is none or it cannot be read."""
+    if not getattr(item, 'mda_crash_window', False):
+        return ''
+    state = item.config.mda
+    try:
+        return own_crash(state.adb('logcat', '-d', '-b', 'crash'), state.profile['package'])
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
+def _report(item, call, report):
+    state, phase = item.config.mda, report.when
+    if not state or (phase != 'call' and report.passed):
+        return
+    status, message, crash = 'PASS', None, ''
+    if report.skipped:
+        status = 'SKIPPED'
+    elif report.failed:
+        error = call.excinfo.value
+        crash = _crash_of(item) if phase != 'teardown' else ''
+        status = classify(phase, error, ProductFailure, lambda: crash)
+        message = error_message(error)
+        if status == 'FAIL_PRODUCT' and not isinstance(error, ProductFailure):
+            message = f'App crashed during a wait: {message}'
+    marker = item.get_closest_marker('origin')
+    add_phase(state.results, {'test': item.name, 'case': case_id(item), 'origin': marker.kwargs if marker else None},
+              phase, status, message)
+    if crash:
+        (state.run.dir / f'crash-{item.name}.log').write_text(crash, encoding='utf-8')
+    evidence = {}
+    driver = getattr(item, 'mda_driver', None)
+    if report.failed and driver:
+        try:
+            evidence['png'] = driver.get_screenshot_as_png()
+            evidence['xml'] = driver.page_source
+        except WebDriverException:
+            pass
+    action = 'teardown_error' if phase == 'teardown' else 'test_end'
+    record(state.run, 'replay', action, result=status, test=item.name, label=f'{item.name}-{action}',
+           actual=message, message=message, **evidence)
+
+
+def _finish(config, exitstatus):
+    state = getattr(config, 'mda', None)
+    if state:
+        results = list(state.results.values())
+        state.run.meta(finished_at=now(), pytest_exit=int(exitstatus), **runs.executed_meta(results))
+        save_summary(state.run, results)

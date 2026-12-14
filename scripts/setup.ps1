@@ -21,10 +21,14 @@ if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) { python -m venv "$Root\.
 & "$Root\.venv\Scripts\python.exe" -m pip install -q -r "$Root\requirements.txt"
 if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
 
-$apk = "$Root\apk\mda-2.2.0-25.apk"
-if (-not (Test-Path $apk)) {
-    New-Item -ItemType Directory -Force (Split-Path $apk) | Out-Null
-    Invoke-WebRequest 'https://github.com/saucelabs/my-demo-app-android/releases/download/2.2.0/mda-2.2.0-25.apk' -OutFile $apk -UseBasicParsing
+# Reference APKs: every app profile that names a download. Other apps place their APK where app.json says.
+foreach ($file in Get-ChildItem "$Root\apps\*\app.json") {
+    $config = Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json
+    $apk = Join-Path $Root $config.apk
+    if ($config.apk_url -and -not (Test-Path $apk)) {
+        New-Item -ItemType Directory -Force (Split-Path $apk) | Out-Null
+        Invoke-WebRequest $config.apk_url -OutFile $apk -UseBasicParsing
+    }
 }
 
 if (-not (Test-Path "$env:ANDROID_AVD_HOME\mda_api33.ini")) {

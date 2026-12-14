@@ -11,11 +11,8 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 from apps.banking.runtime import PACKAGE, record
-from mda.verdict import check_fields
-
-
-class ProductFailure(AssertionError):
-    """A mismatch on an identified banking screen."""
+from mda.screen import Screen
+from mda.verdict import ProductFailure  # noqa: F401  (raised by check; tests import it from here)
 
 
 @dataclass(frozen=True)
@@ -41,26 +38,9 @@ def label(value):
     return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().text("{value}")'
 
 
-class BankingScreen:
+class BankingScreen(Screen):
     def __init__(self, driver, run, test, *, phase="replay"):
-        self.phase = phase
-        self.driver, self.run, self.test = driver, run, test
-        self.wait = WebDriverWait(driver, 12)
-
-    def get(self, name):
-        return self.wait.until(ec.visibility_of_element_located(rid(name)))
-
-    def tap(self, locator):
-        self.wait.until(ec.element_to_be_clickable(locator)).click()
-        record(self.run, self.phase, "tap", test=self.test, locator=f"{locator[0]}={locator[1]}")
-
-    def fill(self, name, value):
-        element = self.get(name)
-        element.click()
-        element.clear()
-        element.send_keys(value)
-        record(self.run, self.phase, "enter", test=self.test, locator=rid(name)[1],
-               actual="<demo password>" if "password" in name else value)
+        super().__init__(driver, run, test, PACKAGE, phase=phase)
 
     def hide_keyboard(self):
         if self.driver.is_keyboard_shown():
@@ -69,14 +49,6 @@ class BankingScreen:
             except InvalidElementStateException:
                 if self.driver.is_keyboard_shown():
                     raise
-
-    def check(self, name, actual, expected, locator=None):
-        equal = actual == expected
-        record(self.run, self.phase, **check_fields(name, equal, expected, actual),
-               test=self.test, locator=locator, label=name,
-               png=self.driver.get_screenshot_as_png(), xml=self.driver.page_source)
-        if not equal:
-            raise ProductFailure(f"{name}: expected {expected!r}, observed {actual!r}")
 
     def profile(self):
         self.check("reset returns to unfilled login", self.get("edt_username").text,

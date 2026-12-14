@@ -1,6 +1,6 @@
 """Suite and case selection. Collects with pytest only: no device, no Appium, no run folder.
 
-    python -m mda.catalog --app=banking [--suite=ID|all] [--case=ID] [--filter=EXPR] [--list-suites|--list-cases]
+    python -m mda.catalog --app=<app_id> [--suite=ID|all] [--case=ID] [--filter=EXPR] [--list-suites|--list-cases]
 
 Without a list flag it prints the run plan as JSON. Exit code 2 on any selection problem.
 """

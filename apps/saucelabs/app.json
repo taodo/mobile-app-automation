@@ -4,6 +4,7 @@
   "activity": "com.saucelabs.mydemoapp.android.view.activities.SplashActivity",
   "apk": "apk/mda-2.2.0-25.apk",
   "apk_sha256": "318ef64bdcaff18e576d962ab1f557e0a2683b9b5210a6bb6b25cb0caeef62b4",
+  "apk_url": "https://github.com/saucelabs/my-demo-app-android/releases/download/2.2.0/mda-2.2.0-25.apk",
   "appium_port": 4733,
   "tests": "tests",
   "default_suite": "purchase",

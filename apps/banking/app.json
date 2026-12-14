@@ -5,6 +5,7 @@
   "apk": "apk/banking/bank-app-demo-1.0-1.apk",
   "apk_sha256": "daee0c5c73497a919c995d89975b249d7a6275ec6edc7f9d0027e12110afe89d",
   "appium_port": 4741,
+  "upgrade_apk": "apk/banking/bank-app-demo-1.1-2.apk",
   "tests": "apps/banking/tests",
   "default_suite": "transfer",
   "suites": {

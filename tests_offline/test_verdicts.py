@@ -21,7 +21,7 @@ learn = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(learn)
 
 PACKAGES = {'banking': ('com.example.mikebanks.bankscorpfinancial', 'bank', 'apps.banking.screens'),
-            'saucelabs': ('com.saucelabs.mydemoapp.android', 'app', 'mda.app')}
+            'saucelabs': ('com.saucelabs.mydemoapp.android', 'app', 'apps.saucelabs.pages')}
 
 
 def crash_text(package):

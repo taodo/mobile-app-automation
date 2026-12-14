@@ -5,6 +5,10 @@ from selenium.common.exceptions import NoSuchElementException, StaleElementRefer
 WAIT_ERRORS = (TimeoutException, NoSuchElementException, StaleElementReferenceException)
 
 
+class ProductFailure(AssertionError):
+    """A business expectation was not met by the app (not a locator or setup problem)."""
+
+
 def check_fields(name, ok, expected, actual):
     """Step row of one business check; the learner takes the failure identity from it."""
     return {'action': 'check', 'check': name, 'result': 'PASS' if ok else 'FAIL', 'expected': expected,

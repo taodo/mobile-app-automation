@@ -1,6 +1,6 @@
 """Interactive driver for exploratory sessions: one command = one action + observation.
 
-  explore.py start <serial>          new session + new run
+  explore.py start <serial> [app]    new session + new run (default app: saucelabs)
   explore.py snap <label>
   explore.py tap <locator> <label> [index]
   explore.py type <locator> <text> <label>
@@ -16,6 +16,7 @@ Locators: id=<resource-id suffix>  aid=<content-desc>  text=<exact text>  xpath=
 """
 import base64
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -24,11 +25,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mda.apk import Adb, installed_identity  # noqa: E402
-from mda.evidence import ACTIVITY, PACKAGE, ROOT, Run, new_run_id, now  # noqa: E402
+from mda.config import load  # noqa: E402
+from mda.evidence import ROOT, Run, new_run_id, now  # noqa: E402
 
-SERVER = 'http://127.0.0.1:4723'
+SERVER = os.environ.get('MDA_APPIUM', 'http://127.0.0.1:4723')
 STATE = ROOT / '.cache' / 'explore_session.json'
 ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'
+DEFAULT_APP = 'saucelabs'
+PACKAGE = None  # set from the app profile of this session
 
 
 def call(method, path, body=None):
@@ -94,27 +98,31 @@ def observe(state, action, label, locator=None, args=None, error=None):
 
 
 def main(argv):
+    global PACKAGE
     cmd, args = argv[0], argv[1:]
     if cmd == 'start':
         serial = args[0]
+        profile = load(args[1] if len(args) > 1 else DEFAULT_APP)
+        PACKAGE = profile['package']
         caps = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'appium:udid': serial,
-                'appium:appPackage': PACKAGE, 'appium:appActivity': ACTIVITY, 'appium:appWaitActivity': '*',
+                'appium:appPackage': PACKAGE, 'appium:appActivity': profile['activity'], 'appium:appWaitActivity': '*',
                 'appium:noReset': True, 'appium:newCommandTimeout': 3600, 'appium:disableWindowAnimation': True}
         value = call('POST', '/session', {'capabilities': {'alwaysMatch': caps}})
         run_id = new_run_id('exploratory')
         found = installed_identity(Adb(serial), PACKAGE)  # whatever is installed, not the pinned default
-        state = {'session': value['sessionId'], 'run_id': run_id}
+        state = {'session': value['sessionId'], 'run_id': run_id, 'app': profile['app_id']}
         STATE.parent.mkdir(exist_ok=True)
         STATE.write_text(json.dumps(state))
         c = value['capabilities']
         Run(run_id).meta(kind='exploratory', ai_involved=True, started_at=now(), apk_sha256=found['sha256'],
-                         package=PACKAGE, build=found['build'], app_id='saucelabs',
+                         package=PACKAGE, build=found['build'], app_id=profile['app_id'],
                          device={k: c.get(k) for k in ('deviceUDID', 'deviceModel', 'platformVersion',
                                                        'deviceApiLevel', 'deviceScreenSize', 'deviceScreenDensity')})
         print('run', run_id)
         observe(state, 'start', 'launch')
         return
     state = json.loads(STATE.read_text())
+    PACKAGE = load(state.get('app', DEFAULT_APP))['package']
     base = '/session/' + state['session']
     if cmd == 'snap':
         observe(state, 'snap', args[0])

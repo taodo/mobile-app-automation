@@ -1,112 +1,12 @@
-import os
-import subprocess
-import sys
-from pathlib import Path
-
+"""Banking adapter wiring; the lifecycle is shared (mda/testing.py)."""
 import pytest
-from selenium.common.exceptions import WebDriverException
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from mda.testing import app_hooks, app_session
 
-from apps.banking.runtime import (  # noqa: E402
-    PACKAGE, connect, create_run, device, record, reset, save_summary,
-)
-from apps.banking.screens import ProductFailure  # noqa: E402
-from mda.catalog import case_id  # noqa: E402
-from mda.evidence import now  # noqa: E402
-from mda.session import executed_meta, selection_meta  # noqa: E402
-from mda.verdict import add_phase, classify, error_message, open_crash_window, own_crash  # noqa: E402
-
-
-def pytest_configure(config):
-    config.addinivalue_line("markers", "origin(run, steps, finding): exploratory evidence")
-    if config.option.collectonly:
-        return  # listing tests must not touch the device or create a run folder
-    config.banking_serial = os.environ.get("MDA_SERIAL", "")
-    if not config.banking_serial.startswith("emulator-"):
-        raise pytest.UsageError('Set MDA_SERIAL via scripts/run_tests.ps1 -App banking.')
-    if not os.environ.get("MDA_APPIUM"):
-        raise pytest.UsageError('Set MDA_APPIUM via scripts/run_tests.ps1 -App banking.')
-    config.banking_adb = device(config.banking_serial)
-    config.banking_run = create_run("replay", config.banking_serial, config.banking_adb,
-                                    os.environ.get("MDA_RUN_DIR"))
-    config.banking_results = {}
-
-
-def pytest_collection_finish(session):
-    run = getattr(session.config, "banking_run", None)
-    if run is not None:
-        run.meta(**selection_meta(session.items))
+pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_sessionfinish = app_hooks('banking')
 
 
 @pytest.fixture
 def bank(request):
-    config = request.config
-    adb, run = config.banking_adb, config.banking_run
-    open_crash_window(adb)
-    request.node.banking_crash_window = True
-    reset(adb)
-    record(run, "replay", "reset banking app", test=request.node.name, actual="Success")
-    driver = connect(config.banking_serial)
-    request.node.banking_driver = driver
-    try:
-        yield driver
-    finally:
-        driver.quit()
-        request.node.banking_driver = None
-
-
-def crash_of(item):
-    """This package's crash since the current test began; '' when there is none or it cannot be read."""
-    if not getattr(item, "banking_crash_window", False):
-        return ""
-    try:
-        return own_crash(item.config.banking_adb("logcat", "-d", "-b", "crash"), PACKAGE)
-    except (OSError, subprocess.SubprocessError):
-        return ""
-
-
-@pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    outcome = yield
-    report = outcome.get_result()
-    if report.when != "call" and report.passed:
-        return
-    config = item.config
-    status, message, crash = "PASS", None, ""
-    if report.skipped:
-        status = "SKIPPED"
-    elif report.failed:
-        error = call.excinfo.value
-        crash = crash_of(item) if report.when != "teardown" else ""
-        status = classify(report.when, error, ProductFailure, lambda: crash)
-        message = error_message(error)
-        if status == "FAIL_PRODUCT" and not isinstance(error, ProductFailure):
-            message = f"App crashed during a wait: {message}"
-    run = config.banking_run
-    marker = item.get_closest_marker("origin")
-    add_phase(config.banking_results,
-              {"test": item.name, "case": case_id(item), "origin": marker.kwargs if marker else None},
-              report.when, status, message)
-    evidence = {}
-    if report.failed:
-        if crash:
-            (run.dir / f"crash-{item.name}.log").write_text(crash, encoding="utf-8")
-        driver = getattr(item, "banking_driver", None)
-        if driver:
-            try:
-                evidence["png"] = driver.get_screenshot_as_png()
-                evidence["xml"] = driver.page_source
-            except WebDriverException:
-                pass
-    record(run, "replay", f"{item.name} {report.when}", test=item.name, result=status,
-           actual=message, **evidence)
-
-
-def pytest_sessionfinish(session, exitstatus):
-    run = getattr(session.config, "banking_run", None)
-    if run is not None:
-        results = list(session.config.banking_results.values())
-        run.meta(finished_at=now(), pytest_exit=int(exitstatus), **executed_meta(results))
-        save_summary(run, results)
-
+    with app_session(request) as session:
+        yield session.driver

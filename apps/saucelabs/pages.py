@@ -2,7 +2,6 @@
 run 20261213T130635805971Z-exploratory. No AI or network fallback: an unknown screen fails the test.
 """
 import json
-import subprocess
 import time
 import xml.etree.ElementTree as ET
 from decimal import Decimal
@@ -13,40 +12,18 @@ from selenium.common.exceptions import (NoSuchElementException, StaleElementRefe
                                         TimeoutException, WebDriverException)
 from selenium.webdriver.support.ui import WebDriverWait
 
-from mda.evidence import PACKAGE
-from mda.verdict import check_fields, own_crash
+from mda import knowledge as hermes
+from mda.config import load
+from mda.verdict import ProductFailure, check_fields, own_crash
 
-FOREGROUND = 4
+APP = load('saucelabs')
+PACKAGE = APP['package']
+
 TRANSIENT = (NoSuchElementException, StaleElementReferenceException)
-
-
-class ProductFailure(AssertionError):
-    """A business expectation was not met by the app (not a locator or setup problem)."""
 
 
 def money(text):
     return Decimal(text.replace('$', '').strip())
-
-
-def ready_candidate(knowledge, build_key, step):
-    """Screen-ready candidate for this exact app build and step, from the file the learner wrote."""
-    if not knowledge or not Path(knowledge).exists():
-        return None
-    data = json.loads(Path(knowledge).read_text(encoding='utf-8'))
-    if data.get('app_id') != 'saucelabs':
-        return None
-    candidates = data.get('builds', {}).get(build_key, {}).get('candidates', {})
-    return next((c for c in candidates.values()
-                 if c['type'] == 'screen_ready' and c['step'] == step and c['status'] != 'ineffective'), None)
-
-
-class Adb:
-    def __init__(self, path, serial):
-        self.base = [path, '-s', serial]
-
-    def __call__(self, *args):
-        return subprocess.run([*self.base, *args], capture_output=True, text=True, encoding='utf-8',
-                              errors='replace', check=True, timeout=120).stdout
 
 
 class App:
@@ -71,7 +48,7 @@ class App:
 
     def crash_log(self):
         log = self.adb('logcat', '-b', 'crash', '-d')
-        return log if own_crash(log, PACKAGE) else ''
+        return own_crash(log, PACKAGE)
 
     def fail_if_crashed(self, doing):
         log = self.crash_log()
@@ -172,23 +149,8 @@ class App:
                         before=before, after=xml, product=name)
 
     def apply_ready_marker(self, step):
-        """Wait for the learned marker, verify it, and leave a trace. Without a marker nothing changes."""
-        found = ready_candidate(self.knowledge, self.build_key, step)
-        if not found:
-            return
-        trace = {'candidate': found['id'], 'marker': found['marker'], 'step': step,
-                 'source_run': found['source_run'], 'knowledge_file': str(self.knowledge)}
-        locator = (AppiumBy.ID, found['marker'])
-        try:
-            self.find(locator)
-        except ProductFailure:
-            self.record('apply_knowledge', 'APP_CRASHED', **trace)
-            raise
-        except TimeoutException:
-            # candidate did not work: say so and carry on with the ordinary check, which still decides
-            self.record('apply_knowledge', 'NOT_MET', **trace)
-            return
-        self.record('apply_knowledge', 'PASS', **trace)
+        found = hermes.ready_candidate(self.knowledge, self.build_key, step, APP['app_id'])
+        hermes.apply_ready_marker(found, step, self.knowledge, self.find, self.record)
 
     def add_to_cart(self, name, quantity, unit_price, badge_after):
         self.open_product(name)

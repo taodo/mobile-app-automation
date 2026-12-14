@@ -8,13 +8,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from mda.config import load
-
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / 'evidence' / 'runs'
-_SAUCE = load('saucelabs')
-PACKAGE = _SAUCE['package']
-ACTIVITY = _SAUCE['activity']
 
 
 def now():
@@ -60,3 +55,18 @@ class Run:
         with (self.dir / 'steps.jsonl').open('a', encoding='utf-8') as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + '\n')
         return row
+
+
+def record(run, phase, action, *, result="DONE", test=None, locator=None,
+           check=None, expected=None, actual=None, png=None, xml=None, label=None, **extra):
+    """One step with its optional screenshot and hierarchy. Returns the step number."""
+    seq = run.next_seq()
+    evidence = run.capture(seq, label or action, png, xml)
+    run.step(seq=seq, phase=phase, action=action, result=result, test=test,
+             locator=locator, check=check, expected=expected, actual=actual,
+             evidence=evidence, **extra)
+    return seq
+
+
+def save_summary(run, results):
+    (run.dir / "summary.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")

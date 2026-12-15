@@ -63,3 +63,83 @@ def test_cli_setup_failures_exit_2(tmp_path, capsys):
     missing = tmp_path / 'missing.txt'
     assert onboard.main(['prepare', '--app', 'no-such-app', '--data', str(missing)]) == 2
     assert 'SETUP FAILED' in capsys.readouterr().err
+
+
+# Outcome reporting: only proposals lead to "approve"; failures print the reason and the retry command.
+RUN = '20261215T010203123456Z-exploratory'
+
+
+def _found(root, **fields):
+    run = root / 'evidence' / 'runs' / RUN
+    run.mkdir(parents=True)
+    doc = {'app_id': 'fixture', 'build': '1.0 (1)', 'status': 'stopped', 'stop_reason': 'step limit',
+           'steps': [{'seq': 2, 'step': 'tap text=Open', 'result': 'DONE'}], 'proposals': [],
+           'explored': '1 actions done; stopped: step limit',
+           'usage': {'agent_invocations': 3, 'api_calls': 2, 'calls_unknown': 1}, **fields}
+    path = run / 'discovery.json'
+    path.write_text(json.dumps(doc), encoding='utf-8')
+    return path
+
+
+def test_failed_drafting_prints_reason_and_retry_never_approval(tmp_path, capsys):
+    _profile(tmp_path)
+    path = _found(tmp_path, proposal_error='Hermes exited with code 255')
+    assert onboard.report('fixture', path, 'openai', 'gpt-x', root=tmp_path) == 2
+    out = capsys.readouterr().out
+    assert 'Case drafting failed: Hermes exited with code 255' in out
+    assert f'-App fixture -FromRun {RUN} -AI -Provider openai -Model gpt-x' in out
+    assert 'approved' not in out
+    assert not (tmp_path / 'apps' / 'fixture' / 'review.md').exists()
+
+
+def test_no_flows_and_unavailable_are_told_apart(tmp_path, capsys):
+    _profile(tmp_path)
+    path = _found(tmp_path)
+    assert onboard.report('fixture', path, root=tmp_path) == 0
+    assert 'No eligible flows' in capsys.readouterr().out
+    path.write_text(json.dumps({'status': 'stopped', 'stop_reason': 'Hermes unavailable: Hermes credentials unavailable',
+                                'steps': [], 'proposals': [], 'usage': {'agent_invocations': 1, 'api_calls': None}}),
+                    encoding='utf-8')
+    assert onboard.report('fixture', path, root=tmp_path) == 2
+    out = capsys.readouterr().out
+    assert 'Nothing was explored' in out and 'approved' not in out
+
+
+def test_hermes_unavailable_after_actions_keeps_them_and_exits_2(tmp_path, capsys):
+    _profile(tmp_path)
+    path = _found(tmp_path, stop_reason='Hermes unavailable: Hermes credentials unavailable')
+    assert onboard.report('fixture', path, root=tmp_path) == 2
+    out = capsys.readouterr().out
+    assert 'Hermes stopped the exploration' in out and f'-FromRun {RUN} -AI' in out
+    assert 'No eligible flows' not in out and 'approved' not in out
+
+
+def test_retry_command_quotes_values_powershell_would_split():
+    assert onboard.retry_command('fixture', RUN, 'openai', 'my model') == (
+        f".\\scripts\\onboard.ps1 -App fixture -FromRun {RUN} -AI -Provider openai -Model 'my model'")
+
+
+def test_proposals_from_a_partial_exploration_are_merged(tmp_path, capsys):
+    _profile(tmp_path)
+    path = _found(tmp_path, proposals=[{'title': 'Open it', 'goal': 'g', 'steps': [2], 'expects': [],
+                                        'questions': []}])
+    assert onboard.report('fixture', path, root=tmp_path) == 0
+    out = capsys.readouterr().out
+    assert 'stopped early (step limit)' in out and 'FIXTURE-001' in out and 'status: approved' in out
+
+
+@pytest.mark.parametrize('usage, words', [
+    ({'agent_invocations': 22, 'api_calls': 21, 'calls_unknown': 1, 'total_tokens': 900},
+     '22 invocation(s), 21 confirmed model request(s), 1 invocation(s) with unknown usage, 900 tokens counted'),
+    ({'agent_invocations': 2, 'api_calls': 2, 'calls_unknown': 0}, '2 invocation(s), model requests: 2'),
+    ({'agent_invocations': 22, 'api_calls': None}, 'model requests: unknown'),  # file from before this fix
+    ({'agent_invocations': 1, 'api_calls': 0, 'calls_unknown': 1}, 'model requests: unknown'),
+])
+def test_usage_line_never_presents_a_partial_count_as_total(usage, words):
+    assert words in onboard.usage_line(usage)
+
+
+def test_retry_refuses_a_value_that_is_not_a_run_id(tmp_path):
+    _profile(tmp_path)
+    with pytest.raises(SetupError, match='Not a run ID'):
+        onboard.retry('fixture', '..\\..\\secrets', root=tmp_path)

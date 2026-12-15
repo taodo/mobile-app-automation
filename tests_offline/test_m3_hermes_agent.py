@@ -239,6 +239,7 @@ def test_launcher_preference_order(fake_launcher, tmp_path, monkeypatch):
     assert hermes_agent.launcher_path() == paths["hermes.exe"].resolve()
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows batch fallback")
 def test_large_screen_fills_the_actual_batch_command_budget(fake_launcher, tmp_path, monkeypatch):
     commands = []
     invoke = hermes_agent._invoke

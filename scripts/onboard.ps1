@@ -3,11 +3,15 @@
 #   ... -App myapp -Apk D:\apks\my.apk                  new profile + review file (no AI, nothing discovered)
 #   ... -App myapp -Charter "..." [-Rules r.txt] [-Data d.txt] -AI [-Provider openai|anthropic] [-Model <id>]
 #                                                       AI discovery on the emulator; proposals go to the review file
+#   ... -App myapp -FromRun <run-id> -AI [-Provider ..] [-Model ..]
+#                                                       draft cases again from an earlier discovery (no emulator,
+#                                                       one model request; without -AI only drafts already made)
 #   ... -App myapp -Export                              approved cases -> apps\myapp\tests (no emulator)
 # Then: scripts\run_tests.ps1 -App myapp -Case <ID>      replay with AI off.
-# Exit code: 0 done (a discovery that stopped early still keeps its evidence), 2 setup or infrastructure error.
+# Exit code: 0 done (a discovery that stopped early still keeps its evidence), 2 setup or infrastructure error,
+#            or case drafting failed / Hermes unavailable (the output prints the retry command).
 param([string]$App, [string]$Apk, [string]$Charter, [string[]]$Rules, [string]$Data, [switch]$AI,
-      [string]$Provider, [string]$Model, [switch]$Export, [switch]$ShowWindow, [string]$AppiumPort)
+      [string]$Provider, [string]$Model, [string]$FromRun, [switch]$Export, [switch]$ShowWindow, [string]$AppiumPort)
 $ErrorActionPreference = 'Stop'
 if ($args.Count) {
     Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red
@@ -16,9 +20,11 @@ if ($args.Count) {
 $appium = $null
 $code = 2
 
-function Invoke-Mda([string[]]$Arguments) {
+function Invoke-Mda([string[]]$Arguments, [switch]$Outcome) {
+    # -Outcome: the Python side printed what happened and why; return its exit code instead of throwing.
     $ErrorActionPreference = 'Continue'
     & $python -m @Arguments | ForEach-Object { Write-Host $_ }
+    if ($Outcome) { return $LASTEXITCODE }
     if ($LASTEXITCODE -ne 0) { throw "$($Arguments[0]) stopped (see above)" }
 }
 
@@ -37,7 +43,12 @@ try {
     if ($PSBoundParameters.ContainsKey('Provider') -and $Provider -notin 'openai', 'anthropic') {
         throw '-Provider must be openai or anthropic'
     }
-    if ($AI -and -not ($Charter -and $Charter.Trim())) { throw '-AI needs -Charter "<what to explore>"' }
+    if ($PSBoundParameters.ContainsKey('FromRun')) {
+        if (-not $FromRun.Trim()) { throw '-FromRun is empty: give the run ID printed by the discovery' }
+        if ($Apk -or $Charter -or $Rules -or $Data -or $Export) {
+            throw '-FromRun only takes -App, -AI, -Provider and -Model: the run already holds charter, rules and steps'
+        }
+    } elseif ($AI -and -not ($Charter -and $Charter.Trim())) { throw '-AI needs -Charter "<what to explore>"' }
     if ($Export -and ($AI -or $Apk -or $Charter -or $Rules -or $Data)) {
         throw '-Export only takes -App: run discovery and export as two commands'
     }
@@ -47,8 +58,15 @@ try {
     $env:PYTHONPATH = $Root
     if (-not (Test-Path $python)) { throw "Missing $python. Run scripts\setup.ps1 first." }
 
+    $outcome = 0
     if ($Export) {
         Invoke-Mda @('mda.onboard', 'export', "--app=$App")
+    } elseif ($FromRun) {
+        $retry = @('mda.onboard', 'retry', "--app=$App", "--run=$($FromRun.Trim())")
+        if ($Provider) { $retry += "--provider=$($Provider.ToLowerInvariant())" }
+        if ($Model) { $retry += "--model=$Model" }
+        if ($AI) { $retry += '--ai' }
+        $outcome = Invoke-Mda $retry -Outcome
     } else {
 
     # Everything that can be rejected is checked before the emulator starts.
@@ -82,10 +100,10 @@ try {
     $discover = @('mda.onboard', 'discover', "--app=$App", "--charter=$Charter")
     if ($Provider) { $discover += "--provider=$($Provider.ToLowerInvariant())" }
     if ($Model) { $discover += "--model=$Model" }
-    Invoke-Mda $discover
+    $outcome = Invoke-Mda $discover -Outcome
     }
     }
-    $code = 0
+    $code = $outcome
 }
 catch {
     Write-Host "SETUP FAILED: $($_.Exception.Message)" -ForegroundColor Red

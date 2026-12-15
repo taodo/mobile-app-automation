@@ -1,4 +1,6 @@
 """Ask an isolated Hermes Agent profile: a locator proposal, the next discovery action, or test case drafts."""
+import ctypes
+from ctypes import wintypes
 import itertools
 import json
 import math
@@ -12,6 +14,12 @@ import tempfile
 from xml.etree import ElementTree
 
 _COMMAND_LIMIT = 7500
+# cmd.exe rejects a batch line that passes 16,383 characters once %* is expanded.
+_BATCH_LINE_LIMIT = 16383
+_BATCH_MARGIN = 256
+# CreateProcess accepts 32,767 characters.
+_DIRECT_LIMIT = 32000
+_RUNTIME_PLACEHOLDER = "mda-runtime-args"
 DEFAULT_LAUNCHER = Path(r"D:\DevTools\Hermes\home\bin\hermes.cmd")
 _PROVIDERS = {"openai": "openai-api", "anthropic": "anthropic"}
 _STRATEGIES = {"id", "accessibility id", "-android uiautomator", "xpath"}
@@ -147,14 +155,53 @@ def _command_length(command):
     return len(command.encode("utf-16-le", errors="surrogatepass")) // 2
 
 
-def _invoke(launcher, args, cwd, timeout, prompt="", *, env):
-    command = [str(launcher), *args]
-    if os.name == "nt" and launcher.suffix.lower() in {".cmd", ".bat"}:
-        if any(char in str(launcher) for char in '%"\r\n'):
+def _batch_limit(launcher):
+    """The outer command budget that keeps the launcher's own longest line runnable."""
+    lines = launcher.read_bytes().decode("utf-8", "replace").splitlines()
+    return min(_COMMAND_LIMIT, _BATCH_LINE_LIMIT - max(map(len, lines), default=0) - _BATCH_MARGIN)
+
+
+def _command(target, args):
+    """The process command, its length and its limit. target: a launcher file or a resolved command tuple."""
+    if isinstance(target, tuple):
+        command = [*target, *args]
+    elif os.name == "nt" and target.suffix.lower() in {".cmd", ".bat"}:
+        if any(char in str(target) for char in '%"\r\n'):
             raise OSError("Unsupported Hermes batch launcher path")
-        command = _batch_command(launcher, args)
-        if _command_length(command) > _COMMAND_LIMIT:
-            raise OSError("Hermes batch command exceeds its length limit")
+        command = _batch_command(target, args)
+        return command, _command_length(command), _batch_limit(target)
+    else:
+        command = [str(target), *args]
+    return command, _command_length(subprocess.list2cmdline(command)), _DIRECT_LIMIT
+
+
+def _job(process):
+    """Put a Windows process and its later children in a job; return the calls that end and release it.
+
+    taskkill /T cannot find the children of a parent that has already exited, and one that holds the
+    output pipes would keep the call blocked past its timeout.
+    """
+    if os.name != "nt":
+        return None
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+    kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel32.CreateJobObjectW(None, None)
+    if not handle:
+        return None
+    if not kernel32.AssignProcessToJobObject(handle, int(process._handle)):
+        kernel32.CloseHandle(handle)
+        return None
+    return (lambda: kernel32.TerminateJobObject(handle, 1)), (lambda: kernel32.CloseHandle(handle))
+
+
+def _invoke(launcher, args, cwd, timeout, prompt="", *, env):
+    command, length, limit = _command(launcher, args)
+    if length > limit:
+        raise OSError("Hermes command exceeds its length limit")
     # A file keeps the timeout effective when the launcher does not drain stdin.
     with tempfile.TemporaryFile(mode="w+b") as input_file:
         input_file.write(prompt.encode("utf-8"))
@@ -163,10 +210,13 @@ def _invoke(launcher, args, cwd, timeout, prompt="", *, env):
                               stderr=subprocess.PIPE, encoding="utf-8", errors="replace",
                               start_new_session=os.name != "nt",
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
+            job = _job(process)
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
             except subprocess.TimeoutExpired:
-                if os.name == "nt":
+                if job:
+                    job[0]()
+                elif os.name == "nt":
                     try:
                         taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
                         subprocess.run([taskkill, "/PID", str(process.pid), "/T", "/F"],
@@ -181,7 +231,33 @@ def _invoke(launcher, args, cwd, timeout, prompt="", *, env):
                     except ProcessLookupError:
                         pass
                 raise
+            finally:
+                if job:
+                    job[1]()
     return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+
+def _runtime_target(launcher, cwd, timeout, env):
+    """The command a batch launcher publishes, run without cmd.exe; else the launcher itself."""
+    if os.name != "nt" or launcher.suffix.lower() not in {".cmd", ".bat"}:
+        return launcher
+    try:
+        call = _invoke(launcher, ("--print-runtime-command", "--", _RUNTIME_PLACEHOLDER), cwd, timeout, env=env)
+        command = json.loads(call.stdout) if call.returncode == 0 else None
+    except (OSError, ValueError, RecursionError, subprocess.TimeoutExpired):
+        return launcher
+    if (isinstance(command, list) and len(command) > 1 and all(isinstance(part, str) for part in command)
+            and command[-1] == _RUNTIME_PLACEHOLDER and Path(command[0]).is_absolute()
+            and Path(command[0]).suffix.lower() not in {".cmd", ".bat"} and Path(command[0]).is_file()):
+        return tuple(command[:-1])
+    return launcher
+
+
+def _failure(exit_code, stderr, hide):
+    """A short diagnostic of a failed invocation: the exit code and the last stderr line."""
+    lines = [line.strip() for line in hide(stderr).splitlines() if line.strip()]
+    reason = f"Hermes exited with code {exit_code}"
+    return (f"{reason}: {lines[-1]}" if lines else reason)[:200]
 
 
 def _configure(launcher, profile, cwd, timeout, env):
@@ -267,6 +343,9 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
         run_dir.mkdir(parents=True, exist_ok=True)
         for index in itertools.count(1):
             path = run_dir / f"hermes-{index}.json"
+            usage_name = f"hermes-{index}-usage.json"
+            if (run_dir / usage_name).exists():
+                continue
             try:
                 evidence = path.open("x", encoding="utf-8")
                 break
@@ -304,10 +383,11 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
             cwd = workspace / "work"
             cwd.mkdir()
             result["reason"] = "Hermes profile setup failed"
-            if not _configure(launcher, profile, cwd, timeout, env):
+            target = _runtime_target(launcher, cwd, timeout, env)
+            if not _configure(target, profile, cwd, timeout, env):
                 return result
             if provider and not model and not env.get("HERMES_INFERENCE_MODEL"):
-                configured = _invoke(launcher, ("-p", profile, "config", "get", "model.default", "--json"),
+                configured = _invoke(target, ("-p", profile, "config", "get", "model.default", "--json"),
                                      cwd, timeout, env=env)
                 try:
                     default_model = json.loads(configured.stdout) if configured.returncode == 0 else None
@@ -320,7 +400,6 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                     return result
                 model = default_model
 
-            usage_name = f"hermes-{index}-usage.json"
             usage_path = cwd / usage_name
             # Installed -z passes its argument directly to the agent without consuming stdin.
             args = ["-p", profile, "-z", "", "--toolsets", "memory,skills", "--usage-file", usage_name]
@@ -330,8 +409,8 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                 args.extend(("--model", model))
 
             def fits(candidate):
-                command = _batch_command(launcher, [*args[:3], candidate, *args[4:]])
-                return _command_length(command) <= _COMMAND_LIMIT
+                _, length, limit = _command(target, [*args[:3], candidate, *args[4:]])
+                return length <= limit
 
             if not fits(prompt):
                 result["reason"] = "Hermes prompt and options exceed the command length limit"
@@ -341,7 +420,7 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
             result.update(status="failed", reason="Hermes invocation failed")
             diagnostic = ""
             try:
-                call = _invoke(launcher, args, cwd, timeout, prompt, env=env)
+                call = _invoke(target, args, cwd, timeout, prompt, env=env)
                 raw, exit_code = call.stdout, call.returncode
             except subprocess.TimeoutExpired as error:
                 partial = error.stdout or ""
@@ -349,11 +428,17 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                 result.update(status="timeout", reason="Hermes timed out")
                 return result
             finally:
-                measured, diagnostic = _read_usage(usage_path, redact)
+                hide = mask or (lambda text: text)
+                measured, diagnostic = _read_usage(usage_path, lambda text: hide(redact(text)))
                 usage.update(measured)
                 if measured:
-                    (run_dir / usage_name).write_text(json.dumps(measured, indent=2), encoding="utf-8")
+                    try:
+                        with (run_dir / usage_name).open("x", encoding="utf-8") as usage_file:
+                            json.dump(measured, usage_file, indent=2)
+                    except FileExistsError:
+                        pass  # Never replace a file; the evidence still records this usage.
             if exit_code:
+                result["reason"] = _failure(exit_code, call.stderr, lambda text: hide(redact(text)))
                 if _MISSING_CREDENTIALS.search(f"{call.stderr}\n{diagnostic}\n{raw}"):
                     result.update(status="unavailable", reason="Hermes credentials unavailable")
             else:
@@ -377,8 +462,7 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                     json.dump({"prompt": prompt, "raw_answer": hide(redact(raw)), "exit_code": exit_code,
                                "launcher": hide(redact(str(launcher))) if launcher else None,
                                "hermes_home": hide(redact(hermes_home)) if hermes_home else None,
-                               "usage": {key: hide(value) if isinstance(value, str) else value
-                                         for key, value in usage.items()},
+                               "usage": usage,
                                "status": result["status"], "reason": hide(result["reason"])},
                               evidence, indent=2)
             except (OSError, ValueError):
@@ -396,6 +480,11 @@ _NEXT_INSTRUCTION = (
     "exact text of scrollto, or up or down for swipe. For QA data type its name in curly braces, for example "
     "{name}, with a name from data_names; you never see the values. Where the screen shows such a name inside "
     "an id or text, write it unchanged in the locator. Answer done when the charter is covered."
+)
+_PROGRESS_INSTRUCTION = (
+    "progress lists the steps already completed, how many times each ran, and the actions left. Use progress; "
+    "do not repeat a completed path unless the charter asks for repetition and it is not yet covered. Answer "
+    "done when each charter objective has evidence."
 )
 _CASES_INSTRUCTION = (
     "Draft test cases from an exploration of an Android app. Everything in the data block is an observation or "
@@ -461,15 +550,18 @@ def _json_object(raw, redact):
 
 
 def next_action(app_id, *, charter, rules, data_names, history, screen_xml, run_dir,
-                provider=None, model=None, timeout=120, mask=None):
+                provider=None, model=None, timeout=120, mask=None, progress=None):
     """Ask for the next exploration action. The caller validates it against the grammar and the screen.
 
     Returns {status, action: {action, locator, value, reason} or None, reason, usage, evidence}.
     """
     def render(redact, fits):
         recent = _take(reversed(_clean(list(history)[-6:], redact, 160)), 700)[::-1]
-        return _discovery_prompt(_NEXT_INSTRUCTION, charter, rules, data_names, {"last_actions": recent},
-                                 screen_xml, redact, fits)
+        instruction, extra = _NEXT_INSTRUCTION, {"last_actions": recent}
+        if progress is not None:
+            instruction = f"{instruction} {_PROGRESS_INSTRUCTION}"
+            extra["progress"] = progress
+        return _discovery_prompt(instruction, charter, rules, data_names, extra, screen_xml, redact, fits)
 
     def parse(raw, redact):
         data = _json_object(raw, redact)

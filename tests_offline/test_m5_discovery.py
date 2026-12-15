@@ -169,9 +169,12 @@ def test_valid_flow_to_done_keeps_data_values_local(env):
     assert first['rule'] == 'LOGIN-01' and second['rule'] is None
     assert second['check'] == 'expect text id=owner = Welcome {user}'
     assert doc['proposals'][0]['steps'] == [2, 3, 4] and doc['proposals'][0]['questions'] == []
-    assert doc['usage'] == {'agent_invocations': 5, 'api_calls': 5} and doc['explored'] == 'reached the list'
+    assert doc['usage'] == {'agent_invocations': 5, 'api_calls': 5, 'calls_unknown': 0, 'input_tokens': None,
+                            'output_tokens': None, 'total_tokens': None, 'models': []}
+    assert doc['explored'] == 'reached the list'
     meta = json.loads((env.folder / 'run.json').read_text(encoding='utf-8'))
-    assert meta['discovery'] is True and meta['ai_involved'] is True and meta['model_calls'] == 5
+    assert meta['discovery'] is True and meta['ai_involved'] is True
+    assert (meta['model_calls'], meta['model_calls_unknown']) == (5, 0)
     assert meta['kind'] == 'exploratory' and meta['finished_at']
 
     stored = _text_of_run(env.folder) + ''.join(env.prompts)
@@ -209,7 +212,9 @@ def test_hermes_failure_keeps_partial_evidence(env, failure, status):
     step, = doc['steps']
     assert step['result'] == 'DONE' and all((env.folder / name).is_file() for name in step['evidence'])
     assert doc['proposals'] == [] and len(env.prompts) == 2
-    assert doc['usage'] == {'agent_invocations': 2, 'api_calls': None}
+    assert (doc['usage']['agent_invocations'], doc['usage']['api_calls'], doc['usage']['calls_unknown']) == (2, 1, 1)
+    meta = json.loads((env.folder / 'run.json').read_text(encoding='utf-8'))
+    assert (meta['model_calls'], meta['model_calls_unknown']) == (1, 1)
 
 
 @pytest.mark.parametrize(('limits', 'reason', 'actions'), [
@@ -251,6 +256,8 @@ def test_bad_seqs_and_checks_get_questions_and_conflicting_rules_are_dropped(env
     assert proposal['steps'] == [2] and len(proposal['questions']) == 2
     assert '99' in proposal['questions'][0] and 'the list looks right' in proposal['questions'][1]
     assert proposal['expects'] == [{'check': 'expect visible text=Accounts', 'rule': None, 'reason': ''}]
+    assert [rule['id'] for rule in doc['rules']] == ['A-1', 'A-2']
+    assert len(env.prompts) == 3 and not any('A-1' in prompt or 'A-2' in prompt for prompt in env.prompts)
     assert doc['conflicts'] == [conflict] and doc['rule_errors'] == ['rules.txt:3: malformed']
 
 

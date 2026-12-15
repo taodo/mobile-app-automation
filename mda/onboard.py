@@ -2,6 +2,7 @@
 import argparse
 import filecmp
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -62,7 +63,67 @@ def _summary(result):
         print(f"Need a QA decision before export: {', '.join(result['pending'])}")
     if not result['added'] and not result['pending']:
         print('No new case proposals.')
+        return
     print('Next: edit the review file, set "status: approved", then run onboard.ps1 -App <app> -Export')
+
+
+def usage_line(usage):
+    """Hermes usage in words: a partial count is never shown as an exact total."""
+    invocations = usage.get('agent_invocations', 0)
+    calls, unknown = usage.get('api_calls'), usage.get('calls_unknown')
+    if unknown is None:  # files written before partial counts were kept
+        unknown = invocations if calls is None else 0
+    if unknown == 0:
+        requests = f"model requests: {calls or 0}"
+    elif unknown >= invocations:
+        requests = "model requests: unknown"
+    else:
+        requests = f"{calls or 0} confirmed model request(s), {unknown} invocation(s) with unknown usage"
+    tokens = f", {usage['total_tokens']} tokens counted" if usage.get('total_tokens') else ''
+    return f"Hermes: {invocations} invocation(s), {requests}{tokens}"
+
+
+def _ps(value):
+    """A PowerShell argument that survives copy-paste."""
+    text = str(value)
+    return text if re.fullmatch(r'[\w.:@+/=-]+', text) else "'" + text.replace("'", "''") + "'"
+
+
+def retry_command(app_id, run_id, provider=None, model=None):
+    command = f".\\scripts\\onboard.ps1 -App {_ps(app_id)} -FromRun {_ps(run_id)} -AI"
+    return command + (f" -Provider {_ps(provider)}" if provider else '') + (f" -Model {_ps(model)}" if model else '')
+
+
+def report(app_id, found_path, provider=None, model=None, root=ROOT):
+    """Print one discovery outcome and merge its proposals. Returns the exit code (0 usable, 2 not)."""
+    found_path = Path(found_path)
+    found = json.loads(found_path.read_text(encoding='utf-8'))
+    run_id = found_path.parent.name
+    done = sum(1 for step in found.get('steps', []) if step.get('result') == 'DONE')
+    stop = str(found.get('stop_reason') or '')
+    print(f"Discovery run: {run_id}  ({found.get('status')}: {stop})")
+    print(f"Explored: {found.get('explored')}")
+    print(usage_line(found.get('usage') or {}))
+    if found.get('proposal_error'):
+        print(f"Case drafting failed: {found['proposal_error']}")
+        print(f"The {done} explored action(s) are kept in evidence\\runs\\{run_id}. Draft cases again, without exploring:")
+        print('  ' + retry_command(app_id, run_id, provider, model))
+        return 2
+    if not found.get('proposals'):
+        if stop.startswith('Hermes ') and found.get('status') != 'done':
+            print(f"Hermes stopped the exploration: {stop}")
+            if done:
+                print(f"The {done} explored action(s) are kept. Once Hermes works, draft cases from them:")
+                print('  ' + retry_command(app_id, run_id, provider, model))
+            else:
+                print('Nothing was explored: check the provider setup, then run the discovery again.')
+            return 2
+        print('No eligible flows to propose: nothing to review from this run.')
+        return 0
+    if found.get('status') != 'done':
+        print(f"Exploration stopped early ({stop}): the cases cover what was explored.")
+    _summary(review.merge(app_id, found_path, root=root))
+    return 0
 
 
 def discover(app_id, charter, provider=None, model=None, root=ROOT):
@@ -70,19 +131,21 @@ def discover(app_id, charter, provider=None, model=None, root=ROOT):
     data = _app_dir(app_id, root) / 'data.txt'
     run_dir = discovery.run(app_id, charter, stored_rules(app_id, root), data if data.exists() else None,
                             provider=provider, model=model)
-    found = json.loads((Path(run_dir) / 'discovery.json').read_text(encoding='utf-8'))
-    usage = found.get('usage') or {}
-    calls = usage.get('api_calls')
-    print(f"Discovery run: {Path(run_dir).name}  ({found.get('status')}: {found.get('stop_reason')})")
-    print(f"Explored: {found.get('explored')}")
-    print(f"Hermes: {usage.get('agent_invocations', 0)} invocation(s), model requests: "
-          f"{'unknown' if calls is None else calls}")
-    _summary(review.merge(app_id, Path(run_dir) / 'discovery.json', root=root))
+    return report(app_id, Path(run_dir) / 'discovery.json', provider, model, root)
+
+
+def retry(app_id, run_id, provider=None, model=None, root=ROOT, ai=True):
+    """Draft cases again from an existing discovery run: no device, at most one Hermes call (none without ai)."""
+    from mda import discovery
+    if not review.RUN_ID.fullmatch(str(run_id or '')):
+        raise SetupError(f"Not a run ID: {run_id!r} (copy it from the discovery output, e.g. 20261215T...-exploratory)")
+    found = discovery.propose_from_run(app_id, run_id, provider=provider, model=model, root=root, ai=ai)
+    return report(app_id, found, provider, model, root)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='mda.onboard')
-    parser.add_argument('action', choices=('prepare', 'review', 'discover', 'export'))
+    parser.add_argument('action', choices=('prepare', 'review', 'discover', 'retry', 'export'))
     parser.add_argument('--app', required=True)
     parser.add_argument('--apk')
     parser.add_argument('--data')
@@ -90,6 +153,8 @@ def main(argv=None):
     parser.add_argument('--charter')
     parser.add_argument('--provider')
     parser.add_argument('--model')
+    parser.add_argument('--run')
+    parser.add_argument('--ai', action='store_true')
     args = parser.parse_args(argv)
     try:
         if args.action == 'prepare':
@@ -99,7 +164,10 @@ def main(argv=None):
             _summary(review.merge(args.app))
         elif args.action == 'discover':
             load(args.app)
-            discover(args.app, args.charter, args.provider, args.model)
+            return discover(args.app, args.charter, args.provider, args.model)
+        elif args.action == 'retry':
+            load(args.app)
+            return retry(args.app, args.run, args.provider, args.model, ai=args.ai)
         else:
             load(args.app)
             results = export.run(args.app)

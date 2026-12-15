@@ -74,6 +74,22 @@ bỏ qua kèm lý do. Báo cáo ghi `Gọi AI: 0`. Chạy `-Export` lần nữa:
 khác, `-Export` (file chưa sửa tay sẽ được tạo lại), chạy lại case đó. Kỳ vọng: FAIL (lỗi sản phẩm), exit 1, báo cáo
 ghi expected là giá trị của bạn và observed là chữ trên màn hình.
 
+## Khi soạn case bị lỗi — soạn lại từ run đã khám phá
+
+Nếu discovery in `Case drafting failed: ...` (exit 2), các bước đã khám phá vẫn được giữ. Không cần khám phá lại,
+không cần emulator: dán đúng lệnh mà màn hình in ra, ví dụ với run API Demos:
+
+```powershell
+.\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna
+```
+
+Kỳ vọng: `Hermes: 1 invocation(s), model requests: 1`, các case mới trong `apps\apidemos\review.md`, mọi kỳ vọng ở
+trạng thái `PENDING`. Run gốc có thêm `discovery-retry-1.json` và `hermes-N.json`; `discovery.json` gốc không đổi.
+Chạy lại lệnh lần nữa: không gọi model, không thêm case trùng. Bỏ `-AI` thì chỉ dùng bản soạn đã có, không gọi model.
+
+Dòng usage ghi `21 confirmed model request(s), 1 invocation(s) with unknown usage` khi có lần gọi Hermes không báo
+số request: con số đó là phần đã xác nhận, không phải tổng.
+
 ## Luồng B — thêm case vào app đã có
 
 1. Tạo file duyệt cho Banking (nếu chưa có):

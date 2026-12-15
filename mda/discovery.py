@@ -6,6 +6,9 @@
 Needs MDA_SERIAL and MDA_APPIUM. Prints the run id. Exit 0 also on an early stop (recorded in
 discovery.json), 2 when it cannot start.
 
+propose_from_run drafts cases again from the stored evidence of a finished run, without a device; it writes
+discovery-retry-K.json beside the original files and never changes them.
+
 Every data value of 2 or more characters is replaced by {name}, also inside longer text and ignoring case,
 in all screen attributes and in the text of prompts, stored screen XML, discovery.json and hermes-N.json.
 Values of 1 character are NOT masked: they would blot out most of any screen. Not data, so kept: the app's
@@ -33,6 +36,8 @@ _NAME = r'[A-Za-z0-9_.-]+'
 _PLACEHOLDER = re.compile(r'\{(' + _NAME + r')\}')
 _LOCATOR = r'(?:id|aid|text|xpath)=.+'
 _CHECK_HEAD = re.compile(r'(expect (?:visible|absent|text) (?:(?:id|aid|text|xpath)=)?)(.*)')
+_PROGRESS_LIMIT = 1200  # characters of completed steps put into one next-action prompt
+_TOKENS = ('input_tokens', 'output_tokens', 'total_tokens')
 
 
 def masker(data, package=None):
@@ -199,12 +204,56 @@ def _proposals(cases, done, rule_ids, mask):
     return proposals
 
 
+def _progress(steps, actions_left):
+    """The distinct DONE steps with how often each ran, bounded; the newest are dropped first because the
+    recent history already names them."""
+    counts = {}
+    for row in steps:
+        if row['result'] == 'DONE':
+            text = row['step'][:160]
+            counts[text] = counts.get(text, 0) + 1
+    completed = [{'step': text, 'times': times} for text, times in counts.items()]
+    while completed and len(json.dumps(completed, ensure_ascii=False)) > _PROGRESS_LIMIT:
+        completed.pop()
+    return {'completed': completed, 'actions_left': max(actions_left, 0)}
+
+
+def _usage(invocations):
+    """Totals over the usage of each invocation. api_calls adds only the known counts, so it is exact only
+    when calls_unknown is 0; a token total nothing reported stays None."""
+    def known(key):
+        return [usage[key] for usage in invocations if usage.get(key) is not None]
+
+    return {'agent_invocations': len(invocations), 'api_calls': sum(known('api_calls')),
+            'calls_unknown': len(invocations) - len(known('api_calls')),
+            **{key: sum(known(key)) if known(key) else None for key in _TOKENS},
+            'models': sorted(set(known('model')))}
+
+
+def _agreed(rules, conflicts):
+    """The rules a model may see and cite: one in an unresolved conflict backs nothing."""
+    disputed = {rule_id for item in conflicts for rule_id in item['rules']}
+    return [rule for rule in rules if rule['id'] not in disputed]
+
+
+def _apply_drafts(doc, answer, done, rule_ids, mask):
+    if answer['status'] != 'ok':
+        doc['proposal_error'] = answer['reason']
+        return
+    doc['proposals'] = _proposals(answer['cases'], done, rule_ids, mask)
+    doc['explored'] = _line(answer['explored'], mask)
+
+
+def _stopped_line(done, reason):
+    return f'{done} actions done; stopped: {reason}'
+
+
 class _Discovery:
     def __init__(self, profile, serial, charter, data, rule_paths, hermes):
         self.app, self.package = profile['app_id'], profile['package']
         self.charter, self.data, self.mask = charter, data, masker(data, self.package)
         self.hermes = hermes
-        self.api_calls = []
+        self.invocations = []  # usage of each Hermes invocation
         self.seen = {}  # seq of a DONE step -> visible texts after it
         self.screen = None  # raw XML of the current screen, in memory only
         explore.SERVER = os.environ.get('MDA_APPIUM', explore.SERVER)
@@ -220,15 +269,14 @@ class _Discovery:
                           for rule in loaded['rules']]
             conflicts = [{'rules': [self.mask(rule_id) for rule_id in item['rules']],
                           'question': self.mask(item['question'])} for item in loaded['conflicts']]
-            conflicting = {rule_id for item in conflicts for rule_id in item['rules']}
-            self.rule_ids = {rule['id'] for rule in self.rules} - conflicting
+            self.agreed = _agreed(self.rules, conflicts)  # discovery.json keeps all; the model gets these
             self.doc = {'app_id': self.app, 'build': found['build'], 'charter': self.mask(charter),
                         'status': 'stopped', 'stop_reason': 'interrupted', 'rules': self.rules,
                         'conflicts': conflicts, 'rule_errors': self.rule_errors, 'data_names': sorted(data),
                         'steps': [], 'proposals': [], 'explored': '',
-                        'usage': {'agent_invocations': 0, 'api_calls': None}}
+                        'usage': _usage([])}
             open_crash_window(self.adb)
-            self.run.meta(discovery=True, model_calls=0)
+            self.run.meta(discovery=True, model_calls=0, model_calls_unknown=0)
             self.save()
         except BaseException:
             self.close()
@@ -266,13 +314,13 @@ class _Discovery:
         self.save()
 
     def ask(self, function, **context):
-        answer = function(self.app, charter=self.mask(self.charter), rules=self.rules,
+        answer = function(self.app, charter=self.mask(self.charter), rules=self.agreed,
                           data_names=self.doc['data_names'], run_dir=self.run.dir, mask=self.mask,
                           **self.hermes, **context)
-        self.api_calls.append(answer['usage'].get('api_calls'))
-        self.doc['usage'] = {'agent_invocations': len(self.api_calls),
-                             'api_calls': None if None in self.api_calls else sum(self.api_calls)}
-        self.run.meta(model_calls=len(self.api_calls))
+        self.invocations.append(answer['usage'])
+        self.doc['usage'] = _usage(self.invocations)
+        self.run.meta(model_calls=self.doc['usage']['api_calls'],
+                      model_calls_unknown=self.doc['usage']['calls_unknown'])
         return answer
 
     def prompt_screen(self):
@@ -317,10 +365,11 @@ class _Discovery:
                 return 'stopped', 'own_crash', True
             if executed >= max_steps:
                 return 'stopped', 'step limit', True
-            if len(self.api_calls) >= max_calls - 1:  # the last call of the budget drafts the cases
+            if len(self.invocations) >= max_calls - 1:  # the last call of the budget drafts the cases
                 return 'stopped', 'call limit', True
             answer = self.ask(hermes_agent.next_action, screen_xml=self.prompt_screen(), history=[
-                {key: row[key] for key in ('step', 'result', 'error')} for row in self.doc['steps']])
+                {key: row[key] for key in ('step', 'result', 'error')} for row in self.doc['steps']],
+                progress=_progress(self.doc['steps'], max_steps - executed))
             if answer['status'] not in ('ok', 'invalid'):
                 return 'stopped', f"Hermes {answer['status']}: {answer['reason']}", False
             action = answer['action']
@@ -345,15 +394,11 @@ class _Discovery:
     def propose(self, max_calls):
         done = [{'seq': row['seq'], 'step': row['step'], 'seen': self.seen[row['seq']]}
                 for row in self.doc['steps'] if row['seq'] in self.seen]
-        if not done or len(self.api_calls) >= max_calls:
+        if not done or len(self.invocations) >= max_calls:
             return
         answer = self.ask(hermes_agent.propose_cases, steps=done,
                           screen_xml=self.prompt_screen() if self.screen else None)
-        if answer['status'] != 'ok':
-            self.doc['proposal_error'] = answer['reason']
-            return
-        self.doc['proposals'] = _proposals(answer['cases'], set(self.seen), self.rule_ids, self.mask)
-        self.doc['explored'] = _line(answer['explored'], self.mask)
+        _apply_drafts(self.doc, answer, set(self.seen), {rule['id'] for rule in self.agreed}, self.mask)
 
 
 def run(app_id, charter, rules_paths=(), data_path=None, *, provider=None, model=None, steps=20, calls=25,
@@ -393,11 +438,135 @@ def run(app_id, charter, rules_paths=(), data_path=None, *, provider=None, model
             except Exception as error:
                 discovery.doc['proposal_error'] = discovery.mask(f'{type(error).__name__}: {error}')[:300]
         if not discovery.doc['explored']:
-            discovery.doc['explored'] = f'{len(discovery.seen)} actions done; stopped: {reason}'
+            discovery.doc['explored'] = _stopped_line(len(discovery.seen), reason)
         discovery.save()
     finally:
         discovery.close()
     return discovery.run.dir
+
+
+def _read_doc(path):
+    """A stored discovery document, or SetupError."""
+    try:
+        doc = json.loads(path.read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        raise SetupError(f'No discovery record: {path}') from None
+    except (OSError, ValueError) as error:
+        raise SetupError(f'Cannot read {path}: {type(error).__name__}') from None
+    if not isinstance(doc, dict):
+        raise SetupError(f'Not a discovery record: {path}')
+    return doc
+
+
+def _retry_files(folder):
+    """{K: path} of the discovery-retry-K.json files of a run."""
+    found = ((re.fullmatch(r'discovery-retry-(\d+)\.json', path.name), path) for path in folder.iterdir())
+    return {int(match[1]): path for match, path in found if match}
+
+
+def _stored_screen(folder, row):
+    """The masked XML stored for a step, or None when it is absent or unreadable."""
+    for name in row.get('evidence') or []:
+        if name.endswith('.xml') and Path(name).name == name:
+            try:
+                xml = (folder / name).read_text(encoding='utf-8')
+                ElementTree.fromstring(xml)
+            except (OSError, ValueError, ElementTree.ParseError):
+                return None
+            return xml
+    return None
+
+
+def _check_identity(doc, folder, profile, app_id):
+    """SetupError unless the run explored this profile's app and package, and its build when it records one."""
+    if doc.get('app_id') != app_id:
+        raise SetupError(f"Run {folder.name} belongs to app '{doc.get('app_id')}', not '{app_id}'")
+    try:
+        package = Run(folder.name, folder).read_meta().get('package')
+    except (OSError, ValueError, TypeError, AttributeError):
+        raise SetupError(f"Cannot read {folder / 'run.json'}") from None
+    if package != profile['package']:
+        raise SetupError(f"Run {folder.name} explored package {package}, not {profile['package']}")
+    build = profile.get('build')
+    if build and doc.get('build') != build:
+        raise SetupError(f"Run {folder.name} explored build {doc.get('build')}, the profile records {build}")
+
+
+def _write_retry(folder, retry):
+    number = max(_retry_files(folder), default=0) + 1
+    while True:
+        path = folder / f'discovery-retry-{number}.json'
+        try:
+            with path.open('x', encoding='utf-8') as handle:
+                json.dump(retry, handle, indent=2, ensure_ascii=False)
+            return path
+        except FileExistsError:
+            number += 1
+
+
+def propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, root=ROOT, ai=True):
+    """Draft cases from the stored evidence of a run; return the discovery file to merge into the review.
+
+    Needs no device. A run that already has proposals is returned as it is, without a model call.
+    Otherwise, with ai, the outcome is written to the next discovery-retry-K.json: of one model call, or
+    of none when the run completed no step. Without ai, SetupError.
+    """
+    profile = load(app_id, root)
+    if not re.fullmatch(_NAME, run_id) or not run_id.strip('.'):
+        raise SetupError(f'Not a run id: {run_id}')
+    folder = Path(root) / 'evidence' / 'runs' / run_id
+    original = folder / 'discovery.json'
+    doc = _read_doc(original)
+    _check_identity(doc, folder, profile, app_id)
+    if doc.get('proposals'):
+        return original
+    retries = _retry_files(folder)
+    for number in sorted(retries, reverse=True):
+        try:
+            if _read_doc(retries[number]).get('proposals'):
+                return retries[number]
+        except SetupError:
+            pass  # an interrupted retry holds nothing
+    if not ai:
+        raise SetupError('This run has no case drafts yet: add -AI to draft them (one model request)')
+
+    mask = masker(load_data(Path(root) / 'apps' / app_id / 'data.txt'), profile['package'])
+    try:
+        done, screen, completed = [], None, 0
+        for row in doc['steps']:
+            completed += row['result'] == 'DONE'
+            xml = _stored_screen(folder, row)
+            screen = xml or screen
+            if xml and row['result'] == 'DONE':
+                done.append({'seq': row['seq'], 'step': row['step'],
+                             'seen': _visible_texts(_masked_screen(xml, mask))})
+        charter, data_names = mask(doc['charter']), doc['data_names']
+        rules = _agreed(doc['rules'], doc['conflicts'])
+        rule_ids = {rule['id'] for rule in rules}
+    except (KeyError, TypeError, AttributeError):
+        raise SetupError(f'Incomplete discovery record: {original}') from None
+    retry = {key: value for key, value in doc.items() if key != 'proposal_error'}
+    retry.update(proposals=[], explored='', retry_of=original.name)
+    if not completed:  # nothing to draft from: no eligible flows, and no call
+        retry.update(usage=_usage([]), explored=_stopped_line(0, doc.get('stop_reason')))
+        return _write_retry(folder, retry)
+    if not done:
+        raise SetupError(f'Run {run_id} has no stored screen of its completed steps to draft cases from')
+
+    seqs = {row['seq'] for row in done}
+    usage = {}
+    try:
+        answer = hermes_agent.propose_cases(
+            app_id, charter=charter, rules=rules, data_names=data_names, steps=done,
+            screen_xml=_short_ids(_masked_screen(screen, mask), profile['package']), run_dir=folder,
+            provider=provider, model=model, timeout=timeout, mask=mask)
+        usage = answer['usage']
+        _apply_drafts(retry, answer, seqs, rule_ids, mask)
+    except Exception as error:
+        retry['proposal_error'] = mask(f'{type(error).__name__}: {error}')[:300]
+    retry['usage'] = _usage([usage])
+    retry['explored'] = retry['explored'] or _stopped_line(len(done), doc.get('stop_reason'))
+    return _write_retry(folder, retry)
 
 
 def main(argv=None):

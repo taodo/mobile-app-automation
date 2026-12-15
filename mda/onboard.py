@@ -86,7 +86,7 @@ def usage_line(usage):
 def _ps(value):
     """A PowerShell argument that survives copy-paste."""
     text = str(value)
-    return text if re.fullmatch(r'[\w.:@+/=-]+', text) else "'" + text.replace("'", "''") + "'"
+    return text if re.fullmatch(r'[\w.:@+/=-]+', text) and not text.startswith('-') else "'" + text.replace("'", "''") + "'"
 
 
 def retry_command(app_id, run_id, provider=None, model=None):
@@ -110,7 +110,8 @@ def report(app_id, found_path, provider=None, model=None, root=ROOT):
         print('  ' + retry_command(app_id, run_id, provider, model))
         return 2
     if not found.get('proposals'):
-        if stop.startswith('Hermes ') and found.get('status') != 'done':
+        # A retry file keeps the exploration's stop reason; its own drafting succeeded here.
+        if stop.startswith('Hermes ') and found.get('status') != 'done' and not found.get('retry_of'):
             print(f"Hermes stopped the exploration: {stop}")
             if done:
                 print(f"The {done} explored action(s) are kept. Once Hermes works, draft cases from them:")

@@ -20,6 +20,7 @@ _BATCH_MARGIN = 256
 # CreateProcess accepts 32,767 characters.
 _DIRECT_LIMIT = 32000
 _RUNTIME_PLACEHOLDER = "mda-runtime-args"
+_CREATE_SUSPENDED = 0x00000004
 DEFAULT_LAUNCHER = Path(r"D:\DevTools\Hermes\home\bin\hermes.cmd")
 _PROVIDERS = {"openai": "openai-api", "anthropic": "anthropic"}
 _STRATEGIES = {"id", "accessibility id", "-android uiautomator", "xpath"}
@@ -175,24 +176,31 @@ def _command(target, args):
     return command, _command_length(subprocess.list2cmdline(command)), _DIRECT_LIMIT
 
 
-def _job(process):
-    """Put a Windows process and its later children in a job; return the calls that end and release it.
+class _ContainmentError(OSError):
+    """The process could not be put in a job, so it was not run."""
 
-    taskkill /T cannot find the children of a parent that has already exited, and one that holds the
-    output pipes would keep the call blocked past its timeout.
+
+def _job(process):
+    """Put a suspended Windows process in a job and resume it; return the calls that end and release the job.
+
+    The job holds every child, also of a parent that has exited: one that keeps the output pipes would
+    otherwise block the call past its timeout. None means the process was not resumed.
     """
-    if os.name != "nt":
-        return None
     kernel32 = ctypes.WinDLL("kernel32")
     kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
     kernel32.CreateJobObjectW.restype = wintypes.HANDLE
     kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
     kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
     kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    ntdll = ctypes.WinDLL("ntdll")
+    # Popen keeps no thread handle, so the whole process is resumed.
+    ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
+    ntdll.NtResumeProcess.restype = wintypes.LONG
     handle = kernel32.CreateJobObjectW(None, None)
     if not handle:
         return None
-    if not kernel32.AssignProcessToJobObject(handle, int(process._handle)):
+    if (not kernel32.AssignProcessToJobObject(handle, int(process._handle))
+            or ntdll.NtResumeProcess(int(process._handle))):
         kernel32.CloseHandle(handle)
         return None
     return (lambda: kernel32.TerminateJobObject(handle, 1)), (lambda: kernel32.CloseHandle(handle))
@@ -209,22 +217,22 @@ def _invoke(launcher, args, cwd, timeout, prompt="", *, env):
         with subprocess.Popen(command, cwd=cwd, env=env, stdin=input_file, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, encoding="utf-8", errors="replace",
                               start_new_session=os.name != "nt",
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
-            job = _job(process)
+                              creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                                             | (_CREATE_SUSPENDED if os.name == "nt" else 0))) as process:
+            job = None
+            if os.name == "nt":
+                try:
+                    job = _job(process)
+                finally:
+                    if job is None:
+                        process.kill()
+                if job is None:
+                    raise _ContainmentError("Could not contain the Hermes process")
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
             except subprocess.TimeoutExpired:
                 if job:
                     job[0]()
-                elif os.name == "nt":
-                    try:
-                        taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
-                        subprocess.run([taskkill, "/PID", str(process.pid), "/T", "/F"],
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
-                    except (OSError, subprocess.TimeoutExpired):
-                        pass
-                    if process.poll() is None:
-                        process.kill()
                 else:
                     try:
                         os.killpg(process.pid, signal.SIGKILL)
@@ -449,6 +457,8 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                     result.update(status="ok", **{"reason": "", **answer})
     except subprocess.TimeoutExpired:
         result.update(status="unavailable", reason="Hermes profile setup timed out")
+    except _ContainmentError as error:
+        result.update(status="failed", reason=str(error))
     except OSError:
         if result["status"] != "timeout":
             result.update(status="unavailable", reason="Could not access the Hermes launcher, profile or run files")

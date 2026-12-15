@@ -67,7 +67,38 @@ App-specific files created by onboarding (all under `apps/<id>/`): `app.json`, `
 `review.md`, `tests/conftest.py`, `tests/test_<id>_NNN.py`; flow B adds `review.md`, a test file and suite `qa` to the
 existing `app.json`. Shared code holds no package, locator, case ID or rule of a demo app.
 
-Offline: 457 passed (M5 tests: `test_m5_discovery.py`, `test_m5_review_export.py`, `test_m5_onboard.py`).
+Offline: 457 passed at the first M5 commit; 500 passed, 1 skipped after the owner UAT fix (M5 tests: `test_m5_discovery.py`, `test_m5_review_export.py`, `test_m5_onboard.py`).
+
+## Owner UAT fix (2026-12-15): API Demos 3.1.0, run `20261215T035233954430Z-exploratory`
+
+Real OpenAI discovery (gpt-6-luna) on a blank `apidemos` profile: 20 real actions on Alert Dialogs, then case
+drafting failed (`hermes-22.json`: exit 255, empty answer), no proposals.
+
+- **Root cause (reproduced offline).** `hermes.cmd` carries a ~9,180-character bootstrap line ending in `%*`.
+  cmd.exe refuses a batch line past about 16,383 characters after expansion; the drafting prompt (6,587 characters,
+  outer command 7,411) crossed it. Our guard measured only the outer command (limit 7,500). A same-length fake
+  launcher passes at 7,219 and fails at 7,431.
+- **Fix.** Hermes is started through the launcher's published runtime command (`--print-runtime-command`), directly,
+  without cmd.exe (limit ~32,000); a launcher without it keeps the batch path with a limit taken from its own line
+  length. Failures record the exit code and the last stderr line (masked). Timeouts end the process tree.
+- **Recovery without exploring again.** `onboard.ps1 -App <id> -FromRun <run> -AI` rebuilds the done steps and the
+  screen texts from the run's stored (masked) XML and asks Hermes once to draft cases. It checks app, package and the
+  recorded build, writes `discovery-retry-K.json` and `hermes-N.json` next to the original files and never rewrites
+  them; a second run makes no model request. Without `-AI` it only uses drafts already made.
+- **Outcomes.** Proposals (complete or partial), drafting failed (reason + exact retry command, exit 2), no eligible
+  flows (exit 0), Hermes unavailable (exit 2). No "approve" hint without cases.
+- **Usage.** Partial counts stay partial: `21 confirmed model request(s), 1 invocation(s) with unknown usage`;
+  `run.json` keeps `model_calls` (known) and `model_calls_unknown`.
+- **Exploration.** Each turn gets the completed steps with counts and the actions left; Hermes is told not to repeat
+  a covered path and to finish when the charter has evidence. Conflicting rules never reach the model.
+- **Environment leak found.** An earlier Lead test with an isolated `HERMES_HOME` made Hermes publish
+  `.cache\m5\demo\hermes-empty-home\bin` at the front of the user PATH, so the owner run used that home. Not the
+  cause of exit 255 (identical launchers); removing the PATH entry is an owner decision.
+- **Verified:** offline with a scripted fixture on a copy of the owner run (20 steps rebuilt, one drafting call,
+  idempotent, original `discovery.json` unchanged by md5). **Not verified:** the live drafting call (owner command:
+  `.\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna`)
+  and whether the progress hint reduces repetition with a real model.
+- Codex GPT-6.2 Sol reviewed (`.cache\m5\fix\codex-review*.md`).
 
 ## Not verified / limits
 

@@ -143,3 +143,15 @@ def test_retry_refuses_a_value_that_is_not_a_run_id(tmp_path):
     _profile(tmp_path)
     with pytest.raises(SetupError, match='Not a run ID'):
         onboard.retry('fixture', '..\\..\\secrets', root=tmp_path)
+
+
+def test_switch_shaped_values_are_quoted():
+    assert onboard.retry_command('fixture', RUN, None, '-AI').endswith("-AI -Model '-AI'")
+
+
+def test_successful_empty_retry_of_a_hermes_stop_is_no_flows(tmp_path, capsys):
+    _profile(tmp_path)
+    path = _found(tmp_path, stop_reason='Hermes unavailable: Hermes credentials unavailable', retry_of='discovery.json')
+    assert onboard.report('fixture', path, root=tmp_path) == 0
+    out = capsys.readouterr().out
+    assert 'No eligible flows' in out and 'FromRun' not in out

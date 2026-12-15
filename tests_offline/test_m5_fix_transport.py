@@ -280,3 +280,36 @@ def test_an_existing_usage_file_is_never_replaced(tmp_path, monkeypatch):
     assert kept.read_text(encoding="utf-8") == "earlier"
     assert not (tmp_path / "run" / "hermes-1.json").exists()
     assert (tmp_path / "run" / "hermes-2-usage.json").is_file()
+
+
+_SPAWNER = """
+import subprocess, sys
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                         stdout=sys.stdout, stderr=sys.stderr)
+open("child.pid", "w").write(str(child.pid))
+"""
+
+
+def test_a_child_started_immediately_is_still_in_the_job(tmp_path, monkeypatch):
+    job = hermes_agent._job
+
+    def late_job(process):
+        time.sleep(1)  # Without the suspended start the child would exist before the assignment.
+        assert not (tmp_path / "child.pid").exists()
+        return job(process)
+
+    monkeypatch.setattr(hermes_agent, "_job", late_job)
+    with pytest.raises(subprocess.TimeoutExpired):
+        hermes_agent._invoke((sys.executable, "-c", _SPAWNER), (), tmp_path, 5, env=os.environ.copy())
+    assert _ended(int((tmp_path / "child.pid").read_text(encoding="utf-8")))
+
+
+def test_a_process_outside_a_job_is_killed_without_running(tmp_path, monkeypatch):
+    _launcher(tmp_path, monkeypatch, "new")
+    processes = []
+    monkeypatch.setattr(hermes_agent, "_job", processes.append)  # Returns None: assignment failed.
+    result = _next(tmp_path)
+    assert result["status"] == "failed"
+    assert result["reason"] == "Could not contain the Hermes process"
+    assert processes and all(process.poll() is not None for process in processes)
+    assert not _queries(tmp_path)

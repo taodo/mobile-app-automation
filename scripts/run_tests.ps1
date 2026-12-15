@@ -9,6 +9,7 @@
 #   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
 #   ... -Apk <path> [-InstallMode default|fresh|upgrade]
 #   ... -AI [-Provider openai|anthropic] [-Model <id>]
+#   ... -FaultLocator "id=<package>:id/<name>"   controlled recovery demo
 #   ... -ShowWindow                         show the emulator window
 # Exit code: 2 any setup, infrastructure or inconclusive error (bad selection or APK, teardown, nothing executed,
 #   missing or invalid summary); else 1 product failure(s); else 0, at least one pass (skips allowed).
@@ -17,7 +18,8 @@
 #   parameter, missing value) stop it before the script starts, so they have neither.
 param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
       [string]$Suite, [string]$Case, [string]$Apk, [string]$InstallMode = 'default',
-      [switch]$ListSuites, [switch]$ListCases, [switch]$AI, [string]$Provider, [string]$Model, [string]$Persona)
+      [switch]$ListSuites, [switch]$ListCases, [switch]$AI, [string]$Provider, [string]$Model, [string]$Persona,
+      [string]$FaultLocator)
 $ErrorActionPreference = 'Stop'
 # Without this a misspelt flag would be ignored and the whole default suite would run.
 if ($args.Count) {
@@ -28,6 +30,7 @@ if ($args.Count) {
 $appium = $null
 $code = 2
 $line = $null
+$previousFaultLocator = $env:MDA_FAULT_LOCATOR
 
 # Runs a project Python module and returns its stdout lines; its stderr goes to the console.
 function Invoke-Mda([string[]]$Arguments) {
@@ -38,6 +41,12 @@ function Invoke-Mda([string[]]$Arguments) {
 }
 
 try {
+    # A recovery demo requires an explicit flag on each invocation, including AI-off reuse demos.
+    $env:MDA_FAULT_LOCATOR = $null
+    if ($PSBoundParameters.ContainsKey('FaultLocator')) {
+        if ($FaultLocator.Trim() -notmatch '^[^=]+=\s*\S') { throw '-FaultLocator requires using=value' }
+        if ($ListSuites -or $ListCases) { throw '-FaultLocator requires a replay' }
+    }
     if (-not $AI -and ($PSBoundParameters.ContainsKey('Provider') -or $PSBoundParameters.ContainsKey('Model'))) {
         throw '-Provider and -Model require -AI'
     }
@@ -139,9 +148,17 @@ try {
 
     $pytestArgs = @("$PSScriptRoot\pytest_main.py") + @($plan.nodeids | ForEach-Object { "$Root\$_" }) +
                   @('--rootdir', $Root, '-v', '-p', 'no:cacheprovider', "--junitxml=$env:MDA_RUN_DIR\junit.xml", '--tb=short')
+    if ($FaultLocator) {
+        $env:MDA_FAULT_LOCATOR = $FaultLocator.Trim()
+        $pytestArgs += @('-p', 'scripts.locator_fault')
+    } else {
+        $pytestArgs += @('-p', 'no:scripts.locator_fault')
+    }
     & $python @pytestArgs | Tee-Object -FilePath "$env:MDA_RUN_DIR\pytest.log"
+    $pytestExit = $LASTEXITCODE
+    $env:MDA_FAULT_LOCATOR = $null
     # One read of the summary gives both the exit code and the counts of the RESULT line.
-    $verdict = Get-MdaVerdict $LASTEXITCODE "$env:MDA_RUN_DIR\summary.json" $python $plan.case_ids
+    $verdict = Get-MdaVerdict $pytestExit "$env:MDA_RUN_DIR\summary.json" $python $plan.case_ids
     $code = $verdict.Code
     $line = $verdict.Line
     Write-Host "Run evidence: $env:MDA_RUN_DIR"
@@ -163,6 +180,7 @@ catch {
     if ($code -ne 2) { $code = 2; $line = $null }  # the earlier line would no longer agree
 }
 finally {
+    $env:MDA_FAULT_LOCATOR = $previousFaultLocator
     # Cleanup never changes the verdict: Appium can exit between the check and the stop.
     try { if ($appium -and -not $appium.HasExited) { Stop-Process -Id $appium.Id -Force -ErrorAction Stop } }
     catch { Write-Host "WARNING: could not stop Appium: $($_.Exception.Message)" -ForegroundColor Yellow }

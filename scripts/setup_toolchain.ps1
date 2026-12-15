@@ -25,6 +25,9 @@ function Expand-Package($zip) {
 
 $dl = Join-Path $Root '.cache\downloads'
 if (-not $hasJava) {
+    if (Test-Path -LiteralPath $env:JAVA_HOME) {
+        throw "JDK is incomplete at $env:JAVA_HOME. Move that folder aside or set MDA_JAVA_HOME to an installed JDK."
+    }
     $meta = (Invoke-RestMethod 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=windows')[0].binary.package
     New-Item -ItemType Directory -Force -Path $dl, (Split-Path $env:JAVA_HOME) | Out-Null
     $zip = Join-Path $dl $meta.name
@@ -41,6 +44,9 @@ $avd = Join-Path $env:ANDROID_AVD_HOME 'mda_api33.ini'
 if (-not $UseExistingToolchain -and ($missing.Count -or -not (Test-Path -LiteralPath $avd))) {
     # 19.0 runs on the signed JDK. Newer Android CLI binaries can be blocked by Windows Smart App Control.
     if (-not (Test-Path -LiteralPath $sdkm) -or -not (Test-Path -LiteralPath $avdm)) {
+        if (Test-Path -LiteralPath "$env:ANDROID_HOME\cmdline-tools\latest") {
+            throw "Android command-line tools are incomplete in $env:ANDROID_HOME\cmdline-tools\latest. Move that folder aside and rerun setup."
+        }
         [xml]$repo = (Invoke-WebRequest 'https://dl.google.com/android/repository/repository2-3.xml' -UseBasicParsing).Content
         $pkg = $repo.'sdk-repository'.remotePackage | Where-Object { $_.path -eq 'cmdline-tools;19.0' } | Select-Object -First 1
         $arc = $pkg.archives.archive | Where-Object { $_.'host-os' -eq 'windows' }

@@ -84,46 +84,46 @@ try {
         $outcome = Invoke-Mda $retry -Outcome
     } else {
 
-    # Everything that can be rejected is checked before the emulator starts.
-    $prep = @('mda.onboard', 'prepare', "--app=$App")
-    $resolvedApk = $null
-    if ($PSBoundParameters.ContainsKey('Apk')) {
-        $resolvedApk = Resolve-Input $Apk 'Apk'
-        $prep += "--apk=$resolvedApk"
-    }
-    if ($PSBoundParameters.ContainsKey('Data')) { $prep += "--data=$(Resolve-Input $Data 'Data')" }
-    foreach ($file in $Rules) { $prep += "--rules=$(Resolve-Input $file 'Rules')" }
-    Invoke-Mda $prep
+        # Everything that can be rejected is checked before the emulator starts.
+        $prep = @('mda.onboard', 'prepare', "--app=$App")
+        $resolvedApk = $null
+        if ($PSBoundParameters.ContainsKey('Apk')) {
+            $resolvedApk = Resolve-Input $Apk 'Apk'
+            $prep += "--apk=$resolvedApk"
+        }
+        if ($PSBoundParameters.ContainsKey('Data')) { $prep += "--data=$(Resolve-Input $Data 'Data')" }
+        foreach ($file in $Rules) { $prep += "--rules=$(Resolve-Input $file 'Rules')" }
+        Invoke-Mda $prep
 
-    if (-not $AI) {
-        Invoke-Mda @('mda.onboard', 'review', "--app=$App")
-    } else {
-    $config = Get-Content "$Root\apps\$App\app.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-    if (-not $port) { $port = $config.appium_port }
-    if (-not (Test-Path "$Root\.tools\appium\node_modules\appium\index.js")) { throw 'Appium is missing. Run scripts\setup.ps1 first.' }
-    if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
-        throw "Port $port is already in use. Pass -AppiumPort <free port>."
-    }
-    Write-Host "Discovery reinstalls $($config.package) on the test emulator: its app data there is erased." -ForegroundColor Yellow
-    $serial = & "$PSScriptRoot\start_emulator.ps1" -ShowWindow:$ShowWindow | Select-Object -Last 1
-    Write-Host "Emulator: $serial"
-    $apkArgs = @("--app=$App", "--serial=$serial", '--mode=fresh')
-    if ($resolvedApk) { $apkArgs += "--apk=$resolvedApk" }
-    $ErrorActionPreference = 'Continue'
-    $installed = & $python -m mda.apk install @apkArgs
-    if ($LASTEXITCODE -ne 0) { throw 'APK install failed (see above)' }
-    $ErrorActionPreference = 'Stop'
-    Write-Host "Installed: $(($installed | ConvertFrom-Json).build)"
+        if (-not $AI) {
+            Invoke-Mda @('mda.onboard', 'review', "--app=$App")
+        } else {
+            $config = Get-Content "$Root\apps\$App\app.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+            if (-not $port) { $port = $config.appium_port }
+            if (-not (Test-Path "$Root\.tools\appium\node_modules\appium\index.js")) { throw 'Appium is missing. Run scripts\setup.ps1 first.' }
+            if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+                throw "Port $port is already in use. Pass -AppiumPort <free port>."
+            }
+            Write-Host "Discovery reinstalls $($config.package) on the test emulator: its app data there is erased." -ForegroundColor Yellow
+            $serial = & "$PSScriptRoot\start_emulator.ps1" -ShowWindow:$ShowWindow | Select-Object -Last 1
+            Write-Host "Emulator: $serial"
+            $apkArgs = @("--app=$App", "--serial=$serial", '--mode=fresh')
+            if ($resolvedApk) { $apkArgs += "--apk=$resolvedApk" }
+            $ErrorActionPreference = 'Continue'
+            $installed = & $python -m mda.apk install @apkArgs
+            if ($LASTEXITCODE -ne 0) { throw 'APK install failed (see above)' }
+            $ErrorActionPreference = 'Stop'
+            Write-Host "Installed: $(($installed | ConvertFrom-Json).build)"
 
-    $log = "$Root\.cache\onboard-appium-$App.log"
-    $appium = Start-MdaAppium $port $log
-    $env:MDA_SERIAL = $serial
-    $env:MDA_APPIUM = "http://127.0.0.1:$port"
-    $discover = @('mda.onboard', 'discover', "--app=$App", "--charter=$Charter", '--ai')
-    if ($Provider) { $discover += "--provider=$($Provider.ToLowerInvariant())" }
-    if ($Model) { $discover += "--model=$Model" }
-    $outcome = Invoke-Mda $discover -Outcome
-    }
+            $log = "$Root\.cache\onboard-appium-$App.log"
+            $appium = Start-MdaAppium $port $log
+            $env:MDA_SERIAL = $serial
+            $env:MDA_APPIUM = "http://127.0.0.1:$port"
+            $discover = @('mda.onboard', 'discover', "--app=$App", "--charter=$Charter", '--ai')
+            if ($Provider) { $discover += "--provider=$($Provider.ToLowerInvariant())" }
+            if ($Model) { $discover += "--model=$Model" }
+            $outcome = Invoke-Mda $discover -Outcome
+        }
     }
     $code = $outcome
 }

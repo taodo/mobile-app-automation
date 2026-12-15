@@ -62,23 +62,51 @@ def load(path):
     return rows
 
 
-def unaccounted(rows, path):
-    """Selected tests (run.json beside the summary) that have no row: the run stopped before judging them."""
+def _selection_counts(rows, path, planned):
     try:
-        selected = json.loads((Path(path).parent / 'run.json').read_bytes().decode('utf-8-sig'))['selected_tests']
+        meta = json.loads((Path(path).parent / 'run.json').read_bytes().decode('utf-8-sig'))
+        selected = meta['selected_tests']
         if not isinstance(selected, list) or not all(isinstance(name, str) for name in selected):
             raise TypeError
-        return len(set(selected) - {row['test'] for row in rows})
     except (OSError, ValueError, KeyError, TypeError):
         raise InvalidSummary('run.json does not say which tests were selected') from None
 
+    tests = {row['test'] for row in rows}
+    missing = len(set(selected) - tests)
+    if planned is None:
+        return missing, 0  # older callers may have recorded only test names
 
-def verdict(pytest_exit, path, planned=()):
+    if not isinstance(planned, list) or not planned or not all(_case_id(case) for case in planned):
+        raise InvalidSummary('the plan does not say which cases were selected')
+    cases = [row.get('case') for row in rows]
+    if not all(_case_id(case) for case in cases):
+        raise InvalidSummary('a result has no valid case ID')
+    if len(set(cases)) != len(cases):
+        raise InvalidSummary('a case ID appears in more than one result')
+
+    if 'selected_case_ids' in meta:
+        selected_cases = meta['selected_case_ids']
+        if (not isinstance(selected_cases, list) or len(selected_cases) != len(selected)
+                or not all(_case_id(case) for case in selected_cases) or len(set(selected)) != len(selected)):
+            raise InvalidSummary('run.json does not pair selected test names with case IDs')
+        case_by_test = dict(zip(selected, selected_cases))
+        if any(row['test'] in case_by_test and case_by_test[row['test']] != row['case'] for row in rows):
+            raise InvalidSummary('a result names the wrong case ID for its test')
+
+    # A planned case can disappear before pytest records its collection.
+    return (max(missing, len(set(planned) - set(cases))),
+            max(len(tests - set(selected)), len(set(cases) - set(planned))))
+
+
+def _case_id(case):
+    return isinstance(case, str) and bool(case.strip())
+
+
+def verdict(pytest_exit, path, planned=None):
     """(exit code, RESULT line)."""
     try:
         rows = load(path)
-        # pytest can drop a planned case before the selection is recorded, so the plan is checked as well.
-        missing = max(unaccounted(rows, path), len(set(planned) - {str(row.get('case')) for row in rows}))
+        missing, surplus = _selection_counts(rows, path, planned)
     except OSError:
         return 2, 'RESULT: NOT VERIFIED (exit 2): no readable summary.json, nothing is verified'
     except InvalidSummary as err:
@@ -88,7 +116,7 @@ def verdict(pytest_exit, path, planned=()):
     # A teardown error leaves a product failure's verdict in place but is still an infrastructure error.
     teardowns = sum('teardown_error' in row and row['status'] != 'ERROR_INCONCLUSIVE' for row in rows)
     # pytest: 0 pass, 1 test failures or errors; anything else (collection, usage, no tests) is a setup problem.
-    if pytest_exit not in (0, 1) or errors or teardowns or missing:
+    if pytest_exit not in (0, 1) or errors or teardowns or missing or surplus:
         code = 2
     elif failed:
         code = 1
@@ -99,10 +127,11 @@ def verdict(pytest_exit, path, planned=()):
     word = 'FAIL' if code == 1 else 'NOT VERIFIED'
     extra = f', {teardowns} teardown error(s)' if teardowns else ''
     extra += f', {missing} selected test(s) without a result' if missing else ''
+    extra += f', {surplus} result(s) outside the selection' if surplus else ''
     return code, (f'RESULT: {word} (exit {code}): {failed} product failure(s), {errors} inconclusive, '
                   f'{skipped} skipped{extra}')
 
 
 if __name__ == '__main__':
-    planned = json.loads(os.environ.get('MDA_PLANNED') or '[]')
+    planned = json.loads(os.environ.get('MDA_PLANNED') or 'null')
     print(*verdict(int(sys.argv[1]), sys.argv[2], planned), sep='\n')

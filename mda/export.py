@@ -69,7 +69,7 @@ def run(app_id, root=ROOT):
             outcome, reason = _export(case, target, markers, root, data, rule_build, relative in owned)
         if outcome != 'skipped' and (outcome != 'kept-edited' or relative in owned):
             files.append(relative)
-        elif target.is_file():
+        elif outcome == 'skipped' and target.is_file():
             reason += f'; the earlier {relative} is still there'
         results.append({'case': case['id'], 'outcome': outcome, 'reason': reason})
         print(f"{case['id']}: {outcome}" + (f' ({reason})' if reason else ''))
@@ -121,14 +121,22 @@ def _export(case, target, markers, root, data, rule_build, owned):
 
 def _has_rule_build(source, case, build):
     """Can the retained edited test enforce the scope from this review?"""
-    for node in ast.parse(source).body:
-        if not isinstance(node, ast.FunctionDef) or node.name != _file_name(case).removesuffix('.py'):
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
-        for decorator in node.decorator_list:
-            if isinstance(decorator, ast.Call) and ast.unparse(decorator.func) == 'pytest.mark.origin':
-                return any(kw.arg == 'rule_build' and isinstance(kw.value, ast.Constant) and kw.value.value == build
-                           for kw in decorator.keywords) if build else all(
-                               kw.arg != 'rule_build' for kw in decorator.keywords)
+        marks = {ast.unparse(decorator.func): decorator for decorator in node.decorator_list
+                 if isinstance(decorator, ast.Call)}
+        case_mark = marks.get('pytest.mark.case')
+        if not case_mark or not case_mark.args:
+            continue
+        case_arg = case_mark.args[0]
+        if not isinstance(case_arg, ast.Constant) or case_arg.value != case['id']:
+            continue
+        origin = marks.get('pytest.mark.origin')
+        scope = next((kw.value for kw in origin.keywords if kw.arg == 'rule_build'), None) if origin else None
+        if build is None:
+            return scope is None
+        return isinstance(scope, ast.Constant) and scope.value == build
     return build is None
 
 
@@ -229,11 +237,12 @@ def _write_json(path, data):
 
 
 def _write(path, text):
-    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='\n', dir=path.parent,
-                                     delete=False) as handle:
-        stage = Path(handle.name)
-        handle.write(text)
+    handle = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='\n', dir=path.parent,
+                                         delete=False)
+    stage = Path(handle.name)
     try:
+        with handle:
+            handle.write(text)
         stage.replace(path)
     finally:
         stage.unlink(missing_ok=True)

@@ -237,7 +237,8 @@ def fixture_run(runs, hour, results, selected=None):
                     executed_case_ids=[f'ID-{n}' for n in results])
     (folder / 'run.json').write_text(json.dumps(meta), encoding='utf-8')
     (folder / 'summary.json').write_text(json.dumps(
-        [{'test': t, 'status': s, 'message': m} for t, (s, m) in results.items()]), encoding='utf-8')
+        [{'test': t, 'status': s, 'message': m, **({'case': f'ID-{t}'} if selected is not None else {})}
+         for t, (s, m) in results.items()]), encoding='utf-8')
     return folder
 
 

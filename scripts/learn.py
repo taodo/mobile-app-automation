@@ -60,10 +60,16 @@ def load_run(run_dir):
     if steps_file.exists():
         steps = [json.loads(ln) for ln in steps_file.read_text(encoding='utf-8').splitlines() if ln.strip()]
     run_id = meta.get('run_id') or run_dir.name
+    summary = summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None
+    if summary and 'selected_case_ids' in meta:
+        planned = meta.get('planned_case_ids', meta['selected_case_ids'])
+        _, surplus = summary_check.selection_counts(summary, meta, planned)
+        if surplus:
+            raise summary_check.InvalidSummary(f'{run_id}: results outside the selection')
     return {
         'id': run_id, 'dir': run_dir, 'meta': meta, 'steps': steps,
         # None: never written, []: no test ran. An invalid one raises: this run is rejected, or skipped as history.
-        'summary': summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None,
+        'summary': summary,
         'app_id': meta.get('app_id') or DEFAULT_APP,
         'kind': meta.get('kind') or run_id.rsplit('-', 1)[-1],
         'started': start_time(meta, run_id),

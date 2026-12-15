@@ -65,12 +65,19 @@ def load(path):
 def _selection_counts(rows, path, planned):
     try:
         meta = json.loads((Path(path).parent / 'run.json').read_bytes().decode('utf-8-sig'))
-        selected = meta['selected_tests']
-        if not isinstance(selected, list) or not all(isinstance(name, str) for name in selected):
+        if not isinstance(meta, dict):
             raise TypeError
     except (OSError, ValueError, KeyError, TypeError):
         raise InvalidSummary('run.json does not say which tests were selected') from None
 
+    return selection_counts(rows, meta, planned)
+
+
+def selection_counts(rows, meta, planned):
+    # Shared by the runner and the learner. Missing rows are reported, surplus rows are unsafe.
+    selected = meta.get('selected_tests')
+    if not isinstance(selected, list) or not all(isinstance(name, str) for name in selected):
+        raise InvalidSummary('run.json does not say which tests were selected')
     tests = {row['test'] for row in rows}
     missing = len(set(selected) - tests)
     if planned is None:
@@ -87,7 +94,8 @@ def _selection_counts(rows, path, planned):
     if 'selected_case_ids' in meta:
         selected_cases = meta['selected_case_ids']
         if (not isinstance(selected_cases, list) or len(selected_cases) != len(selected)
-                or not all(_case_id(case) for case in selected_cases) or len(set(selected)) != len(selected)):
+                or not all(_case_id(case) for case in selected_cases) or len(set(selected)) != len(selected)
+                or len(set(selected_cases)) != len(selected_cases)):
             raise InvalidSummary('run.json does not pair selected test names with case IDs')
         case_by_test = dict(zip(selected, selected_cases))
         if any(row['test'] in case_by_test and case_by_test[row['test']] != row['case'] for row in rows):

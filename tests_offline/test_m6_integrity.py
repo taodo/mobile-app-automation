@@ -80,3 +80,36 @@ def test_case_identity_partial_results_report_and_memory(tmp_path, monkeypatch):
     custom = tmp_path / 'custom'
     monkeypatch.setattr(sys, 'argv', ['learn.py', '--run', str(run), '--out', str(custom)])
     assert learn.main() == 0 and (custom / 'memory/fixture/knowledge.json').is_file()
+
+
+@pytest.mark.parametrize('fault', ['surplus', 'wrong_id', 'outside_plan'])
+def test_invalid_pass_cannot_resolve_a_failure_or_enter_history(tmp_path, fault):
+    runs = tmp_path / 'runs'
+    for day in (1, 2, 3):
+        folder = runs / f'2026120{day}T000000Z-replay'
+        folder.mkdir(parents=True)
+        meta = dict(app_id='fixture', build='1 (1)', apk_sha256='a' * 64,
+                    selected_tests=['b'], selected_case_ids=['B'])
+        rows = [dict(test='b', case='B', status='FAIL_PRODUCT', message='bad total')]
+        if day == 2:
+            bad = folder
+            rows[0]['status'] = 'PASS'
+            if fault == 'surplus':
+                meta.update(selected_tests=['a'], selected_case_ids=['A'])
+                rows.append(dict(test='a', case='A', status='SKIPPED'))
+            elif fault == 'wrong_id':
+                rows[0]['case'] = 'A'
+            else:
+                meta['planned_case_ids'] = ['A']
+        (folder / 'run.json').write_text(json.dumps(meta), encoding='utf-8')
+        (folder / 'summary.json').write_text(json.dumps(rows), encoding='utf-8')
+    with pytest.raises(learn.summary_check.InvalidSummary):
+        learn.analyse(bad, runs, tmp_path)
+    assert not (tmp_path / 'memory').exists()
+    report, _ = learn.analyse(folder, runs, tmp_path)
+    out = json.loads((report.parent / f'analysis-{folder.name}.json').read_text(encoding='utf-8'))
+    assert out['totals'] == {'repeated_failure': 1}
+    assert bad.name not in out['history_run_ids'] and any(bad.name in w for w in out['warnings'])
+    memory = json.loads((tmp_path / 'memory/fixture/knowledge.json').read_text(encoding='utf-8'))
+    records = next(iter(memory['builds'].values()))['tests']['b']
+    assert [r['status'] for r in records] == ['FAIL_PRODUCT', 'FAIL_PRODUCT']

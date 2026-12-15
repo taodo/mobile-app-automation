@@ -157,6 +157,7 @@ def test_valid_flow_to_done_keeps_data_values_local(env):
             'topic': None, 'build': None}
     cases = _cases([2, 3, 4], expects=[{'check': 'expect visible text=Accounts', 'rule': 'LOGIN-01', 'reason': 'r'},
                                        {'check': f'expect text id=owner = Welcome {USER}', 'rule': 'NOPE'}],
+                   preconditions=[f'Account {USER}\n is available', '', None, 42, f'Password is {PASSWORD}'],
                    questions=[])
     doc = env.run([*LOGIN, cases], rules={'rules': [rule], 'conflicts': [], 'errors': []})
 
@@ -168,6 +169,7 @@ def test_valid_flow_to_done_keeps_data_values_local(env):
     first, second = doc['proposals'][0]['expects']
     assert first['rule'] == 'LOGIN-01' and second['rule'] is None
     assert second['check'] == 'expect text id=owner = Welcome {user}'
+    assert doc['proposals'][0]['preconditions'] == ['Account {user} is available', 'Password is {password}']
     assert doc['proposals'][0]['steps'] == [2, 3, 4] and doc['proposals'][0]['questions'] == []
     assert doc['usage'] == {'agent_invocations': 5, 'api_calls': 5, 'calls_unknown': 0, 'input_tokens': None,
                             'output_tokens': None, 'total_tokens': None, 'models': []}

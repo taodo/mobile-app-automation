@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from mda import onboard
+from mda import discovery, hermes_agent, onboard
 from mda.config import SetupError
 
 RULES = "RULE R-1: Sign-in opens the account list.\n"
@@ -143,6 +143,42 @@ def test_retry_refuses_a_value_that_is_not_a_run_id(tmp_path):
     _profile(tmp_path)
     with pytest.raises(SetupError, match='Not a run ID'):
         onboard.retry('fixture', '..\\..\\secrets', root=tmp_path)
+
+
+@pytest.mark.parametrize('source', ['original', 'retry'])
+def test_retry_reports_only_current_usage_and_preserves_cached_history(tmp_path, capsys, monkeypatch, source):
+    _profile(tmp_path)
+    proposals = [{'title': 'Open it', 'steps': [2], 'expects': [{'check': 'expect visible text=Open'}]}]
+    found = _found(tmp_path, charter='Open the list', data_names=[], rules=[], conflicts=[],
+                   steps=[{'seq': 2, 'step': 'tap text=Open', 'result': 'DONE', 'evidence': ['002.xml']}],
+                   proposals=proposals if source == 'original' else [])
+    (found.parent / 'run.json').write_text(json.dumps({'package': 'org.example.fixture'}), encoding='utf-8')
+    (found.parent / '002.xml').write_text('<hierarchy><node text="Open"/></hierarchy>', encoding='utf-8')
+    before = found.read_bytes()
+    calls = []
+
+    def draft(*args, **kwargs):
+        calls.append(1)
+        return {'status': 'ok', 'cases': proposals, 'explored': 'Opened', 'usage': {'api_calls': 1, 'total_tokens': 50}}
+
+    monkeypatch.setattr(hermes_agent, 'propose_cases', draft)
+    saved = found
+    if source == 'retry':
+        assert onboard.retry('fixture', RUN, root=tmp_path, ai=True) == 0
+        assert 'Hermes: 1 invocation(s), model requests: 1, 50 tokens counted' in capsys.readouterr().out
+        saved = found.parent / 'discovery-retry-1.json'
+    history = {path: path.read_bytes() for path in found.parent.iterdir()}
+
+    for ai in (True, False):
+        assert onboard.retry('fixture', RUN, root=tmp_path, ai=ai) == 0
+        out = capsys.readouterr().out
+        assert 'Reusing saved case drafts. Hermes: 0 invocation(s), model requests: 0 for this command.' in out
+        assert 'tokens counted' not in out and 'confirmed model request(s)' not in out
+        assert discovery.propose_from_run('fixture', RUN, root=tmp_path, ai=ai) == saved
+
+    assert len(calls) == (1 if source == 'retry' else 0)
+    assert found.read_bytes() == before
+    assert {path: path.read_bytes() for path in found.parent.iterdir()} == history
 
 
 def test_switch_shaped_values_are_quoted():

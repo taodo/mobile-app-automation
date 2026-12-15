@@ -182,6 +182,8 @@ def _proposals(cases, done, rule_ids, mask):
     for case in cases:
         if not isinstance(case, dict):
             continue
+        given_preconditions = case.get('preconditions')
+        preconditions = [_line(item, mask) for item in given_preconditions] if isinstance(given_preconditions, list) else []
         questions = [_line(item, mask) for item in case.get('questions') or [] if _line(item, mask)] \
             if isinstance(case.get('questions'), list) else []
         given = case.get('steps') if isinstance(case.get('steps'), list) else []
@@ -199,7 +201,8 @@ def _proposals(cases, done, rule_ids, mask):
             expects.append({'check': check, 'rule': rule if isinstance(rule, str) and rule in rule_ids else None,
                             'reason': _line(item.get('reason'), mask)})
         proposals.append({'title': _line(case.get('title'), mask) or 'Untitled case',
-                          'goal': _line(case.get('goal'), mask), 'steps': steps, 'expects': expects,
+                          'goal': _line(case.get('goal'), mask),
+                          'preconditions': [item for item in preconditions if item], 'steps': steps, 'expects': expects,
                           'questions': questions})
     return proposals
 
@@ -482,11 +485,15 @@ def _check_identity(doc, folder, profile, app_id):
     if doc.get('app_id') != app_id:
         raise SetupError(f"Run {folder.name} belongs to app '{doc.get('app_id')}', not '{app_id}'")
     try:
-        package = Run(folder.name, folder).read_meta().get('package')
+        meta = Run(folder.name, folder).read_meta()
+        package = meta.get('package')
     except (OSError, ValueError, TypeError, AttributeError):
         raise SetupError(f"Cannot read {folder / 'run.json'}") from None
     if package != profile['package']:
         raise SetupError(f"Run {folder.name} explored package {package}, not {profile['package']}")
+    # A profile can use a compatible APK other than its default. Compare the actual recorded build.
+    if meta.get('app_id', app_id) != app_id or meta.get('build', doc.get('build')) != doc.get('build'):
+        raise SetupError(f"App or build mismatch in {folder.name}. Evidence kept. Check run.json and discovery.json.")
     build = profile.get('build')
     if build and doc.get('build') != build:
         raise SetupError(f"Run {folder.name} explored build {doc.get('build')}, the profile records {build}")
@@ -511,6 +518,12 @@ def propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, 
     Otherwise, with ai, the outcome is written to the next discovery-retry-K.json: of one model call, or
     of none when the run completed no step. Without ai, SetupError.
     """
+    path, _ = _propose_from_run(app_id, run_id, provider=provider, model=model, timeout=timeout, root=root, ai=ai)
+    return path
+
+
+def _propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, root=ROOT, ai=True):
+    """Return the draft path and whether it was reused from an earlier command."""
     profile = load(app_id, root)
     if not re.fullmatch(_NAME, run_id) or not run_id.strip('.'):
         raise SetupError(f'Not a run id: {run_id}')
@@ -519,14 +532,18 @@ def propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, 
     doc = _read_doc(original)
     _check_identity(doc, folder, profile, app_id)
     if doc.get('proposals'):
-        return original
+        return original, True
     retries = _retry_files(folder)
     for number in sorted(retries, reverse=True):
         try:
-            if _read_doc(retries[number]).get('proposals'):
-                return retries[number]
+            cached = _read_doc(retries[number])
         except SetupError:
-            pass  # an interrupted retry holds nothing
+            continue  # an interrupted retry holds nothing
+        if cached.get('proposals'):
+            if any(cached.get(key) != doc.get(key) for key in ('app_id', 'build')):
+                raise SetupError(f"App or build mismatch in {retries[number].name}. Evidence kept. "
+                                 f"Check the draft against discovery.json in {folder.name}.")
+            return retries[number], True
     if not ai:
         raise SetupError('This run has no case drafts yet: add -AI to draft them (one model request)')
 
@@ -549,7 +566,7 @@ def propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, 
     retry.update(proposals=[], explored='', retry_of=original.name)
     if not completed:  # nothing to draft from: no eligible flows, and no call
         retry.update(usage=_usage([]), explored=_stopped_line(0, doc.get('stop_reason')))
-        return _write_retry(folder, retry)
+        return _write_retry(folder, retry), False
     if not done:
         raise SetupError(f'Run {run_id} has no stored screen of its completed steps to draft cases from')
 
@@ -566,7 +583,7 @@ def propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120, 
         retry['proposal_error'] = mask(f'{type(error).__name__}: {error}')[:300]
     retry['usage'] = _usage([usage])
     retry['explored'] = retry['explored'] or _stopped_line(len(done), doc.get('stop_reason'))
-    return _write_retry(folder, retry)
+    return _write_retry(folder, retry), False
 
 
 def main(argv=None):

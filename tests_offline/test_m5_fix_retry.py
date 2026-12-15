@@ -161,6 +161,26 @@ def test_wrong_app_build_or_record_is_refused(real, monkeypatch):
     assert fake.calls == [] and not list(folder.glob('discovery-retry-*'))
 
 
+@pytest.mark.parametrize('field,wrong', [('app_id', 'other'), ('build', '2.0 (2)')])
+@pytest.mark.parametrize('record', ['run.json', 'discovery-retry-1.json'])
+def test_inconsistent_evidence_never_calls_or_merges(tmp_path, monkeypatch, record, field, wrong):
+    _profile(tmp_path, 'notes', OTHER)
+    folder = tmp_path / 'evidence' / 'runs' / OTHER_RUN
+    folder.mkdir(parents=True)
+    identity = {'app_id': 'notes', 'build': '1.0 (1)'}
+    records = {'discovery.json': identity, 'run.json': dict(identity, package=OTHER),
+               'discovery-retry-1.json': dict(identity, proposals=[{'title': 'Draft'}])}
+    records[record][field] = wrong
+    for name, doc in records.items():
+        (folder / name).write_text(json.dumps(doc), encoding='utf-8')
+    before = _bytes(folder)
+    fake = FakeDraft()
+    monkeypatch.setattr(hermes_agent, 'propose_cases', fake)
+    with pytest.raises(SetupError, match='App or build mismatch'):
+        _retry(tmp_path, 'notes', OTHER_RUN)
+    assert not fake.calls and _bytes(folder) == before
+
+
 def test_unrelated_app_with_data_and_a_rule_conflict(tmp_path, monkeypatch):
     _profile(tmp_path, 'notes', OTHER)
     (tmp_path / 'apps' / 'notes' / 'data.txt').write_text('owner=sam@example.test\n', encoding='utf-8')

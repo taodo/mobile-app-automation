@@ -24,6 +24,7 @@ One block per case. Copy the example below this comment, edit it, set "status: a
 Source of every expect: "rule <ID> (<file>:<line>)", "QA" (you confirmed it) or "PENDING".
 Discovery writes PENDING: confirm by deleting the word PENDING (keeps the cited rule) or by writing QA.
 A PENDING expect or a "question:" line blocks export.
+Use "precondition:" for any starting condition QA should review.
 
 ## CASE {prefix}-001: Sign in
 status: pending
@@ -119,7 +120,8 @@ def parse(path):
                 case = None
                 continue
             case = {'id': match[1], 'title': match[2].strip(), 'status': None, 'goal': '', 'source': None, 'build': None,
-                    'steps': [], 'expects': [], 'observed': [], 'hermes': [], 'questions': [], 'line': number}
+                    'preconditions': [], 'steps': [], 'expects': [], 'observed': [], 'hermes': [], 'questions': [],
+                    'line': number}
             if case['id'] in ids:
                 error(number, f"case ID {case['id']} is used twice")
             ids.add(case['id'])
@@ -156,8 +158,9 @@ def parse(path):
                 case['steps'].append(value)
             except ValueError as problem:
                 error(number, str(problem))
-        elif key in ('observed', 'hermes', 'question'):
-            case['questions' if key == 'question' else key].append(value)
+        elif key in ('precondition', 'observed', 'hermes', 'question'):
+            field = f'{key}s' if key in ('precondition', 'question') else key
+            case[field].append(value)
         else:
             error(number, f'unknown line: {line[:80]}')
     if comment:
@@ -268,6 +271,11 @@ def _block(case_id, title, proposal, run_id, seqs, done, discovery, data):
         lines.append(f"build: {_line(discovery['build'])}")  # APK identity, not QA data: verbatim
     if run_id:
         lines.append(f"source run: {run_id} (steps {', '.join(str(n) for n in seqs)})")
+    preconditions = proposal.get('preconditions')
+    if isinstance(preconditions, list):
+        for item in preconditions:
+            if isinstance(item, str) and (condition := clean(item)):
+                lines.append(f'precondition: {condition}')
     for seq in seqs:
         if seq in done and _is_step(done[seq]['step']):
             lines.append(f"step: {redact_step(done[seq]['step'], data)}")
@@ -289,7 +297,7 @@ def _block(case_id, title, proposal, run_id, seqs, done, discovery, data):
         lines.append(f"{redact_check(check, data)} | PENDING{cited}")
         expects += 1
         if kind == 'text':
-            reasons.append('value seen on screen; QA confirms it by changing the source to QA')
+            reasons.append('Verify the proposed text against a requirement or an independent QA check.')
         if expect.get('reason'):
             reasons.append(clean(expect['reason']))
     if not expects:

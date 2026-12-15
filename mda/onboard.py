@@ -64,7 +64,9 @@ def _summary(result):
     if not result['added'] and not result['pending']:
         print('No new case proposals.')
         return
-    print('Next: edit the review file, set "status: approved", then run onboard.ps1 -App <app> -Export')
+    print('Next: check expectations and resolve questions in the review file. '
+          'Set "status: approved" only for cases ready to export, then run '
+          f'.\\scripts\\onboard.ps1 -App {result["path"].parent.name} -Export')
 
 
 def usage_line(usage):
@@ -94,7 +96,7 @@ def retry_command(app_id, run_id, provider=None, model=None):
     return command + (f" -Provider {_ps(provider)}" if provider else '') + (f" -Model {_ps(model)}" if model else '')
 
 
-def report(app_id, found_path, provider=None, model=None, root=ROOT):
+def report(app_id, found_path, provider=None, model=None, root=ROOT, *, cached=False):
     """Print one discovery outcome and merge its proposals. Returns the exit code (0 usable, 2 not)."""
     found_path = Path(found_path)
     found = json.loads(found_path.read_text(encoding='utf-8'))
@@ -103,7 +105,10 @@ def report(app_id, found_path, provider=None, model=None, root=ROOT):
     stop = str(found.get('stop_reason') or '')
     print(f"Discovery run: {run_id}  ({found.get('status')}: {stop})")
     print(f"Explored: {found.get('explored')}")
-    print(usage_line(found.get('usage') or {}))
+    if cached:
+        print(f"Reusing saved case drafts. {usage_line({})} for this command.")
+    else:
+        print(usage_line(found.get('usage') or {}))
     if found.get('proposal_error'):
         print(f"Case drafting failed: {found['proposal_error']}")
         print(f"The {done} explored action(s) are kept in evidence\\runs\\{run_id}. Draft cases again, without exploring:")
@@ -140,8 +145,8 @@ def retry(app_id, run_id, provider=None, model=None, root=ROOT, ai=True):
     from mda import discovery
     if not review.RUN_ID.fullmatch(str(run_id or '')):
         raise SetupError(f"Not a run ID: {run_id!r} (copy it from the discovery output, e.g. 20261215T...-exploratory)")
-    found = discovery.propose_from_run(app_id, run_id, provider=provider, model=model, root=root, ai=ai)
-    return report(app_id, found, provider, model, root)
+    found, cached = discovery._propose_from_run(app_id, run_id, provider=provider, model=model, root=root, ai=ai)
+    return report(app_id, found, provider, model, root, cached=cached)
 
 
 def main(argv=None):

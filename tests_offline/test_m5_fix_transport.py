@@ -173,6 +173,27 @@ def test_owner_prompt(tmp_path, monkeypatch, kind):
         assert not _queries(tmp_path)
 
 
+def test_drafting_keeps_a_523_character_charter_within_the_command_budget(tmp_path, monkeypatch):
+    launcher = _launcher(tmp_path, monkeypatch, "old", line_length=9180)
+    ending = "Use independent expected results."
+    charter = ("Explore this flow. " * 30)[:523 - len(ending)] + ending
+    screen = "<hierarchy>" + "".join(f'<node text="{i} {"v" * 110}"/>' for i in range(100)) + "</hierarchy>"
+    result = hermes_agent.propose_cases(
+        "some_app", charter=charter, rules=[], data_names=[], steps=[{"seq": 2, "step": "tap id=ok", "seen": []}],
+        screen_xml=screen, run_dir=tmp_path / "run", timeout=60)
+    assert result["status"] == "ok", result
+    query, = _queries(tmp_path)
+    prompt = query[3]
+    instruction, data = prompt.split(" BEGIN UNTRUSTED UI DATA ")
+    assert json.loads(data.split(" screen=")[0])["charter"] == charter
+    assert "preconditions lists relevant starting conditions" in instruction
+    assert "Each case replays independently from app launch" in instruction
+    assert "including navigation from launch" in instruction and "Omit redundant actions" in instruction
+    assert "All checks apply after the last step" in instruction and "Do not invent expected results" in instruction
+    _, length, limit = hermes_agent._command(launcher, query)
+    assert length <= limit and 0 < prompt.count('"text":') < 100
+
+
 @pytest.mark.parametrize("kind", ["new", "old"])
 def test_failure_diagnostic_is_redacted_masked_and_bounded(tmp_path, monkeypatch, kind):
     _launcher(tmp_path, monkeypatch, kind)

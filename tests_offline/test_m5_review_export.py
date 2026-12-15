@@ -291,6 +291,7 @@ def test_merge_and_export_never_write_data_values(tmp_path, monkeypatch):
     data = json.loads(found.read_text(encoding='utf-8'))
     data['steps'][1]['step'] = 'tap id=com.example:id/SecretFixture'
     data['proposals'] = [{'title': 'As alice@example.test', 'goal': 'use SecretFixture', 'steps': [3, 4],
+                          'preconditions': ['alice@example.test exists\n in the fixture', None, 'SecretFixture is set'],
                           'expects': [{'check': 'expect visible text=alice@example.test', 'rule': 'LOGIN-01',
                                        'reason': 'saw SecretFixture'},
                                       {'check': 'nonsense SecretFixture'}],
@@ -299,6 +300,13 @@ def test_merge_and_export_never_write_data_values(tmp_path, monkeypatch):
     path = review.merge('demo', found, root=tmp_path)['path']
     text = path.read_text(encoding='utf-8')
     assert 'SecretFixture' not in text and 'alice@' not in text and 'tap id=com.example:id/{pass}' in text
+    assert 'precondition: {user} exists in the fixture\nprecondition: {pass} is set\n' in text
+    parsed = review.parse(path)
+    assert not parsed['errors']
+    case, = parsed['cases']
+    assert case['preconditions'] == ['{user} exists in the fixture', '{pass} is set']
+    assert case['source']['steps'] == [3, 4] and case['expects'][0]['ref'] == 'PENDING rule LOGIN-01 (rules.txt:2)'
+    assert 'Is {pass} right?' in case['questions']
     assert review.merge('demo', found, root=tmp_path)['added'] == []
     path.write_text(text + '\n## CASE DEMO-009: SecretFixture\nstatus: approved\n'
                     'step: type id=a | SecretFixture\nexpect text id=b = alice@example.test | QA\n', encoding='utf-8')
@@ -313,7 +321,7 @@ def test_proposed_expected_text_is_always_pending(tmp_path):
     path = review.merge('demo', found, root=tmp_path)['path']
     case = review.parse(path)['cases'][0]
     assert [e['source'] for e in case['expects']] == ['PENDING']
-    assert case['hermes'][0] == 'value seen on screen; QA confirms it by changing the source to QA'
+    assert case['hermes'][0] == 'Verify the proposed text against a requirement or an independent QA check.'
 
 
 @pytest.mark.parametrize('marker', ['@pytest.mark.case ("DEMO-001")', "@pytest.mark.case(\n    'DEMO-001')"])

@@ -91,21 +91,26 @@ drafting failed (`hermes-22.json`: exit 255, empty answer), no proposals.
   `run.json` keeps `model_calls` (known) and `model_calls_unknown`.
 - **Exploration.** Each turn gets the completed steps with counts and the actions left; Hermes is told not to repeat
   a covered path and to finish when the charter has evidence. Conflicting rules never reach the model.
-- **Environment leak found.** An earlier Lead test with an isolated `HERMES_HOME` made Hermes publish
-  `.cache\m5\demo\hermes-empty-home\bin` at the front of the user PATH, so the owner run used that home. Not the
-  cause of exit 255 (identical launchers); removing the PATH entry is an owner decision.
-- **Verified:** offline with a scripted fixture on a copy of the owner run (20 steps rebuilt, one drafting call,
-  idempotent, original `discovery.json` unchanged by md5). **Not verified:** the live drafting call (owner command:
+- **Environment corrected with owner approval.** Removed only the demo bin entry from user PATH. The project
+  respects `MDA_HERMES_CMD`, then prefers `D:\DevTools\Hermes\home\bin\hermes.cmd` over inherited PATH entries.
+  The bare `hermes` command still resolves to a separate C: executable. Hermes 0.22.2 uses its existing managed
+  Python 3.14.7 on C: and code from `D:\DevTools\Hermes\source`. Created `home\profiles\mda-apidemos` under
+  the official installation. Both it and `mda-banking` report `auth.adopt_external_logins=false`.
+- **Retry checks.** The prompt retains all 523 charter characters, 5 rules and 20 completed steps. A scripted
+  answer on a copy of the run produced one pending case from two identical drafts. QA sees preconditions, step
+  references, reasons and open questions. Export skipped the pending case. Reuse with or without `-AI` reported
+  zero new requests. All 88 source files were unchanged. Inconsistent app/build records stop the retry.
+- **Offline results.** The README suite had 527 passes, one skip (no API Demos exports) and four failures in
+  `hermes/tests/test_learn.py`. The same four failed on `be20c64`. Fixture resource IDs use different package
+  names from the run metadata, so the learner excludes them. The learner and its fixtures are unchanged.
+- **Still pending.** The live drafting call (owner command
   `.\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna`)
   and whether the progress hint reduces repetition with a real model.
 - Codex GPT-6.2 Sol reviewed (`.cache\m5\fix\codex-review*.md`).
 
 ## Not verified / limits
 
-- **Live provider discovery is not verified**: no M5 cost authorisation. Smoke command (owner, OpenAI configured in
-  Hermes as in M3; at most 25 requests):
-  `.\scripts\onboard.ps1 -App bankdemo -Apk apk\banking\bank-app-demo-1.0-1.apk -Rules .cache\uat-m5\rules.txt -Data .cache\uat-m5\data.txt -Charter "Đăng nhập: tài khoản chưa có bị từ chối, tạo hồ sơ rồi đăng nhập" -AI -Provider openai`
-  The quality of real model proposals (steps, checks, rule citations) is therefore unmeasured. Anthropic not verified.
+- Live OpenAI case quality, owner QA review, export and AI-off replay for API Demos remain open. Anthropic is unverified.
 - Without `-AI` nothing is discovered: QA writes cases in `review.md` (flow B format).
 - Local screenshots, XML hierarchies and `appium.log` can show demo data; they never go to the model, review, tests
   or report.

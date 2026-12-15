@@ -15,7 +15,7 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 | M2 Hermes | **Accepted by owner** — integrated through the M2 pull request: readiness knowledge for any app, retirement, timing, short report; no speed gain shown (`docs/HANDOVER_M2.md`) | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | **Owner UAT passed (OpenAI live), integrated (PR #3, `89b2605`)** — official Hermes Agent 0.22.2 for locator recovery, verified zero-call reuse; Anthropic not verified live (`docs/HANDOVER_M3.md`) | Verified fallback and deterministic reuse |
 | M4 Optional personas | **Owner UAT passed, integrated (PR #4, `be20c64`)** (`docs/HANDOVER_M4.md`) | Distinct checks and evidence per strategy |
-| M5 Assisted onboarding | **Implemented and verified on the emulator with a scripted model; live provider discovery pending owner authorisation** (`docs/HANDOVER_M5.md`) | Discover, export and replay an app from a clean profile |
+| M5 Assisted onboarding | **Owner UAT in progress. Live exploration recorded 20 actions. Proposal retry, QA review, export and replay pending** (`docs/HANDOVER_M5.md`) | Discover, export and replay an app from a clean profile |
 | M6 End-to-end validation | PLANNED | Owner UAT and release decision |
 
 Product vision: `CORE_VISION.md`. It records business rule import and review for the M5 scope discussion; this is

@@ -1,10 +1,15 @@
 # Progress
 
-- **M5 Assisted onboarding: implemented, emulator-verified with a scripted model, live provider pending** (2026-12-15).
+- **M5 Assisted onboarding — owner UAT in progress** (2026-12-15).
+  OpenAI exploration of API Demos 3.1.0 (18) recorded 20 actions in `20261215T035233954430Z-exploratory`.
+  Drafting failed with exit 255. Offline retry on a copy retained the full charter, five rules and 20 actions.
+  Live `-FromRun`, QA review, export and AI-off replay remain open. See `docs/UAT_M5_VI.md`.
   `scripts\onboard.ps1`: blank profile from an APK, rules and demo data, optional Hermes discovery, `review.md` for QA,
   `-Export` of approved cases, replay with AI off. Blank profile on BankAppDemo 1.0: 2 exported cases PASS, a controlled
   wrong expectation FAIL_PRODUCT, 0 AI calls; QA case added to banking PASS, banking default suite unchanged. Real
-  Hermes invoked without credentials stops cleanly. 500 offline tests (after the owner UAT fix). `docs/HANDOVER_M5.md`, `docs/UAT_M5_VI.md`.
+  Hermes invoked without credentials stops cleanly. `tests_offline` had 507 passes and one skip (no exported
+  API Demos cases). The broader README command also found four pre-existing learner fixture failures reproduced
+  on M4. See `docs/HANDOVER_M5.md`.
 - M4 integrated through PR #4 (`be20c64`); owner UAT runs recorded in `docs/HANDOVER_M4.md`.
 - **M4 Optional personas: implemented, emulator-verified with AI off, owner UAT pending** (2026-12-14). `-Persona`
   selects perfectionist, diligent, chaotic or all; standard runs unchanged (Banking all 7 PASS + BANK-003, Sauce 2

@@ -48,6 +48,8 @@ Kỳ vọng: in `Discovery run: <run>-exploratory`, số lần gọi Hermes và 
 hoặc hết giới hạn, lệnh vẫn kết thúc và giữ phần đã khám phá.
 
 4. Mở `apps\bankdemo\review.md` và đọc từng case:
+   - `precondition:` ghi điều kiện ban đầu để QA kiểm tra. Khi chạy độc lập, case cần đủ bước từ lúc mở app.
+     Các dòng `expect` được kiểm tra sau bước cuối cùng.
    - `step:` là thao tác; `{user}` là tên trong `data.txt`, giá trị thật không bao giờ gửi cho model.
    - Mọi kỳ vọng do AI đề xuất đều bắt đầu bằng `PENDING`; AI không tự tạo được kỳ vọng xuất được.
    - `| PENDING rule LOGIN-01 (rules.txt:2)`: AI dẫn quy tắc LOGIN-01. Nếu đúng, xóa chữ `PENDING` (còn
@@ -76,16 +78,21 @@ ghi expected là giá trị của bạn và observed là chữ trên màn hình.
 
 ## Khi soạn case bị lỗi — soạn lại từ run đã khám phá
 
-Nếu discovery in `Case drafting failed: ...` (exit 2), các bước đã khám phá vẫn được giữ. Không cần khám phá lại,
-không cần emulator: dán đúng lệnh mà màn hình in ra, ví dụ với run API Demos:
+Nếu discovery in `Case drafting failed: ...` (exit 2), các bước đã khám phá vẫn được giữ. Lệnh sau chỉ soạn case
+từ run API Demos đã lưu, không cài lại APK hay khởi động emulator. Dùng cửa sổ PowerShell đã cấu hình OpenAI
+như khi khám phá. Lần soạn mới có phí API.
 
 ```powershell
 .\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna
 ```
 
-Kỳ vọng: `Hermes: 1 invocation(s), model requests: 1`, các case mới trong `apps\apidemos\review.md`, mọi kỳ vọng ở
-trạng thái `PENDING`. Run gốc có thêm `discovery-retry-1.json` và `hermes-N.json`; `discovery.json` gốc không đổi.
-Chạy lại lệnh lần nữa: không gọi model, không thêm case trùng. Bỏ `-AI` thì chỉ dùng bản soạn đã có, không gọi model.
+Lệnh gọi Hermes một lần để soạn case. Nếu có đề xuất, mở `apps\apidemos\review.md` và kiểm tra từng kỳ vọng
+`PENDING` theo quy tắc hoặc căn cứ độc lập. Chẳng hạn, chỉ thấy hộp thoại biến mất chưa đủ chứng minh Cancel
+không xác nhận hành động. Giữ câu hỏi mở nếu chưa có căn cứ.
+
+Run có thêm `discovery-retry-1.json` và `hermes-N.json`. File `discovery.json` gốc không đổi. Khi đã có đề xuất,
+chạy lại sẽ báo `model requests: 0` và không thêm case trùng. Bỏ `-AI` để chỉ đọc bản soạn đã có. Nếu chưa có
+case, xem lý do trên màn hình trước khi thử lại.
 
 Dòng usage ghi `21 confirmed model request(s), 1 invocation(s) with unknown usage` khi có lần gọi Hermes không báo
 số request: con số đó là phần đã xác nhận, không phải tổng.

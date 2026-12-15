@@ -232,10 +232,10 @@ def test_launcher_preference_order(fake_launcher, tmp_path, monkeypatch):
 
     assert hermes_agent.launcher_path() == fake_launcher.resolve()
     monkeypatch.delenv("MDA_HERMES_CMD")
-    assert hermes_agent.launcher_path() == paths["hermes.cmd"].resolve()
-    del found["hermes.cmd"]
     assert hermes_agent.launcher_path() == paths["default.cmd"].resolve()
     monkeypatch.setattr(hermes_agent, "DEFAULT_LAUNCHER", tmp_path / "missing.cmd")
+    assert hermes_agent.launcher_path() == paths["hermes.cmd"].resolve()
+    del found["hermes.cmd"]
     assert hermes_agent.launcher_path() == paths["hermes.exe"].resolve()
 
 

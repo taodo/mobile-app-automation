@@ -45,6 +45,9 @@ def parse_badging(text):
     native = re.search(r"^native-code: (.+)$", text, re.M)
     found = {'package': package[1], 'version_code': package[2], 'version_name': package[3],
              'min_sdk': int(min_sdk[1]) if min_sdk else 1}
+    activity = re.search(r"^launchable-activity: name='([^']+)'", text, re.M)
+    if activity:  # absent: nothing a launcher can start
+        found['activity'] = activity[1]
     if native:  # absent: no native code, runs on any ABI
         found['abis'] = re.findall(r"'([^']+)'", native[1])
     return found

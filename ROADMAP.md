@@ -8,14 +8,14 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 
 ## Starting point and order
 
-| Milestone | Status (2026-12-14) | Exit evidence |
+| Milestone | Status (2026-12-15) | Exit evidence |
 | --- | --- | --- |
 | M0 Exploratory and replay | Existing tested baseline | Sauce evidence linked to five repeatable pytest cases |
 | M1 Reusable runner | **Accepted by owner** — integrated through PR #1 | Suite and case selection, additional QA cases, APK and upgrade checks, AC17 below; `docs/HANDOVER_M1.md` |
 | M2 Hermes | **Accepted by owner** — integrated through the M2 pull request: readiness knowledge for any app, retirement, timing, short report; no speed gain shown (`docs/HANDOVER_M2.md`) | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | **Owner UAT passed (OpenAI live), integrated (PR #3, `89b2605`)** — official Hermes Agent 0.22.2 for locator recovery, verified zero-call reuse; Anthropic not verified live (`docs/HANDOVER_M3.md`) | Verified fallback and deterministic reuse |
-| M4 Optional personas | **Implemented and verified on the emulator, owner UAT pending** (`docs/HANDOVER_M4.md`) | Distinct checks and evidence per strategy |
-| M5 Assisted onboarding | PLANNED | Discover, export and replay an app from a clean profile |
+| M4 Optional personas | **Owner UAT passed, integrated (PR #4, `be20c64`)** (`docs/HANDOVER_M4.md`) | Distinct checks and evidence per strategy |
+| M5 Assisted onboarding | **Owner UAT passed with OpenAI. Integration into `main` awaits owner approval** (`docs/HANDOVER_M5.md`) | API Demos from a blank profile. Five proposals, two approved and exported, both passed replay with zero model calls. |
 | M6 End-to-end validation | PLANNED | Owner UAT and release decision |
 
 Product vision: `CORE_VISION.md`. It records business rule import and review for the M5 scope discussion; this is

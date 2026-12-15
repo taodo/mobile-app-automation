@@ -25,6 +25,12 @@ powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\script
 # persona (optional):         ... -App banking -Persona perfectionist|diligent|chaotic|all
 ```
 
+New app or new case (M5): `scripts\onboard.ps1 -App myapp -Apk my.apk -Rules rules.txt -Data data.txt` creates a
+blank profile and `apps\myapp\review.md`; add `-Charter "..." -AI` to let the official Hermes Agent explore and
+propose cases; QA approves them in `review.md`; `onboard.ps1 -App myapp -Export` writes the pytest files; replay with
+`run_tests.ps1 -App myapp -Case <ID>` (AI off). Expectations come from rules or QA, never from what discovery saw.
+Owner guide: `docs/UAT_M5_VI.md`.
+
 Personas (optional, standard by default): without `-Persona` nothing changes. `-Persona perfectionist` checks UI
 integrity (controls on screen, labelled, not overlapping), `diligent` business rules and boundaries, `chaotic`
 interruptions (app sent to background, Back) and recovery, `all` the three together. Persona cases are ordinary

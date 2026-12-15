@@ -1,5 +1,8 @@
 # Onboarding a new Android app
 
+Assisted path (M5): `scripts\onboard.ps1` creates the profile, review file and generated tests described below;
+see `docs/HANDOVER_M5.md`. The manual path in this document still works for adapters with their own helpers.
+
 A new app adds its own files under `apps/<app_id>/` and needs no change to `mda/`, `scripts/` or `pytest.ini`.
 Use an `app_id` that is a Python identifier (starts with a letter or underscore, not a keyword): its modules are imported as
 `apps.<app_id>.<module>`.

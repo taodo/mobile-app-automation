@@ -45,7 +45,9 @@ def main(argv=None):
 
         new = install(profile, installer, path=args.new_apk, mode='upgrade')
         os.environ['MDA_APK_SHA256'] = new['sha256']
-        run.meta(build=new['build'], apk_sha256=new['sha256'], upgrade={'from': old, 'to': new})
+        run.meta(build=new['build'], apk_sha256=new['sha256'], apk_path=new['path'], install_mode='upgrade',
+                 installed=f"versionName={new['version_name']}", version_code=new['version_code'],
+                 upgrade={'from': old, 'to': new})
         record(run, 'upgrade', 'installed newer build', test=TEST, actual=new['build'])
         print(f"Upgraded {old['build']} ({old['sha256'][:12]}) -> {new['build']} ({new['sha256'][:12]})")
         driver = device.connect(profile, serial)

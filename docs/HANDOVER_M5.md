@@ -1,6 +1,9 @@
 # Handover M5 — Assisted onboarding and new cases
 
-Branch `feature/m5-assisted-onboarding` from `be20c64` (M4 merged through PR #4). Not pushed or merged.
+**Owner UAT passed on 2026-12-15** for the OpenAI workflow on Android API Demos. Tested revision `7a9cc90`.
+Branch `feature/m5-assisted-onboarding` from `be20c64` (M4 merged through PR #4) awaits owner approval for
+integration into `main`. No push, PR, merge or release yet.
+
 Lead Claude Opus 5.5; Claude Sonnet 5.5 workers (A: discovery and Hermes bridge, B: rules, review, export, replay
 runtime); Codex GPT-6.2 Sol independent review. Contract: `docs/orchestration/M5-CONTRACT.md`.
 
@@ -41,7 +44,39 @@ Vietnamese owner guide: `docs/UAT_M5_VI.md`.
   collection already finds in the app is refused.
   Tests run on `mda/steps.py` (shared fixture `app`, mismatches are product failures with evidence).
 
-## Acceptance evidence (2026-12-15, emulator API 33, AI off on every replay, locator fault plugin off)
+## Owner UAT — Android API Demos 3.1.0 (18)
+
+The owner imported a previously unknown APK as the blank profile `apidemos` and supplied five Alert Dialogs
+rules. Discovery and replay recorded the same package (`io.appium.android.apis`), build and APK SHA-256.
+The paths below refer to local evidence. The APK, profile, review, generated tests, evidence and memory stay outside Git.
+
+1. **Discovery.** In `evidence/runs/20261215T035233954430Z-exploratory/`, `discovery.json` records 20 completed
+   emulator actions and the step limit. Hermes used OpenAI `gpt-6-luna`. The first drafting attempt failed in
+   the Windows launcher (`hermes-22.json`, exit 255). The original discovery file retained its SHA-256.
+2. **Live retry.** In the same directory, `discovery-retry-1.json` references `discovery.json` and retains its
+   charter, rules and steps. `-FromRun` produced five proposals without repeating discovery. `hermes-23.json`
+   records exit 0 from the official installation. `hermes-23-usage.json` records one OpenAI `gpt-6-luna`
+   request and 8,504 tokens for drafting alone.
+3. **Review and export.** The owner approved two cases in `apps/apidemos/review.md`. Only those cases were
+   exported to `apps/apidemos/tests/` and registered in suite `qa` in `apps/apidemos/app.json`.
+
+| Case | Owner decision | Check or remaining question |
+|---|---|---|
+| APIDEMOS-001 | Approved, exported, PASS | Open the dialog and check that Cancel is visible (`DIALOG-01`, steps 3, 4, 5). |
+| APIDEMOS-002 | Pending | Which observable result proves confirmation? |
+| APIDEMOS-003 | Pending | Dismissal alone cannot distinguish cancellation from confirmation. |
+| APIDEMOS-004 | Approved, exported, PASS | Dismiss the dialog, reopen it from the previous screen and check that Cancel is visible again (`DIALOG-04`, steps 3, 4, 7, 8, 21). |
+| APIDEMOS-005 | Pending | How should QA verify that repeated opening and closing did not crash the app? |
+
+**Deterministic replay.** In `evidence/runs/20261215T0807311658103Z-replay/`, `run.json` shows suite `qa`
+selected and executed exactly APIDEMOS-001 and APIDEMOS-004 with AI off and zero model calls. `summary.json`
+links both results to the discovery steps. `junit.xml` confirms two passes with no failures, errors or skips.
+`result.txt` records exit 0 and `pytest.log` reports 27.56 seconds.
+
+`evidence/reports/apidemos/report-20261215T0807311658103Z-replay.md` records two new screen-readiness
+candidates and no prior knowledge reuse. This run provides no evidence of a speedup or fewer retries.
+
+## Earlier acceptance evidence (2026-12-15, emulator API 33, scripted discovery)
 
 APK: BankAppDemo 1.0 (1), `apk/banking/bank-app-demo-1.0-1.apk`, onboarded as the blank profile `bankonb` with
 isolated `MDA_MEMORY` and `HERMES_HOME` under `.cache\m5\demo`. Limits: same APK as an existing demo; the model in
@@ -100,17 +135,17 @@ drafting failed (`hermes-22.json`: exit 255, empty answer), no proposals.
   answer on a copy of the run produced one pending case from two identical drafts. QA sees preconditions, step
   references, reasons and open questions. Export skipped the pending case. Reuse with or without `-AI` reported
   zero new requests. All 88 source files were unchanged. Inconsistent app/build records stop the retry.
-- **Offline results.** The README suite had 527 passes, one skip (no API Demos exports) and four failures in
+- **Offline results before owner export.** `tests_offline` had 507 passes and one skip because API Demos had
+  no exported cases yet. The broader README suite had 527 passes, the same skip and four failures in
   `hermes/tests/test_learn.py`. The same four failed on `be20c64`. Fixture resource IDs use different package
   names from the run metadata, so the learner excludes them. The learner and its fixtures are unchanged.
-- **Still pending.** The live drafting call (owner command
-  `.\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna`)
-  and whether the progress hint reduces repetition with a real model.
 - Codex GPT-6.2 Sol reviewed (`.cache\m5\fix\codex-review*.md`).
 
 ## Not verified / limits
 
-- Live OpenAI case quality, owner QA review, export and AI-off replay for API Demos remain open. Anthropic is unverified.
+- Owner acceptance covers the OpenAI workflow and the two approved cases. Three drafts still need QA decisions.
+  Anthropic has not been tested live. The retry reused the original actions, so the effect of the new progress
+  hint on repeated actions remains unmeasured.
 - Without `-AI` nothing is discovered: QA writes cases in `review.md` (flow B format).
 - Local screenshots, XML hierarchies and `appium.log` can show demo data; they never go to the model, review, tests
   or report.

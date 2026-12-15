@@ -1,14 +1,18 @@
 # Progress
 
-- **M5 Assisted onboarding — owner UAT in progress** (2026-12-15).
-  OpenAI exploration of API Demos 3.1.0 (18) recorded 20 actions in `20261215T035233954430Z-exploratory`.
-  Drafting failed with exit 255. Offline retry on a copy retained the full charter, five rules and 20 actions.
-  Live `-FromRun`, QA review, export and AI-off replay remain open. See `docs/UAT_M5_VI.md`.
+- **M5 Assisted onboarding — owner UAT passed with OpenAI** (2026-12-15, tested at `7a9cc90`).
+  Integration into `main` awaits owner approval. Hermes and `gpt-6-luna` completed 20 actions on a new
+  API Demos 3.1.0 (18) profile in `20261215T035233954430Z-exploratory`. After the Windows launcher fix,
+  `-FromRun` generated five proposals without exploring again (`discovery-retry-1.json`, one request, 8,504 tokens).
+  The owner approved and exported APIDEMOS-001 and APIDEMOS-004. Suite `qa` replayed exactly those two in
+  `20261215T0807311658103Z-replay`. Both passed in 27.56 s with exit 0 and zero model calls. Two new screen-readiness
+  candidates were recorded. No performance improvement has been demonstrated. Cases 002, 003 and 005 await QA
+  clarification. Anthropic remains unverified live.
   `scripts\onboard.ps1`: blank profile from an APK, rules and demo data, optional Hermes discovery, `review.md` for QA,
   `-Export` of approved cases, replay with AI off. Blank profile on BankAppDemo 1.0: 2 exported cases PASS, a controlled
   wrong expectation FAIL_PRODUCT, 0 AI calls; QA case added to banking PASS, banking default suite unchanged. Real
-  Hermes invoked without credentials stops cleanly. `tests_offline` had 507 passes and one skip (no exported
-  API Demos cases). The broader README command also found four pre-existing learner fixture failures reproduced
+  Hermes invoked without credentials stops cleanly. Before the owner exported cases, `tests_offline` had 507 passes
+  and one skip (no API Demos exports yet). The broader README command found four existing learner fixture failures reproduced
   on M4. See `docs/HANDOVER_M5.md`.
 - M4 integrated through PR #4 (`be20c64`); owner UAT runs recorded in `docs/HANDOVER_M4.md`.
 - **M4 Optional personas: implemented, emulator-verified with AI off, owner UAT pending** (2026-12-14). `-Persona`

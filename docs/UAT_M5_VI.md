@@ -86,7 +86,11 @@ như khi khám phá. Lần soạn mới có phí API.
 .\scripts\onboard.ps1 -App apidemos -FromRun 20261215T035233954430Z-exploratory -AI -Provider openai -Model gpt-6-luna
 ```
 
-Lệnh gọi Hermes một lần để soạn case. Nếu có đề xuất, mở `apps\apidemos\review.md` và kiểm tra từng kỳ vọng
+Owner đã chạy thành công lệnh trên với GPT-6 Luna. Lần soạn lại tạo 5 đề xuất với 1 request và 8.504 token.
+Hai case APIDEMOS-001 và APIDEMOS-004 đã được duyệt, xuất và chạy đạt với AI tắt. Ba case còn lại vẫn chờ QA.
+Không cần chạy lại lệnh để xem các đề xuất đã lưu.
+
+Mở `apps\apidemos\review.md` và kiểm tra từng kỳ vọng
 `PENDING` theo quy tắc hoặc căn cứ độc lập. Chẳng hạn, chỉ thấy hộp thoại biến mất chưa đủ chứng minh Cancel
 không xác nhận hành động. Giữ câu hỏi mở nếu chưa có căn cứ.
 

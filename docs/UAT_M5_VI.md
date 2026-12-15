@@ -72,6 +72,8 @@ Kỳ vọng: mỗi case duyệt thành `apps\bankdemo\tests\test_bankdemo_00N.py
 bỏ qua kèm lý do. Báo cáo ghi `Gọi AI: 0`. Chạy `-Export` lần nữa: các case báo `unchanged`; file test bạn đã sửa tay
 được giữ nguyên (`kept-edited`).
 
+Từ M6, chạy lại `-Export` sau khi rút duyệt hoặc xóa case để gỡ case khỏi danh sách chạy. File vẫn còn trên đĩa. Xuất lại các case cũ dùng quy tắc theo phiên bản để bổ sung `rule_build`. Kiểm tra thủ công file đã sửa tay, nhất là khi đã xóa dòng nhận diện file sinh tự động. `-Charter` cần `-AI`.
+
 6. Kiểm kỳ vọng bị lệch: trong `review.md` sửa giá trị một dòng `expect text ... = ...` của case đã duyệt thành chữ
 khác, `-Export` (file chưa sửa tay sẽ được tạo lại), chạy lại case đó. Kỳ vọng: FAIL (lỗi sản phẩm), exit 1, báo cáo
 ghi expected là giá trị của bạn và observed là chữ trên màn hình.

@@ -32,6 +32,7 @@ failures. For banking, supply the pinned local demo APK at the path in
 
 ## 2. Choose what to run
 
+List installed profiles with `Get-ChildItem apps\*\app.json | Select-Object DirectoryName`.
 Pass these flags to `scripts\run_tests.ps1`. Sauce Labs is the default app.
 
 | Flags | Selection |
@@ -87,8 +88,25 @@ selecting it. Generated files are kept. Re-export also applies build scopes
 to generated tests that cite build-dependent rules. Existing apps can create
 a review file with `onboard.ps1 -App banking`.
 
-AI is opt-in. For discovery, pass `-Charter "<flow to explore>" -AI -Provider
-openai -Model <model-id>` to onboarding. Discovery resets demo app data on the
+For example, put `RULE SAVE-01 build=1.0: Saving shows a confirmation.`
+in rules.txt and demo values such as `first=Demo` in data.txt. Keep real
+credentials out of both. In review.md, resolve each `question:`, confirm
+the cited rule or replace `| PENDING` with `| QA` after independent review,
+then set `status: approved`. Use the same format to add another case.
+
+Optional discovery after import can incur API charges. Set up Hermes and
+the provider key first. Substitute your model and the printed run ID.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\onboard.ps1 -App myapp -Charter "Save a draft and check confirmation" -AI -Provider openai -Model YOUR_MODEL
+# Draft from saved steps without another emulator run or model request
+powershell -ExecutionPolicy Bypass -File scripts\onboard.ps1 -App myapp -FromRun YOUR_RUN_ID
+```
+
+Append `-AI -Provider openai -Model YOUR_MODEL` to the second command only
+for a paid proposal retry. Review and export as above. [M6 owner UAT](docs/UAT_M6_VI.md)
+
+AI is opt-in. Discovery resets demo app data on the
 test emulator and writes proposals for QA review. For blocked-locator recovery,
 pass `-AI -Provider openai -Model <model-id>` to the runner. Use the official
 Hermes Agent and configure the matching API key in the PowerShell process.
@@ -101,6 +119,16 @@ invocations from model requests. [AI setup and recovery](docs/UAT_M3_VI.md),
 - Use `-ShowWindow` to watch the emulator and `-AppiumPort <free-port>` if
   the configured port is busy. If boot fails, verify the `mda_api33` AVD and
   hardware acceleration with the emulator's `-accel-check` option.
+- On a slow cold boot, start the dedicated AVD visibly before testing with
+  `powershell -ExecutionPolicy Bypass -File scripts\start_emulator.ps1 -ShowWindow`.
+  If a run exits 2 on the first screen, check the screenshot and UI XML.
+  A system dialog can hide the app. For **System UI isn't responding**,
+  choose **Wait**. If the same Android System UI dialog returns on the
+  dedicated emulator, choose **Close app** for System UI so Android restarts
+  that process. Verify the UI stays responsive before a new run. Keep blocked
+  runs as evidence. Never dismiss a crash of the app being tested as a device
+  issue. For an already hidden emulator,
+  stop the dedicated test AVD when idle before starting it visibly.
 - After testing a newer APK, Android can reject the older default with
   `VERSION_DOWNGRADE`. Select a compatible newer build or use `-InstallMode
   fresh` when it is safe to erase the demo data.

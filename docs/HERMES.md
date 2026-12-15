@@ -91,7 +91,17 @@ và không dùng kiến thức) và hai khoảng không chồng nhau mới nói 
 `run.json` records `selected_tests`, `selected_case_ids` and `executed_case_ids`. A history test that was not
 selected is left out of the comparison: it is not missing, fixed or regressed, and a later full run compares it
 with its last older result. Runs without this metadata count as full runs. Test function names stay the history
-identity; knowledge stays per app and per build (APK SHA-256 read from the installed package).
+identity. The runner checks case IDs and their pairing with planned tests.
+Missing, duplicate or extra results invalidate the run. Knowledge is scoped by
+app and installed APK SHA-256. Set `MDA_MEMORY` to isolate the memory root.
+For independent analysis, `scripts\learn.py --run <run-directory> --out <folder>`
+writes memory and reports under that folder, ignoring the memory override.
+
+Explicit `MDA_HERMES_CMD` takes precedence, then
+`D:\DevTools\Hermes\home\bin\hermes.cmd`, then PATH. Standard replay runs
+without the agent. Use `-FaultLocator` only on the individual controlled
+run ([example](UAT_M3_VI.md)). Generated business assertions keep their
+approved targets even when recovery is enabled.
 
 ## Verdict and failure identity
 

@@ -1,7 +1,15 @@
 # Progress
 
+- **M6 release candidate prepared for [owner UAT](docs/UAT_M6_VI.md)** (2026-12-15).
+  Local branch `feature/m6-validation-release` from M5 `18c5a44`. Tested code `ce04dd2` had 557 passes with local
+  fixtures and 546 passes plus 11 expected skips in a clean clone. Android 13 runs reproduced all three Sauce
+  defects, duplicate Banking posting and the persona label finding. Banking default and both approved API Demos
+  cases passed. The Banking upgrade preserved balances and history. A deliberately wrong QA expectation failed.
+  AI-off replay reused the verified login locator. No new paid requests. See [evidence by revision and proposed
+  notes](docs/HANDOVER_M6.md). Targeted independent review complete. Owner sign-off, integration and release remain pending.
+
 - **M5 Assisted onboarding — owner UAT passed with OpenAI** (2026-12-15, tested at `7a9cc90`).
-  Integration into `main` awaits owner approval. Hermes and `gpt-6-luna` completed 20 actions on a new
+  Integrated into `main` through PR #5 (`18c5a44`). Hermes and `gpt-6-luna` completed 20 actions on a new
   API Demos 3.1.0 (18) profile in `20261215T035233954430Z-exploratory`. After the Windows launcher fix,
   `-FromRun` generated five proposals without exploring again (`discovery-retry-1.json`, one request, 8,504 tokens).
   The owner approved and exported APIDEMOS-001 and APIDEMOS-004. Suite `qa` replayed exactly those two in

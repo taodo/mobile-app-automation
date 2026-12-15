@@ -75,9 +75,9 @@ Both UAT reports were re-rendered into a scratch folder from the unchanged evide
 
 ```powershell
 $env:OPENAI_API_KEY = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'OpenAI API key')).Password
-$env:MDA_FAULT_LOCATOR = 'id=com.example.mikebanks.bankscorpfinancial:id/btn_login'
-$env:PYTEST_ADDOPTS = '-p scripts.locator_fault'
-powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -AI -Provider openai -Model <model-id>
+# M6 requires an explicit fault on each controlled replay.
+$fault = 'id=com.example.mikebanks.bankscorpfinancial:id/btn_login'
+powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -FaultLocator $fault -AI -Provider openai -Model YOUR_MODEL
 ```
 
 Verified with OpenAI by the owner run above. Still unverified: Anthropic with a real model; proposal quality beyond

@@ -51,14 +51,12 @@ Mặc định tối đa 3 lần gọi Hermes mỗi run (`$env:MDA_AI_MAX_CALLS`)
 
 ## 4. Thử phục hồi locator (khuyến nghị cho UAT)
 
-Lệnh dưới đây giả lập việc app đổi id nút Login, không sửa app hay test. Plugin chỉ có tác dụng khi đặt hai biến này.
+Lệnh dưới đây giả lập việc app đổi id nút Login, không sửa app hay test. Từ M6, chỉ lệnh có `-FaultLocator` mới mô phỏng lỗi. Lần đầu có thể tốn phí nếu chưa có locator đã xác minh.
 
 ```powershell
-$env:MDA_FAULT_LOCATOR = 'id=com.example.mikebanks.bankscorpfinancial:id/btn_login'
-$env:PYTEST_ADDOPTS = '-p scripts.locator_fault'
-powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -AI -Provider openai -Model <model-id>
-powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -AI -Provider openai -Model <model-id>
-Remove-Item Env:MDA_FAULT_LOCATOR, Env:PYTEST_ADDOPTS
+$fault = 'id=com.example.mikebanks.bankscorpfinancial:id/btn_login'
+powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -FaultLocator $fault -AI -Provider openai -Model YOUR_MODEL
+powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App banking -Case BANK-001 -FaultLocator $fault
 ```
 
 Kỳ vọng:

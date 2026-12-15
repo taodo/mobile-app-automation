@@ -97,41 +97,31 @@ def observe(state, action, label, locator=None, args=None, error=None):
     print(describe(xml))
 
 
-def main(argv):
+def open_session(serial, profile):
+    """New Appium session on the installed app and a new exploratory run. Returns (session, run_id, identity)."""
     global PACKAGE
-    cmd, args = argv[0], argv[1:]
-    if cmd == 'start':
-        serial = args[0]
-        profile = load(args[1] if len(args) > 1 else DEFAULT_APP)
-        PACKAGE = profile['package']
-        caps = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'appium:udid': serial,
-                'appium:appPackage': PACKAGE, 'appium:appActivity': profile['activity'], 'appium:appWaitActivity': '*',
-                'appium:noReset': True, 'appium:newCommandTimeout': 3600, 'appium:disableWindowAnimation': True}
-        value = call('POST', '/session', {'capabilities': {'alwaysMatch': caps}})
-        run_id = new_run_id('exploratory')
-        found = installed_identity(Adb(serial), PACKAGE)  # whatever is installed, not the pinned default
-        state = {'session': value['sessionId'], 'run_id': run_id, 'app': profile['app_id']}
-        STATE.parent.mkdir(exist_ok=True)
-        STATE.write_text(json.dumps(state))
-        c = value['capabilities']
-        Run(run_id).meta(kind='exploratory', ai_involved=True, started_at=now(), apk_sha256=found['sha256'],
-                         package=PACKAGE, build=found['build'], app_id=profile['app_id'],
-                         device={k: c.get(k) for k in ('deviceUDID', 'deviceModel', 'platformVersion',
-                                                       'deviceApiLevel', 'deviceScreenSize', 'deviceScreenDensity')})
-        print('run', run_id)
-        observe(state, 'start', 'launch')
-        return
-    state = json.loads(STATE.read_text())
-    PACKAGE = load(state.get('app', DEFAULT_APP))['package']
-    base = '/session/' + state['session']
-    if cmd == 'snap':
-        observe(state, 'snap', args[0])
-    elif cmd in ('tap', 'type'):
-        locator = args[0]
-        label = args[1] if cmd == 'tap' else args[2]
-        index = int(args[2]) if cmd == 'tap' and len(args) > 2 else 0
-        error = None
-        try:
+    PACKAGE = profile['package']
+    caps = {'platformName': 'Android', 'appium:automationName': 'UiAutomator2', 'appium:udid': serial,
+            'appium:appPackage': PACKAGE, 'appium:appActivity': profile['activity'], 'appium:appWaitActivity': '*',
+            'appium:noReset': True, 'appium:newCommandTimeout': 3600, 'appium:disableWindowAnimation': True}
+    value = call('POST', '/session', {'capabilities': {'alwaysMatch': caps}})
+    run_id = new_run_id('exploratory')
+    found = installed_identity(Adb(serial), PACKAGE)  # whatever is installed, not the pinned default
+    c = value['capabilities']
+    Run(run_id).meta(kind='exploratory', ai_involved=True, started_at=now(), apk_sha256=found['sha256'],
+                     package=PACKAGE, build=found['build'], app_id=profile['app_id'],
+                     device={k: c.get(k) for k in ('deviceUDID', 'deviceModel', 'platformVersion',
+                                                   'deviceApiLevel', 'deviceScreenSize', 'deviceScreenDensity')})
+    return value['sessionId'], run_id, found
+
+
+def act(base, cmd, locator=None, text=None, index=0):
+    """Perform tap, type, scrollto (locator: text=...), back or swipe (text: up|down).
+
+    Returns the error of a tap, type or scrollto that failed, else None.
+    """
+    try:
+        if cmd in ('tap', 'type'):
             using, value = strategy(locator)
             found, deadline = [], time.time() + 10
             while len(found) <= index and time.time() < deadline:
@@ -144,28 +134,54 @@ def main(argv):
                 call('POST', el + '/click', {})
             else:
                 call('POST', el + '/clear', {})
-                call('POST', el + '/value', {'text': args[1]})
-        except RuntimeError as err:
-            error = str(err)
-        observe(state, cmd, label, locator, {'index': index} if cmd == 'tap' else {'text': args[1]}, error)
-    elif cmd == 'scrollto':
-        selector = ('new UiScrollable(new UiSelector().scrollable(true).instance(0))'
-                    f'.scrollIntoView(new UiSelector().text({json.dumps(args[0])}))')
-        error = None
-        try:
+                call('POST', el + '/value', {'text': text})
+        elif cmd == 'scrollto':
+            selector = ('new UiScrollable(new UiSelector().scrollable(true).instance(0))'
+                        f'.scrollIntoView(new UiSelector().text({json.dumps(locator.removeprefix("text="))}))')
             if not call('POST', base + '/elements', {'using': '-android uiautomator', 'value': selector}):
-                error = 'text not found after scrolling'
-        except RuntimeError as err:
-            error = str(err)
-        observe(state, 'scrollto', args[1], 'text=' + args[0], error=error)
-    elif cmd == 'back':
+                return 'text not found after scrolling'
+    except RuntimeError as err:
+        return str(err)
+    if cmd == 'back':
         call('POST', base + '/back', {})
-        observe(state, 'back', args[0])
     elif cmd == 'swipe':
         size = call('GET', base + '/window/rect')
         call('POST', base + '/execute/sync', {'script': 'mobile: swipeGesture', 'args': [{
             'left': size['width'] // 5, 'top': size['height'] // 4, 'width': size['width'] * 3 // 5,
-            'height': size['height'] // 2, 'direction': args[0], 'percent': 0.8}]})
+            'height': size['height'] // 2, 'direction': text, 'percent': 0.8}]})
+    return None
+
+
+def main(argv):
+    global PACKAGE
+    cmd, args = argv[0], argv[1:]
+    if cmd == 'start':
+        profile = load(args[1] if len(args) > 1 else DEFAULT_APP)
+        session, run_id, _ = open_session(args[0], profile)
+        STATE.parent.mkdir(exist_ok=True)
+        STATE.write_text(json.dumps({'session': session, 'run_id': run_id, 'app': profile['app_id']}))
+        print('run', run_id)
+        observe({'session': session, 'run_id': run_id}, 'start', 'launch')
+        return
+    state = json.loads(STATE.read_text())
+    PACKAGE = load(state.get('app', DEFAULT_APP))['package']
+    base = '/session/' + state['session']
+    if cmd == 'snap':
+        observe(state, 'snap', args[0])
+    elif cmd in ('tap', 'type'):
+        locator = args[0]
+        label = args[1] if cmd == 'tap' else args[2]
+        index = int(args[2]) if cmd == 'tap' and len(args) > 2 else 0
+        error = act(base, cmd, locator, args[1], index)
+        observe(state, cmd, label, locator, {'index': index} if cmd == 'tap' else {'text': args[1]}, error)
+    elif cmd == 'scrollto':
+        error = act(base, 'scrollto', 'text=' + args[0])
+        observe(state, 'scrollto', args[1], 'text=' + args[0], error=error)
+    elif cmd == 'back':
+        act(base, 'back')
+        observe(state, 'back', args[0])
+    elif cmd == 'swipe':
+        act(base, 'swipe', text=args[0])
         observe(state, 'swipe', args[1], args={'direction': args[0]})
     elif cmd == 'restart':
         for script, key in (('mobile: terminateApp', 'appId'), ('mobile: activateApp', 'appId')):

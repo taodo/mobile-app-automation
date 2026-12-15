@@ -2,10 +2,10 @@
 # Everything that grows (SDK, AVD, caches, temp, Appium home) stays on D:.
 $Root = Split-Path $PSScriptRoot -Parent
 
-$env:JAVA_HOME           = Join-Path $Root '.tools\jdk'
-$env:ANDROID_HOME        = 'D:\Android\Sdk'
-$env:ANDROID_SDK_ROOT    = 'D:\Android\Sdk'
-$env:ANDROID_AVD_HOME    = 'D:\Android\AVD'
+$env:JAVA_HOME           = if ($env:MDA_JAVA_HOME) { $env:MDA_JAVA_HOME } else { Join-Path $Root '.tools\jdk' }
+$env:ANDROID_HOME        = if ($env:MDA_ANDROID_HOME) { $env:MDA_ANDROID_HOME } else { 'D:\Android\Sdk' }
+$env:ANDROID_SDK_ROOT    = $env:ANDROID_HOME
+$env:ANDROID_AVD_HOME    = if ($env:MDA_AVD_HOME) { $env:MDA_AVD_HOME } else { 'D:\Android\AVD' }
 $env:ANDROID_USER_HOME   = Join-Path $Root '.android'
 $env:APPIUM_HOME         = Join-Path $Root '.appium'
 $env:npm_config_cache    = Join-Path $Root '.cache\npm'
@@ -14,7 +14,7 @@ $env:GRADLE_USER_HOME    = Join-Path $Root '.cache\gradle'
 $env:TEMP                = Join-Path $Root '.cache\tmp'
 $env:TMP                 = $env:TEMP
 
-foreach ($d in $env:ANDROID_AVD_HOME, $env:ANDROID_USER_HOME, $env:APPIUM_HOME, $env:npm_config_cache, $env:PIP_CACHE_DIR, $env:TEMP) {
+foreach ($d in $env:ANDROID_USER_HOME, $env:APPIUM_HOME, $env:npm_config_cache, $env:PIP_CACHE_DIR, $env:TEMP) {
     if (-not (Test-Path $d)) { New-Item -ItemType Directory -Force $d | Out-Null }
 }
 

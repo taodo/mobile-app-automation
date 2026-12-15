@@ -1,7 +1,12 @@
 # Progress
 
+- **M4 Optional personas: implemented, emulator-verified with AI off, owner UAT pending** (2026-12-14). `-Persona`
+  selects perfectionist, diligent, chaotic or all; standard runs unchanged (Banking all 7 PASS + BANK-003, Sauce 2
+  PASS + 3 known). Banking personas 3 PASS + BANK-P01 new UI finding (unlabelled add button); Sauce personas 4 PASS.
+  396 offline tests. `docs/HANDOVER_M4.md`, `docs/UAT_M4_VI.md`.
+- M3 integrated through PR #3 (`89b2605`).
 - **M3 Optional AI through the official Hermes Agent: owner UAT passed with OpenAI (`gpt-6-luna`, 1 request, 5,695
-  tokens, then AI-off reuse with 0 requests); integration awaits owner approval; Anthropic not verified live** (2026-12-14). Emulator:
+  tokens, then AI-off reuse with 0 requests); integrated; Anthropic not verified live** (2026-12-14). Emulator:
   regression unchanged with AI off (0 calls); controlled `btn_login` fault recovered by real Hermes 0.22.2 with a
   simulated model, then reused with 0 calls; known product failures unchanged with `-AI`. Paid OpenAI/Anthropic
   not verified. `docs/HANDOVER_M3.md`, `docs/UAT_M3_VI.md`.

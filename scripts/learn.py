@@ -735,6 +735,21 @@ def ai_lines(current):
     return lines
 
 
+def persona_line(current):
+    selected = current['meta'].get('selected_personas') or {}
+    labels = {'PASS': 'PASS', 'FAIL_PRODUCT': 'lỗi sản phẩm', 'ERROR_INCONCLUSIVE': 'ERROR', 'SKIPPED': 'SKIPPED'}
+    statuses = {}
+    for row in current['summary'] or []:
+        statuses.setdefault(selected.get(row['test']), []).append(row['status'])
+    parts = []
+    for persona in ('perfectionist', 'diligent', 'chaotic'):
+        if persona in selected.values():
+            results = statuses.get(persona, [])
+            counts = ', '.join(f'{results.count(status)} {label}' for status, label in labels.items() if status in results)
+            parts.append(f"{persona} {counts or '0 kết quả'}")
+    return ['Persona: ' + ' | '.join(parts)] if parts else []
+
+
 def short_block(current, runs, old, new, measured):
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
@@ -772,7 +787,7 @@ def short_block(current, runs, old, new, measured):
         verdicts = 'Kết quả: run exploratory, không có verdict pytest'
     runner = result_line(current)
     fresh = fresh_knowledge(old, new, current)
-    lines = [f"# {current['app_id']} {current['build']}: {scope}", '', verdicts,
+    lines = [f"# {current['app_id']} {current['build']}: {scope}", '', verdicts, *persona_line(current),
              *([f'Runner: `{runner}`'] if runner else []),
              f'Thời gian: {clock(duration(current))} | Gọi AI: {calls}']
     if failures:
@@ -858,7 +873,9 @@ def report(current, runs, before, after, warnings, report_dir, summary, measured
         for name in names:
             refs = ', '.join(dict.fromkeys(r['run_id'] for r in rows[name]['refs'])) or '-'
             status = obs[name]['status'] if name in obs else '(vắng mặt)'
-            lines.append(f"| `{cell(name)}` | {status} | {cell(rows[name]['text'])} | {refs} |")
+            persona = (meta.get('selected_personas') or {}).get(name)
+            test = f'`{cell(name)}`' + (f' ({cell(persona)})' if persona else '')
+            lines.append(f"| {test} | {status} | {cell(rows[name]['text'])} | {refs} |")
         lines += ['', '### Từng lỗi', '']
         failed = [n for n in names if n in obs and obs[n]['status'] != 'PASS']
         for name in failed:

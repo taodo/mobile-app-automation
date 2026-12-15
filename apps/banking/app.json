@@ -10,6 +10,7 @@
   "default_suite": "transfer",
   "suites": {
     "transfer": ["apps/banking/tests/test_transfers.py"],
-    "transfer_validation": ["apps/banking/tests/test_transfer_validation.py"]
+    "transfer_validation": ["apps/banking/tests/test_transfer_validation.py"],
+    "personas": ["apps/banking/tests/test_personas.py"]
   }
 }

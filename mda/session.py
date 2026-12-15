@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from mda.apk import installed_identity
-from mda.catalog import case_id
+from mda.catalog import case_id, persona_name
 from mda.config import ROOT, SetupError
 from mda.evidence import Run, new_run_id, now
 
@@ -29,10 +29,12 @@ def apk_meta(found):
 
 def selection_meta(items):
     """What pytest is about to run, plus what the user asked for."""
-    meta = {'selected_tests': [i.name for i in items], 'selected_case_ids': [case_id(i) for i in items]}
+    meta = {'selected_tests': [i.name for i in items], 'selected_case_ids': [case_id(i) for i in items],
+            'selected_personas': {i.name: persona_name(i) for i in items}}
     if os.environ.get('MDA_SELECTION'):
         asked = json.loads(os.environ['MDA_SELECTION'])
         meta['selection'] = {k: asked.get(k) for k in ('suite', 'case', 'filter')}
+        meta['selection']['persona'] = asked.get('persona', 'standard')
     return meta
 
 

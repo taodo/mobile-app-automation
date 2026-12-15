@@ -5,6 +5,7 @@
 #   ... -Suite transfer_validation | all    other suite(s) of the app
 #   ... -Case BANK-003                      one exact case
 #   ... -Filter "cart or checkout"          pytest -k inside the selected suite
+#   ... -Persona standard|perfectionist|diligent|chaotic|all
 #   ... -ListSuites | -ListCases            list and exit (no emulator, no run folder)
 #   ... -Apk <path> [-InstallMode default|fresh|upgrade]
 #   ... -AI [-Provider openai|anthropic] [-Model <id>]
@@ -16,7 +17,7 @@
 #   parameter, missing value) stop it before the script starts, so they have neither.
 param([string]$App = 'saucelabs', [string]$Filter, [switch]$ShowWindow, [string]$AppiumPort,
       [string]$Suite, [string]$Case, [string]$Apk, [string]$InstallMode = 'default',
-      [switch]$ListSuites, [switch]$ListCases, [switch]$AI, [string]$Provider, [string]$Model)
+      [switch]$ListSuites, [switch]$ListCases, [switch]$AI, [string]$Provider, [string]$Model, [string]$Persona)
 $ErrorActionPreference = 'Stop'
 # Without this a misspelt flag would be ignored and the whole default suite would run.
 if ($args.Count) {
@@ -61,10 +62,10 @@ try {
     if (-not (Test-Path $python)) { throw "Missing $python. Run scripts\setup.ps1 first." }
     # "--name=value" keeps values that start with "-" attached to their option.
     $query = @('mda.catalog', "--app=$App")
-    foreach ($name in 'Suite', 'Case', 'Filter') {
+    foreach ($name in 'Suite', 'Case', 'Filter', 'Persona') {
         if ($PSBoundParameters.ContainsKey($name)) {
             $value = [string]$PSBoundParameters[$name]
-            if (-not $value.Trim()) { throw "-$name is empty" }
+            if ($name -ne 'Persona' -and -not $value.Trim()) { throw "-$name is empty" }
             $query += "--$($name.ToLower())=$value"
         }
     }
@@ -91,7 +92,9 @@ try {
     }
     $candidate = Invoke-Mda (@('mda.apk', 'check') + $apkArgs) | ConvertFrom-Json
     Write-Host "App: $App ($($config.package))  APK: $($candidate.version_name) ($($candidate.version_code))"
-    Write-Host "Selected: suite $($plan.suite), $(@($plan.case_ids).Count) case(s): $($plan.case_ids -join ', ')"
+    $selectedPersona = if ($plan.case) { @($plan.personas)[0] } else { $plan.persona }
+    $personaLabel = if ($selectedPersona -and $selectedPersona -ne 'standard') { ", persona $selectedPersona" }
+    Write-Host "Selected: suite $($plan.suite)$personaLabel, $(@($plan.case_ids).Count) case(s): $($plan.case_ids -join ', ')"
     if (-not (Test-Path "$Root\.tools\appium\node_modules\appium\index.js")) { throw 'Appium is missing. Run scripts\setup.ps1 first.' }
     # Said before the emulator, the install or any reset, so the user can still stop the run.
     if ($InstallMode -eq 'upgrade') {

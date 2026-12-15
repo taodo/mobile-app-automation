@@ -22,7 +22,14 @@ powershell -ExecutionPolicy Bypass -File D:\Project\mobile-app-automation\script
 # upgrade, then regression:   ... -App banking -Apk D:\path\newer.apk -InstallMode upgrade   (tests erase app data)
 # data survives an upgrade?   powershell -ExecutionPolicy Bypass -File scripts\upgrade_check.ps1
 # see the screen: ... -ShowWindow
+# persona (optional):         ... -App banking -Persona perfectionist|diligent|chaotic|all
 ```
+
+Personas (optional, standard by default): without `-Persona` nothing changes. `-Persona perfectionist` checks UI
+integrity (controls on screen, labelled, not overlapping), `diligent` business rules and boundaries, `chaotic`
+interruptions (app sent to background, Back) and recovery, `all` the three together. Persona cases are ordinary
+cases of each app marked `@pytest.mark.persona(...)` in the `personas` suite; the report adds one line with the
+result per persona. Owner guide: `docs/UAT_M4_VI.md`.
 
 Hermes runs by itself on every run: it learns screen-ready markers, reuses and checks them, and prints a short
 summary (also at the top of `evidence\report.md`): what was reused, rejected and learned, duration, retries and a

@@ -297,3 +297,16 @@ def test_real_launcher_version(tmp_path):
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     assert result.returncode == 0, result.stderr
     assert "hermes" in result.stdout.lower()
+
+
+@pytest.mark.parametrize("name,provider,model", [
+    ("OpenAI", "openai-api", "gpt-6-luna"),
+    ("Anthropic", "anthropic", "claude-haiku-5-5"),
+])
+def test_desktop_model_defaults(fake_launcher, tmp_path, name, provider, model):
+    from desktop.runner import DEFAULT_MODELS
+
+    result = _suggest(tmp_path, provider=name.lower(), model=DEFAULT_MODELS[name])
+    assert result["status"] == "ok"
+    args = json.loads((tmp_path / "args.json").read_text(encoding="utf-8"))
+    assert args[-4:] == ["--provider", provider, "--model", model]

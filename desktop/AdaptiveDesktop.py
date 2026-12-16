@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 SETTINGS = HERE / "desktop-settings.json"
 DEFAULT_REPO = HERE.parent
 ROOT_FIELDS = {"MDA_ANDROID_HOME": "Android SDK", "MDA_AVD_HOME": "AVD folder", "MDA_JAVA_HOME": "JDK"}
-PROVIDERS = ("OpenAI", "Anthropic")
+PROVIDERS = tuple(runner.DEFAULT_MODELS)
 PERSONAS = ("Standard", "Perfectionist", "Diligent", "Chaotic", "All")
 NAVY = "#11243f"
 BLUE = "#185cd7"
@@ -101,7 +101,7 @@ class Desktop(tk.Tk):
         self.ai_recovery = tk.BooleanVar()
         self.install_mode = tk.StringVar(value="Keep installed build")
         self.provider = tk.StringVar(value="OpenAI")
-        self.models = {"OpenAI": "gpt-5.4-mini", "Anthropic": "claude-haiku-4-5"}
+        self.models = runner.DEFAULT_MODELS.copy()
         self.goal = tk.StringVar()
         self.status = tk.StringVar(value="Ready")
         self.provider.trace_add("write", lambda *_: self.status.set(self.provider_status()))

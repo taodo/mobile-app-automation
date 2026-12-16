@@ -7,6 +7,7 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 
+DEFAULT_MODELS = {"OpenAI": "gpt-6-luna", "Anthropic": "claude-haiku-5-5"}
 APP_ID = re.compile(r"[a-z][a-z0-9_-]*\Z")
 SCRIPTS = {"run_tests.ps1", "onboard.ps1"}
 RESULT = re.compile(r"^RESULT: (.+)$", re.MULTILINE)

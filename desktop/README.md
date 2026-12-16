@@ -41,7 +41,8 @@ Select All toggles the whole list. Clear the list and apply to run with zero
 rules. Refreshing or changing apps reloads the selection from stored rules.
 Run Discovery requires the selected provider's API key. Cancel leaves the
 runner idle. Settings → Manage provider and API key shows the key status and
-model ID for each provider. Leaving the replacement field blank keeps the
+model ID for each provider. The test defaults are `gpt-6-luna` for OpenAI
+and `claude-haiku-5-5` for Anthropic. Leaving the replacement field blank keeps the
 current key. Closing Desktop clears the session. If the provider rejects a
 model, enter an ID supported by your account without a provider prefix.
 Discovery and optional AI recovery can incur charges.

@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\env.ps1"
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
 $serial = "emulator-$Port"
+$launcher = $null
 
 # adb writes daemon notices to stderr; do not let them abort the script.
 $ErrorActionPreference = 'Continue'
@@ -23,7 +24,7 @@ if ((Get-AdbValue 'devices') -notmatch "(?m)^$serial\s") {
     # Launch through cmd without -Redirect*/-NoNewWindow so the emulator does not inherit this script's
     # output handles; otherwise a caller capturing the output would hang until the emulator exits.
     $line = "`"`"$env:ANDROID_HOME\emulator\emulator.exe`" $($emuArgs -join ' ') > `"$logs\emulator.log`" 2>&1`""
-    Start-Process cmd.exe -ArgumentList '/d', '/s', '/c', $line -WindowStyle Hidden
+    $launcher = Start-Process cmd.exe -PassThru -ArgumentList '/d', '/s', '/c', $line -WindowStyle Hidden
 }
 
 $deadline = (Get-Date).AddMinutes(6)
@@ -33,6 +34,13 @@ while ((Get-AdbValue '-s', $serial, 'shell', 'getprop', 'sys.boot_completed') -n
 }
 $name = ((Get-AdbValue '-s', $serial, 'emu', 'avd', 'name') -split "`r?`n")[0]
 if ($name -ne $Avd) { throw "$serial is running AVD '$name', expected '$Avd'." }
+if ($ShowWindow -and $launcher) {
+    try {
+        & "$PSScriptRoot\ensure_emulator_window.ps1" -LauncherPid $launcher.Id -WindowTitle "Android Emulator - ${Avd}:$Port"
+    } catch {
+        Write-Warning "Could not position the emulator window: $_"
+    }
+}
 foreach ($k in 'window_animation_scale', 'transition_animation_scale', 'animator_duration_scale') {
     & $adb -s $serial shell settings put global $k 0 | Out-Null
 }

@@ -4,6 +4,10 @@ Run Windows PowerShell from the checkout root on D:. The runner uses the dedicat
 Android API 33 x86_64 emulator mda_api33, Appium and pytest. Deterministic replay
 and the local Hermes learner need no model account or API key.
 
+For the Windows interface, run `python desktop/AdaptiveDesktop.py` from the checkout
+root with Python and Tk installed. Select your configured workspace in Desktop.
+See the [Desktop guide](desktop/README-VI.md) for setup and review steps.
+
 ## 1. Install and run one case
 
 Install 64-bit Python 3.12 or later and Node.js with npm on PATH. The Appium pins

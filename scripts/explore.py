@@ -6,7 +6,7 @@
   explore.py type <locator> <text> <label>
   explore.py scrollto <exact text> <label>
   explore.py back <label>
-  explore.py swipe up|down <label>
+  explore.py swipe up|down|left|right <label>
   explore.py restart <label>         terminate + activate (keeps data)
   explore.py rotate portrait|landscape <label>
   explore.py note <status> <text>    record a finding (OBSERVED|BUG|BLOCKED|NOT_TRIED)
@@ -116,7 +116,7 @@ def open_session(serial, profile):
 
 
 def act(base, cmd, locator=None, text=None, index=0):
-    """Perform tap, type, scrollto (locator: text=...), back or swipe (text: up|down).
+    """Perform tap, type, scrollto (locator: text=...), back or swipe (text: up|down|left|right).
 
     Returns the error of a tap, type or scrollto that failed, else None.
     """

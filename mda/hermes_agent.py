@@ -506,13 +506,14 @@ _NEXT_INSTRUCTION = (
     "Respond with one JSON object with string keys action, locator, value and reason. action is one of tap, "
     "type, scrollto, back, swipe, done. tap and type need a locator of an element on the current screen, written "
     "id=resource-id, aid=content-desc, text=exact text or xpath=expression. value is the input of type, the "
-    "exact text of scrollto, or up or down for swipe. For QA data type its name in curly braces, for example "
+    "exact text of scrollto, or up, down, left or right for swipe. For QA data type its name in curly braces, for example "
     "{name}, with a name from data_names; you never see the values. Where the screen shows such a name inside "
     "an id or text, write it unchanged in the locator. Answer done when the charter is covered."
 )
 _PROGRESS_INSTRUCTION = (
     "progress lists the steps already completed, how many times each ran, and the actions left. Use progress; "
-    "do not repeat a completed path unless the charter asks for repetition and it is not yet covered. Answer "
+    "do not repeat a completed path unless the charter asks for repetition and it is not yet covered. "
+    "If a swipe had no change in the UI hierarchy, try a different direction or another action. Answer "
     "done when each charter objective has evidence."
 )
 _CASES_INSTRUCTION = (

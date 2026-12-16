@@ -632,6 +632,8 @@ class Desktop(tk.Tk):
                         self.device.set(device)
                 elif action == "line":
                     self.append(data)
+                    if data.startswith("Discovery progress: ") and self.stop_button.instate(["!disabled"]):
+                        self.status.set(data.removeprefix("Discovery progress: ").strip())
                 elif action == "error":
                     self.append(data + "\n")
                     self.status.set("Could not start. See detailed logs.")

@@ -1,7 +1,7 @@
 """Runtime of generated tests and the action grammar they share with discovery and the review file.
 
 Locators: id=<suffix or full id>, aid=<content-desc>, text=<exact text>, xpath=<expr>.
-Steps:    tap <locator> | type <locator> | <value> | scrollto <text> | back | swipe up|down
+Steps:    tap <locator> | type <locator> | <value> | scrollto <text> | back | swipe up|down|left|right
 Checks:   expect visible <locator> | expect absent <locator> | expect text <locator> = <value>
 The expected value of `expect text` is what follows the LAST ` = ` of the line, for every locator kind, so the value
 itself cannot contain ` = ` while a locator may.
@@ -24,6 +24,7 @@ from mda.evidence import record
 from mda.screen import Screen
 from mda.testing import app_session
 
+SWIPE_DIRECTIONS = ("up", "down", "left", "right")
 LOCATOR = re.compile(r'^(id|aid|text|xpath)=(.+)$')
 PLACEHOLDER = re.compile(r'\{([A-Za-z0-9_.-]+)\}')
 
@@ -45,7 +46,7 @@ def parse_step(text):
     rest = rest.strip()
     if action == 'back' and not rest:
         return ('back',)
-    if action == 'swipe' and rest in ('up', 'down'):
+    if action == 'swipe' and rest in SWIPE_DIRECTIONS:
         return 'swipe', rest
     if action == 'scrollto' and rest:
         return 'scrollto', rest

@@ -384,3 +384,15 @@ def test_short_and_boolean_like_values_are_masked_everywhere(env, monkeypatch):
         assert value not in stored + context
     assert '"text":"PIN{pin}"' in env.prompts[0] and '"content-desc":"{option}"' in env.prompts[0]
     assert 'checked="{option}"' in stored and 'hint="zz"' in stored  # one character stays
+
+
+def test_horizontal_gestures_and_unchanged_screen_feedback(env, capsys):
+    doc = env.run([_act('swipe', value='left'), _act('swipe', value='right'),
+                   _act('done'), _cases([2, 3])])
+    assert [(s['step'], s['result']) for s in doc['steps']] == [
+        ('swipe left', 'DONE'), ('swipe right', 'DONE')]
+    directions = [body['args'][0]['direction'] for _, path, body in env.log
+                  if path.endswith('/execute/sync') and body['script'] == 'mobile: swipeGesture']
+    assert directions == ['left', 'right']
+    assert 'No change in UI hierarchy' in json.dumps(env.prompts)
+    assert 'Waiting for AI action 1' in capsys.readouterr().out

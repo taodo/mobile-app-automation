@@ -73,7 +73,9 @@ def test_grammar():
     assert steps.parse_step('type id=a | {user}') == ('type', 'id=a', '{user}')
     assert steps.parse_step('scrollto Terms of use') == ('scrollto', 'Terms of use')
     assert steps.parse_check("expect text xpath=//a[@b = 'c'] = 5") == ('text', "xpath=//a[@b = 'c']", '5')
-    for bad in ('tap Accounts', 'swipe left', 'run x', 'back now', 'type id=a'):
+    for direction in ('up', 'down', 'left', 'right'):
+        assert steps.parse_step(f'swipe {direction}') == ('swipe', direction)
+    for bad in ('tap Accounts', 'swipe diagonal', 'run x', 'back now', 'type id=a'):
         with pytest.raises(ValueError):
             steps.parse_step(bad)
     with pytest.raises(ValueError):
@@ -543,7 +545,7 @@ def test_targeted_export_preserves_other_tests_and_suite(tmp_path, monkeypatch):
     profile(tmp_path, monkeypatch=monkeypatch)
     app = tmp_path / 'apps/demo'
     first = '## CASE DEMO-001: first\nstatus: approved\nexpect visible text=First | QA\n'
-    second = '## CASE DEMO-002: second\nstatus: approved\npersona: diligent\nexpect visible text=Second | QA\n'
+    second = '## CASE DEMO-002: second\nstatus: approved\npersona: diligent\nstep: swipe left\nstep: swipe right\nexpect visible text=Second | QA\n'
     path = write(app / 'review.md', first)
     assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
     original = app / 'tests/test_demo_001.py'
@@ -552,7 +554,9 @@ def test_targeted_export_preserves_other_tests_and_suite(tmp_path, monkeypatch):
     result, = export.run('demo', root=tmp_path, case_id='DEMO-002')
     assert result['case'] == 'DEMO-002' and result['outcome'] == 'exported'
     assert original.read_bytes() == snapshot
-    assert "@pytest.mark.persona('diligent')" in (app / 'tests/test_demo_002.py').read_text(encoding='utf-8')
+    generated = (app / 'tests/test_demo_002.py').read_text(encoding='utf-8')
+    assert "@pytest.mark.persona('diligent')" in generated
+    assert "app.swipe('left')" in generated and "app.swipe('right')" in generated
     suites = json.loads((app / 'app.json').read_text(encoding='utf-8'))['suites']
     assert suites['qa'] == ['apps/demo/tests/test_demo_001.py', 'apps/demo/tests/test_demo_002.py']
     with pytest.raises(SetupError, match='Unknown review case'):

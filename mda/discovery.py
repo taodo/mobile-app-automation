@@ -27,7 +27,7 @@ from mda import hermes_agent
 from mda.apk import Adb
 from mda.config import ROOT, SetupError, load
 from mda.evidence import Run, now
-from mda.steps import load_data, parse_check
+from mda.steps import SWIPE_DIRECTIONS, load_data, parse_check
 from mda.verdict import open_crash_window, own_crash
 from scripts import explore
 
@@ -108,8 +108,8 @@ def check_action(action, xml, package, data):
         return 'type needs a value', None
     if name == 'scrollto' and not value:
         return 'scrollto needs the exact text', None
-    if name == 'swipe' and value not in ('up', 'down'):
-        return 'swipe needs up or down', None
+    if name == 'swipe' and value not in SWIPE_DIRECTIONS:
+        return 'swipe needs up, down, left or right', None
     if name not in ('tap', 'type'):
         return None, None
     if not re.fullmatch(_LOCATOR, locator):
@@ -133,7 +133,7 @@ def _step_text(action, mask):
     if name == 'scrollto':
         return f'scrollto {mask(value)}'
     if name == 'swipe':
-        return f"swipe {value if value in ('up', 'down') else mask(value)}"
+        return f"swipe {value if value in SWIPE_DIRECTIONS else mask(value)}"
     return name if name in ACTIONS else mask(name)
 
 
@@ -260,6 +260,7 @@ class _Discovery:
         self.charter, self.data, self.mask = charter, data, masker(data, self.package)
         self.hermes = hermes
         self.invocations = []  # usage of each Hermes invocation
+        self.unchanged_swipes = set()
         self.seen = {}  # seq of a DONE step -> visible texts after it
         self.screen = None  # raw XML of the current screen, in memory only
         explore.SERVER = os.environ.get('MDA_APPIUM', explore.SERVER)
@@ -347,12 +348,15 @@ class _Discovery:
         except Exception as failure:
             error = str(failure) or type(failure).__name__
         error = self.mask(error)[:300] if error else None
+        before = self.screen
         files = []
         try:
             files = self.observe(seq, label)
         finally:  # the action happened even if the screen can no longer be read
             self.record(step, label, 'ERROR' if error else 'DONE', error, _line(action['reason'], self.mask),
                         files, seq)
+        if name == "swipe" and not error and self.screen == before:
+            self.unchanged_swipes.add(seq)
         if not error:
             self.seen[seq] = _visible_texts(_masked_screen(self.screen, self.mask))
 
@@ -373,9 +377,16 @@ class _Discovery:
                 return 'stopped', 'step limit', True
             if len(self.invocations) >= max_calls - 1:  # the last call of the budget drafts the cases
                 return 'stopped', 'call limit', True
-            answer = self.ask(hermes_agent.next_action, screen_xml=self.prompt_screen(), history=[
-                {key: row[key] for key in ('step', 'result', 'error')} for row in self.doc['steps']],
-                progress=_progress(self.doc['steps'], max_steps - executed))
+            turn = len(self.invocations) + 1
+            print(f"Discovery progress: Waiting for AI action {turn} of up to {max_calls - 1}", flush=True)
+            history = []
+            for row in self.doc['steps']:
+                entry = {key: row[key] for key in ('step', 'result', 'error')}
+                if row['seq'] in self.unchanged_swipes:
+                    entry['observation'] = 'No change in UI hierarchy'
+                history.append(entry)
+            answer = self.ask(hermes_agent.next_action, screen_xml=self.prompt_screen(), history=history,
+                              progress=_progress(self.doc['steps'], max_steps - executed))
             if answer['status'] not in ('ok', 'invalid'):
                 return 'stopped', f"Hermes {answer['status']}: {answer['reason']}", False
             action = answer['action']
@@ -388,6 +399,7 @@ class _Discovery:
                 step = _step_text(action, self.mask) if action else ''
                 self.record(step, 'rejected answer', 'REJECTED', self.mask(error),
                             _line(action['reason'], self.mask) if action else '')
+                print(f"Discovery progress: Action {turn} rejected", flush=True)
                 if invalid >= 2:
                     return 'stopped', 'two invalid Hermes answers in a row', True
                 continue
@@ -396,12 +408,17 @@ class _Discovery:
                 return 'done', 'done', True
             executed += 1
             self.execute(action, element)
+            row = self.doc['steps'][-1]
+            outcome = ('no change in UI hierarchy' if row['seq'] in self.unchanged_swipes
+                       else 'sent to device' if row['result'] == 'DONE' else 'failed')
+            print(f"Discovery progress: {row['label']} · {outcome}", flush=True)
 
     def propose(self, max_calls):
         done = [{'seq': row['seq'], 'step': row['step'], 'seen': self.seen[row['seq']]}
                 for row in self.doc['steps'] if row['seq'] in self.seen]
         if not done or len(self.invocations) >= max_calls:
             return
+        print("Discovery progress: Drafting cases from observed steps", flush=True)
         answer = self.ask(hermes_agent.propose_cases, steps=done,
                           screen_xml=self.prompt_screen() if self.screen else None)
         _apply_drafts(self.doc, answer, set(self.seen), {rule['id'] for rule in self.agreed}, self.mask)

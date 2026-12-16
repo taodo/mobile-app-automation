@@ -3,11 +3,13 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import subprocess
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
 
+import dialogs as messagebox
 import runner
 from inputs import Inputs
 from review_dialog import ReviewPanel
@@ -99,10 +101,10 @@ class Desktop(tk.Tk):
         self.ai_recovery = tk.BooleanVar()
         self.install_mode = tk.StringVar(value="Keep installed build")
         self.provider = tk.StringVar(value="OpenAI")
-        self.model = tk.StringVar()
-        self.provider.trace_add("write", lambda *_: self.model.set(""))
+        self.models = {"OpenAI": "gpt-5.4-mini", "Anthropic": "claude-haiku-4-5"}
         self.goal = tk.StringVar()
         self.status = tk.StringVar(value="Ready")
+        self.provider.trace_add("write", lambda *_: self.status.set(self.provider_status()))
         self.build = tk.StringVar()
         self.device = tk.StringVar()
         self.review = None
@@ -256,15 +258,11 @@ class Desktop(tk.Tk):
             self.log.pack(side="bottom", fill="x", before=next(p for p in self.pages if p.winfo_manager()))
 
     def import_apk(self):
-        from tkinter import simpledialog
         apk = filedialog.askopenfilename(parent=self, filetypes=[("Android package", "*.apk")])
         if not apk:
             return
-        name = simpledialog.askstring("Import APK", "New app ID (lowercase letters, digits, - or _)", parent=self)
+        name = messagebox.new_profile(self, apk)
         if name:
-            name = name.strip()
-            if name in self.profiles:
-                return messagebox.showerror("Import APK", "Choose an unused app ID.", parent=self)
             self.launch("onboard.ps1", {"App": name, "Apk": apk}, "import")
 
     def reload_profiles(self, preferred=None):
@@ -329,59 +327,81 @@ class Desktop(tk.Tk):
         self.last_export = case
         self.launch("onboard.ps1", {"App": self.app.get(), "Export": True, "ExportCase": case}, "export")
 
+    def provider_status(self):
+        name = self.provider.get()
+        state = "Key saved for this session" if self.keys.get(name) else "Key required"
+        return f"{name}  ·  {self.models[name]}  ·  {state}"
+
     def require_key(self, replace=False):
         if not replace and self.keys.get(self.provider.get()):
             return True
-        dialog = tk.Toplevel(self)
-        dialog.title("Connect an AI provider")
-        dialog.transient(self)
-        box = ttk.Frame(dialog, padding=24)
-        box.pack(fill="both", expand=True)
-        ttk.Label(box, text="Connect an AI provider", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(box, text="The key stays in this session.").pack(anchor="w", pady=8)
+        dialog, box = messagebox._box(self, "AI provider")
         choice = tk.StringVar(value=self.provider.get())
-        key = tk.StringVar()
-        provider = ttk.Combobox(box, values=PROVIDERS, state="readonly", textvariable=choice, width=40)
+        key, model = tk.StringVar(), tk.StringVar()
+        ttk.Label(box, text="Provider").pack(anchor="w", pady=(16, 4))
+        provider = ttk.Combobox(box, values=PROVIDERS, state="readonly", textvariable=choice, width=46)
         provider.pack(fill="x")
         prompt = ttk.Label(box)
         prompt.pack(anchor="w", pady=(14, 4))
-        entry = ttk.Entry(box, show="*", textvariable=key)
+        entry = ttk.Entry(box, show="*", textvariable=key, exportselection=False)
         entry.pack(fill="x")
+        state = ttk.Label(box, foreground="#315b80")
+        state.pack(anchor="w", pady=5)
+        ttk.Label(box, text="Model ID").pack(anchor="w", pady=(10, 4))
+        ttk.Entry(box, textvariable=model).pack(fill="x")
+        hint = ttk.Label(box, wraplength=470)
+        hint.pack(anchor="w", pady=6)
         accepted = False
+        footer = ttk.Frame(box)
+        footer.pack(fill="x", pady=(16, 0))
+
+        def validate(*_):
+            value = model.get().strip()
+            ok = bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:+@=-]*", value))
+            ok = ok and not value.startswith(("sk-", "Bearer")) and value != key.get().strip()
+            valid = ok and bool(key.get().strip() or self.keys.get(choice.get()))
+            submit.configure(state="normal" if valid else "disabled")
+            hint.configure(text="Use a model available to your account. Desktop forgets keys when it closes."
+                           if ok else "Enter a model ID without the provider prefix or spaces.",
+                           foreground="#506887" if ok else "#ad3026")
+            return valid
 
         def confirm():
             nonlocal accepted
-            if key.get().strip():
-                self.keys[choice.get()] = key.get().strip()
-                if self.provider.get() != choice.get():
-                    self.provider.set(choice.get())
+            if validate():
+                name = choice.get()
+                if key.get().strip():
+                    self.keys[name] = key.get().strip()
+                self.models[name] = model.get().strip()
+                self.provider.set(name)
                 accepted = True
                 dialog.destroy()
 
-        footer = ttk.Frame(box)
-        footer.pack(fill="x", pady=(20, 0))
-        submit = ttk.Button(footer, text="Continue", command=confirm, style="Run.TButton")
+        submit = ttk.Button(footer, text="Save" if replace else "Continue", command=confirm, style="Run.TButton")
         submit.pack(side="right")
         ttk.Button(footer, text="Cancel", command=dialog.destroy).pack(side="right", padx=10)
 
         def reset(*_):
-            prompt.configure(text=choice.get() + " API key")
+            name = choice.get()
+            saved = bool(self.keys.get(name))
+            prompt.configure(text=name + (" API key replacement (optional)" if saved else " API key"))
+            state.configure(text="Key saved for this session. Leave blank to keep it." if saved
+                            else "No key saved for this provider.")
             key.set("")
+            model.set(self.models[name])
             entry.focus_set()
 
-        key.trace_add("write", lambda *_: submit.configure(state="normal" if key.get().strip() else "disabled"))
+        key.trace_add("write", validate)
+        model.trace_add("write", validate)
         provider.bind("<<ComboboxSelected>>", reset)
         reset()
-        dialog.bind("<Escape>", lambda _: dialog.destroy())
-        dialog.grab_set()
+        messagebox.present(dialog, entry)
         self.wait_window(dialog)
         return accepted
 
     def ai_options(self):
-        options = {"AI": True, "Provider": self.provider.get().lower()}
-        if self.model.get().strip():
-            options["Model"] = self.model.get().strip()
-        return options
+        name = self.provider.get()
+        return {"AI": True, "Provider": name.lower(), "Model": self.models[name]}
 
     def discover(self):
         if not self.app.get() or not self.goal.get().strip():
@@ -393,8 +413,9 @@ class Desktop(tk.Tk):
         options = {"App": self.app.get(), "Charter": self.goal.get().strip(), **self.ai_options()}
         if self.show_window.get():
             options["ShowWindow"] = True
-        if messagebox.askokcancel("Run Discovery", f"Reinstall {self.app.get()} on the test emulator? "
-                                  "This erases its app data and may incur provider charges.", parent=self):
+        warning = (f"{self.provider_status()}\n\nReinstall {self.app.get()} on the test emulator? "
+                   "This erases its app data and may incur provider charges.")
+        if messagebox.askokcancel("Run Discovery", warning, parent=self):
             self.launch("onboard.ps1", options, "discovery", emulator=True)
 
     def refresh_cases(self):
@@ -477,18 +498,18 @@ class Desktop(tk.Tk):
         modal = tk.Toplevel(self)
         modal.title("Settings")
         modal.transient(self)
-        modal.grab_set()
         pane = ttk.Frame(modal, padding=14)
         pane.pack(fill="both", expand=True)
         ttk.Label(pane, text="Leave blank to use runner defaults.").pack(anchor="w")
         for name, label in ROOT_FIELDS.items():
             ttk.Label(pane, text=label).pack(anchor="w", pady=(10, 2))
             ttk.Entry(pane, textvariable=self.overrides[name], width=68).pack()
-        ttk.Label(pane, text="Optional model override").pack(anchor="w", pady=(10, 2))
-        ttk.Entry(pane, textvariable=self.model).pack(fill="x")
+        ttk.Label(pane, text=self.provider_status(), style="Caption.TLabel").pack(anchor="w", pady=(16, 6))
         ttk.Checkbutton(pane, text="Show emulator window", variable=self.show_window).pack(anchor="w")
-        ttk.Button(pane, text="Set API key", command=lambda: (modal.destroy(), self.require_key(True))).pack(anchor="w")
+        ttk.Button(pane, text="Manage provider and API key", command=lambda: (modal.destroy(), self.require_key(True))).pack(anchor="w")
         ttk.Button(pane, text="Save", command=lambda: (self.save_settings(), modal.destroy(), self.refresh_identity())).pack(pady=8, anchor="e")
+
+        messagebox.present(modal)
 
     def append(self, text):
         self.log.configure(state="normal")
@@ -678,8 +699,11 @@ class Desktop(tk.Tk):
                 self.status.set(f"{self.last_export} exported. Open Run & Results to replay.")
             else:
                 self.status.set("Export incomplete. Check detailed logs and retry.")
-        if code and kind == "discovery":
-            self.status.set(f"Discovery failed · exit {code}. Check provider key and model in Settings, then logs.")
+        if kind in {"discovery", "replay"} and "Provider error:" in output:
+            self.status.set(next(line.split("Provider error:", 1)[1].strip().rstrip(")")
+                                 for line in output.splitlines() if "Provider error:" in line))
+        elif code and kind == "discovery":
+            self.status.set(f"Discovery failed · exit {code}. See Detailed logs and check Settings.")
         if code and not self.log.winfo_manager():
             self.toggle_log()
 

@@ -6,7 +6,9 @@ import re
 import subprocess
 import tempfile
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
+
+import dialogs as messagebox
 
 
 class Inputs:
@@ -125,7 +127,7 @@ class Inputs:
         ttk.Button(buttons, text="Apply selection", command=apply, style="Run.TButton").pack(side="right")
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=10)
         self.rule_list(box, pending)
-        dialog.grab_set()
+        messagebox.present(dialog)
 
     def rule_list(self, box, selected):
         if not self.rows:

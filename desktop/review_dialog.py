@@ -1,14 +1,41 @@
 """In-app review for case drafts. The workspace remains the source of truth."""
 import re
+import xml.etree.ElementTree as ET
 import subprocess
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import ttk
+
+import dialogs as messagebox
 
 
 KINDS = {"Visible": "visible", "Absent": "absent", "Text equals": "text"}
 KIND_LABELS = {value: label for label, value in KINDS.items()}
-LOCATORS = ("id=", "aid=", "text=", "xpath=")
 STATUS = {"pending": "Pending", "approved": "Approved", "rejected": "Rejected"}
+
+
+def evidence_ids(root, source):
+    """Offer app resource IDs from the final action only, never typed values."""
+    if not source or not source["steps"]:
+        return []
+    folder = root / "evidence" / "runs" / source["run"]
+    try:
+        path, = folder.glob(f"{source['steps'][-1]:03d}-*.xml")
+        if path.stat().st_size > 8_000_000:
+            return []
+        ids = {}
+        for node in ET.parse(path).iter():
+            resource = node.get("resource-id", "")
+            if resource.startswith("android:") or node.get("displayed") == "false":
+                continue
+            name = resource.split(":id/")[-1]
+            if re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+                ids[name] = not bool(node.get("text") or node.get("clickable") == "true")
+        return sorted(ids, key=ids.get)
+    except (ValueError, OSError, ET.ParseError):
+        return []
+
+
+BY = {"Resource ID": "id=", "On-screen text": "text=", "Accessibility ID": "aid=", "XPath": "xpath="}
 
 
 class CheckRow:
@@ -35,17 +62,23 @@ class CheckRow:
         action = ttk.Combobox(self.frame, textvariable=self.kind, values=tuple(KINDS), state="readonly", width=11)
         action.grid(row=0, column=0, sticky="w")
         action.bind("<<ComboboxSelected>>", self.update_expected)
-        ttk.Combobox(self.frame, textvariable=self.locator_type, values=LOCATORS,
-                     state="readonly", width=6).grid(row=0, column=1, padx=4)
-        self.entry = ttk.Entry(self.frame, textvariable=self.locator, width=12)
+        self.by = tk.StringVar(master=pane, value=next(k for k, v in BY.items() if v == locator_type))
+        select = ttk.Combobox(self.frame, textvariable=self.by, values=tuple(BY), state="readonly", width=15)
+        select.grid(row=0, column=1, padx=4)
+        select.bind("<<ComboboxSelected>>", self.change_type)
+        self.entry = ttk.Combobox(self.frame, textvariable=self.locator, width=12)
         self.entry.grid(row=1, column=0, columnspan=3, sticky="ew", pady=4)
+        self.preview = ttk.Label(self.frame, wraplength=330, foreground="#315b80")
+        self.preview.grid(row=3, column=0, columnspan=3, sticky="w")
+        for variable in (self.locator, self.expected, self.kind):
+            variable.trace_add("write", self.describe)
         ttk.Button(self.frame, text="Remove", command=lambda: owner.remove_check(self)).grid(row=0, column=2, padx=(4, 0))
         self.value_row = ttk.Frame(self.frame)
         ttk.Label(self.value_row, text="Expected text").pack(side="left", padx=(0, 5))
         ttk.Entry(self.value_row, textvariable=self.expected).pack(side="left", fill="x", expand=True)
         if item and item.get("rule"):
             ttk.Label(self.frame, text=item["ref"].removeprefix("PENDING "), wraplength=340).grid(
-                row=3, column=0, columnspan=3, sticky="w")
+                row=4, column=0, columnspan=3, sticky="w")
         self.update_expected()
 
     def update_expected(self, _event=None):
@@ -53,6 +86,27 @@ class CheckRow:
             self.value_row.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(4, 0))
         else:
             self.value_row.grid_remove()
+
+        self.describe()
+
+    def change_type(self, _event=None):
+        self.locator_type.set(BY[self.by.get()])
+        self.locator.set("")
+        self.entry.focus_set()
+
+    def describe(self, *_):
+        ids = self.owner.ids if self.by.get() == "Resource ID" else []
+        self.entry.configure(values=ids)
+        value = self.locator.get().strip()
+        if not value:
+            summary = ("Choose an ID from the last screen or type one." if ids else
+                       f"Enter the {self.by.get().lower()} from the app.")
+        elif self.kind.get() == "Text equals":
+            summary = f'“{value}” must show “{self.expected.get()}”.' if self.expected.get() else "Enter the exact expected text."
+        else:
+            summary = f'“{value}” must be {self.kind.get().lower()} after the last step.'
+        self.preview.configure(text=summary)
+        self.owner.update_ready()
 
     def value(self):
         kind = KINDS[self.kind.get()]
@@ -95,6 +149,8 @@ class ReviewPanel(ttk.Frame):
         self.persona = ttk.Combobox(assignment, values=("Standard", "Perfectionist", "Diligent", "Chaotic"),
                                     state="readonly", width=16)
         self.persona.pack(side="left", padx=8)
+        self.progress = ttk.Label(assignment, style="Caption.TLabel")
+        self.progress.pack(side="right")
         self.heading = ttk.Label(pane, style="Title.TLabel", wraplength=640)
         self.heading.pack(anchor="w")
         footer = ttk.Frame(pane)
@@ -102,7 +158,7 @@ class ReviewPanel(ttk.Frame):
         self.evidence = ttk.Button(footer, text="Open evidence", command=self.open_evidence)
         self.evidence.pack(side="left")
         self.confirmed = tk.BooleanVar(master=self)
-        self.confirm = ttk.Checkbutton(footer, text="I resolved all questions", variable=self.confirmed)
+        self.confirm = ttk.Checkbutton(footer, text="3. I resolved all questions", variable=self.confirmed, command=self.update_ready)
         self.approve_button = ttk.Button(
             footer, text="Approve & Export", style="Run.TButton", command=self.approve
         )
@@ -115,16 +171,14 @@ class ReviewPanel(ttk.Frame):
         body.add(detail, weight=1)
         body.add(checks, weight=1)
 
-        ttk.Label(detail, text="Steps and evidence", style="Caption.TLabel").pack(anchor="w", pady=(0, 6))
+        ttk.Label(detail, text="1. Review steps and questions", style="Caption.TLabel").pack(anchor="w", pady=(0, 6))
         self.details = tk.Text(detail, wrap="word", width=36, height=12, state="disabled", padx=8, pady=8)
         scrollbar = ttk.Scrollbar(detail, command=self.details.yview)
         scrollbar.pack(side="right", fill="y")
         self.details.configure(yscrollcommand=scrollbar.set)
         self.details.pack(fill="both", expand=True)
 
-        ttk.Label(checks, text="Expected results", style="Caption.TLabel").pack(anchor="w")
-        ttk.Label(checks, text="Choose a check and a locator type, then enter the target.",
-                  wraplength=340).pack(anchor="w", pady=(4, 6))
+        ttk.Label(checks, text="2. What should happen after the last step?", style="Caption.TLabel").pack(anchor="w")
         ttk.Button(checks, text="Add check", command=self.add_check).pack(side="bottom", anchor="w", pady=(6, 0))
         canvas = tk.Canvas(checks, highlightthickness=0, background="white", width=315)
         scroll = ttk.Scrollbar(checks, command=canvas.yview)
@@ -150,13 +204,15 @@ class ReviewPanel(ttk.Frame):
         self.persona.set(case.get("persona", "standard").title())
         self.heading.configure(text=case["title"])
         source = case["source"]
+        self.ids = evidence_ids(self.review.root, source)
         sections = [
             f"Source · {source['run']}" if source else "QA-authored",
             case["goal"],
             "\n".join(f"Precondition · {item}" for item in case["preconditions"]),
             "\n".join(f"{i}. {step}" for i, step in enumerate(case["steps"], 1)),
             "\n".join(case["observed"] + case["hermes"]),
-            "\n".join(f"Question · {item}" for item in case["questions"]),
+            "\n".join("Choose the expected result on the right." if item == "No expected result was proposed: add an expect line."
+                      else f"Question · {item}" for item in case["questions"]),
         ]
         self.details.configure(state="normal")
         self.details.delete("1.0", "end")
@@ -175,17 +231,36 @@ class ReviewPanel(ttk.Frame):
         self.confirm.pack_forget()
         if case["questions"]:
             self.confirm.pack(side="left", padx=8)
-        self.approve_button.configure(state="disabled" if case["status"] == "rejected" else "normal")
+        self.update_ready()
         self.evidence.configure(state="normal" if case["source"] else "disabled")
+
+    def update_ready(self):
+        case = self.review.cases[self.index]
+        if case["status"] == "rejected":
+            reason = "Rejected case"
+        elif not self.rows:
+            reason = "Add an expected result"
+        elif any(not row.locator.get().strip() for row in self.rows):
+            reason = "Choose an element to check"
+        elif any(row.kind.get() == "Text equals" and not row.expected.get().strip() for row in self.rows):
+            reason = "Enter the expected text"
+        elif case["questions"] and not self.confirmed.get():
+            reason = "Confirm the questions below"
+        else:
+            reason = ""
+        self.progress.configure(text=reason or "Ready to approve", foreground="#965100" if reason else "#12704a")
+        self.approve_button.configure(state="disabled" if reason or self.winfo_toplevel().busy else "normal")
 
     def add_check(self, item=None):
         self.rows.append(CheckRow(self, self.check_pane, item))
+        self.update_ready()
         if item is None:
             self.rows[-1].entry.focus_set()
 
     def remove_check(self, row):
         self.rows.remove(row)
         row.frame.destroy()
+        self.update_ready()
 
     def open_evidence(self):
         source = self.review.cases[self.index]["source"]

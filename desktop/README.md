@@ -17,7 +17,7 @@ desktop-settings.json. Use a trusted checkout because Desktop executes its scrip
 ## Project & Setup
 
 Select a configured workspace and app, or use **Import APK** and give it a new
-app ID. Check the package, build and emulator status. Use Refresh after changing
+app ID starting with a lowercase letter, followed by lowercase letters, digits, hyphens or underscores. Check the package, build and emulator status. Use Refresh after changing
 a profile or its files externally.
 
 * **Business Rules** accepts UTF-8 TXT and Markdown, searchable PDF and DOCX.
@@ -40,13 +40,19 @@ Enter the goal, choose OpenAI or Anthropic and check the rule selection.
 Select All toggles the whole list. Clear the list and apply to run with zero
 rules. Refreshing or changing apps reloads the selection from stored rules.
 Run Discovery requires the selected provider's API key. Cancel leaves the
-runner idle. Keys last only until Desktop closes. Set a replacement key in
-Settings and check the model override if the provider rejects a request.
+runner idle. Settings → Manage provider and API key shows the key status and
+model ID for each provider. Leaving the replacement field blank keeps the
+current key. Closing Desktop clears the session. If the provider rejects a
+model, enter an ID supported by your account without a provider prefix.
 Discovery and optional AI recovery can incur charges.
 
 Select a pending proposal, open its evidence and check each action. Add
-executable expectations with a locator, resolve the questions and choose
-a persona. **Approve & Export** updates the selected case and exports it
+an expected result for the last step. For Visible, select Resource ID and
+pick the control that proves success from the last XML snapshot. If the list
+is empty, enter the ID manually or choose On-screen text and type the exact
+label. Absent checks that a control is gone. Text equals checks a control's
+value. Confirm that the preview matches your intent, resolve the questions,
+check the confirmation box and choose a persona. **Approve & Export** updates the selected case and exports it
 to the qa suite. Check Detailed logs for edited files and validation errors.
 The CLI's plain `-Export` still processes the whole review.
 

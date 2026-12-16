@@ -262,6 +262,23 @@ def _runtime_target(launcher, cwd, timeout, env):
     return launcher
 
 
+def _provider_error(output):
+    """Return fixed messages only. Never echo a provider response into the UI."""
+    text = output.lower()
+    for patterns, message in (
+        (("invalid model id", "model_not_found", "isn't available on", "unknown model"),
+         "Model unavailable. Choose a supported model ID in Settings for this provider."),
+        (("http 401", "invalid_api_key", "invalid api key", "authentication_error"),
+         "API key rejected. Replace this provider's key in Settings."),
+        (("http 403", "permission_denied"), "Access denied. Check model access for this account."),
+        (("insufficient_quota", "credit balance"), "Check the provider account balance and quota."),
+        (("http 429", "rate_limit"), "Provider limit reached. Check quota or try again later."),
+    ):
+        if any(pattern in text for pattern in patterns):
+            return "Provider error: " + message
+    return ""
+
+
 def _failure(exit_code, stderr, hide):
     """A short diagnostic of a failed invocation: the exit code and the last stderr line."""
     lines = [line.strip() for line in hide(stderr).splitlines() if line.strip()]
@@ -447,7 +464,8 @@ def _ask(app_id, render, parse, empty, expected, *, run_dir, provider, model, ti
                     except FileExistsError:
                         pass  # Never replace a file; the evidence still records this usage.
             if exit_code:
-                result["reason"] = _failure(exit_code, call.stderr, lambda text: hide(redact(text)))
+                result["reason"] = (_provider_error(f"{raw} {call.stderr} {diagnostic}")
+                                    or _failure(exit_code, call.stderr, lambda text: hide(redact(text))))
                 if _MISSING_CREDENTIALS.search(f"{call.stderr}\n{diagnostic}\n{raw}"):
                     result.update(status="unavailable", reason="Hermes credentials unavailable")
             else:

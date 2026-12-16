@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Preserve the approved Windows Desktop package bytes on checkout.
+desktop/*.py text eol=lf
+desktop/README-VI.md text eol=lf
+scripts/ensure_emulator_window.ps1 text eol=lf
+scripts/start_emulator.ps1 -text
+scripts/start_emulator.ps1 whitespace=cr-at-eol

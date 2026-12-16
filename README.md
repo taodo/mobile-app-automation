@@ -72,15 +72,20 @@ performance only when it has enough comparable runs. [Learner details](docs/HERM
 
 ## 4. Onboard or extend a profile
 
+**Business rules are optional for both APK import and discovery.** For a new
+profile you can omit `-Rules` in both commands. Existing profiles still use
+any saved rules. To supply files, add `-Rules rules.txt` or `-Data data.txt`
+to the import command.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\onboard.ps1 -App myapp -Apk D:\builds\my.apk -Rules rules.txt -Data data.txt
+powershell -ExecutionPolicy Bypass -File scripts\onboard.ps1 -App myapp -Apk D:\builds\my.apk
 # Edit apps\myapp\review.md, resolve questions, confirm each expectation and approve the cases.
 powershell -ExecutionPolicy Bypass -File scripts\onboard.ps1 -App myapp -Export
 powershell -ExecutionPolicy Bypass -File scripts\run_tests.ps1 -App myapp -Case MYAPP-001
 ```
 
-Rules are optional UTF-8 `.txt` files. Write one `RULE ID [topic=x] [build=versionName]: text`
-per line. Date or version changes can affect applicable rules. Resolve
+Use UTF-8 `.txt` files for rules. Write one `RULE ID [topic=x] [build=versionName]: text`
+per line. The APK version can affect which rules apply. Resolve
 conflicts and verify each expectation against an applicable rule or an
 independent QA check. Export skips pending expectations and open questions.
 Re-export when approval is withdrawn or a case is deleted so the runner stops
@@ -92,7 +97,9 @@ For example, put `RULE SAVE-01 build=1.0: Saving shows a confirmation.`
 in rules.txt and demo values such as `first=Demo` in data.txt. Keep real
 credentials out of both. In review.md, resolve each `question:`, confirm
 the cited rule or replace `| PENDING` with `| QA` after independent review,
-then set `status: approved`. Use the same format to add another case.
+then set `status: approved`. Approval alone cannot export a case with a
+`PENDING` expectation. Keep unverified observations pending until QA can
+confirm the expected behavior. Use the same format to add another case.
 
 Optional discovery after import can incur API charges. Set up Hermes and
 the provider key first. Substitute your model and the printed run ID.

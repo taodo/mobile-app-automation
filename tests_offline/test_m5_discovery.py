@@ -189,6 +189,41 @@ def test_valid_flow_to_done_keeps_data_values_local(env):
     assert env.log[-1][:2] == ('DELETE', '/session/s1')
 
 
+def test_apk_discovery_without_rules_requires_qa_confirmation(env, tmp_path, monkeypatch):
+    from mda import apk, export, onboard
+
+    package = tmp_path / 'fixture.apk'
+    package.write_bytes(b'fixture')
+    monkeypatch.setattr(apk, 'inspect', lambda path: {'package': PACKAGE, 'activity': PACKAGE + '.Main',
+                                                     'sha256': 'a' * 64})
+    onboard.prepare('fixture', apk=package, root=tmp_path)
+    assert onboard.stored_rules('fixture', tmp_path) == []
+    monkeypatch.setattr(discovery, 'ROOT', tmp_path)
+    monkeypatch.setattr(discovery, 'load', lambda app_id: onboard.load(app_id, tmp_path))
+
+    proposal = _cases([2], expects=[{'check': 'expect visible text=Accounts'}])
+    (tmp_path / 'queue.json').write_text(json.dumps([_act('tap', 'id=go'), _act('done'), proposal]),
+                                         encoding='utf-8')
+    assert onboard.discover('fixture', 'Open the account list', root=tmp_path) == 0
+    doc = json.loads(next(evidence.RUNS.glob('*/discovery.json')).read_text(encoding='utf-8'))
+    assert doc['status'] == 'done' and doc['rules'] == [] and doc['steps'][0]['result'] == 'DONE'
+
+    review = tmp_path / 'apps/fixture/review.md'
+    generated = review.parent / 'tests/test_fixture_001.py'
+    text = review.read_text(encoding='utf-8')
+    assert 'status: pending' in text and 'expect visible text=Accounts | PENDING' in text
+    approved = text.replace('status: pending', 'status: approved')
+    review.write_text(approved, encoding='utf-8')
+    result, = export.run('fixture', root=tmp_path)
+    assert result['outcome'] == 'skipped' and 'PENDING' in result['reason']
+    assert not generated.exists() and onboard.load('fixture', tmp_path)['suites']['qa'] == []
+
+    review.write_text(approved.replace('text=Accounts | PENDING', 'text=Accounts | QA'), encoding='utf-8')
+    result, = export.run('fixture', root=tmp_path)
+    assert result['outcome'] == 'exported'
+    assert "app.expect('visible', 'text=Accounts')" in generated.read_text(encoding='utf-8')
+
+
 def test_absent_locator_is_rejected_and_two_in_a_row_stop(env):
     doc = env.run([_act('tap', 'id=missing'), _act('tap', 'id=go'), _act('tap', 'id=name'), _act('tap', 'text=Đăng nhập'),
                    _cases([3])])

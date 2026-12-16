@@ -25,6 +25,8 @@ Khi khởi động nguội, nếu Android báo **System UI isn't responding**, c
 
 ## Duyệt và chạy lại case
 
+**Quy tắc nghiệp vụ là tùy chọn.** QA có thể nhập APK và chạy discovery trên profile mới mà không truyền `-Rules`. Profile cũ vẫn dùng quy tắc đã lưu. Nếu chưa có căn cứ cho kết quả mong đợi, giữ `| PENDING` cho đến khi QA xác nhận độc lập rồi đổi thành `| QA`. `-Export` bỏ qua case còn `PENDING` dù đã đặt `status: approved`.
+
 ```powershell
 Get-Content apps\apidemos\review.md -Encoding UTF8
 .\scripts\onboard.ps1 -App apidemos -Export

@@ -9,7 +9,7 @@ Local branch `feature/m6-validation-release` from [M5 PR #5](https://github.com/
 
 ## Reproduction
 
-The final code revision is `ce04dd217b984f7ae7edf074ee313cc6cf78614c`. Later handoff edits change documentation only. Run from the repository root on Windows.
+The final code revision is `ce04dd217b984f7ae7edf074ee313cc6cf78614c`. Later changes cover documentation and one offline test for discovery without business rules. The full-suite counts below refer to `ce04dd2`. Run from the repository root on Windows.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -PythonOnly
@@ -57,8 +57,11 @@ Historical results below were checked against local evidence. M3 and M4 referenc
 - M6 (`06ff9b0`) created a blank profile using the APK and rules, then used `-FromRun` without AI on a copied run. Five pending proposals, zero exports. With a copy of the owner's review, only the approved pair exported. Re-export was unchanged. The generated files matched the originals. 002, 003 and 005 remain pending. No shared app navigation, expected values or recovery responses were needed. Suite defaults and historical Sauce fallback are intentional.
 - M6 (`ce04dd2`) exercised a new QA case in isolation, preserved a hand edit across export and withdrew the case. Explicit direct selection then failed. Invalid APK, wrong package, missing APK/profile, invalid flag, provider without AI and charter without AI each stopped before execution with exit 2. Offline cases cover missing or conflicting rules, changing rule versions, invalid imports, existing profiles and preservation of manually maintained tests.
 
+- Seven focused offline checks passed on the M6 RC, including `tests_offline/test_m5_discovery.py::test_apk_discovery_without_rules_requires_qa_confirmation`. A fresh profile imported an APK with no rules. Discovery completed with an empty rules list. Export skipped the approved case while its expectation was pending. No test file or suite entry was created. The case exported after QA confirmed the expectation. APK metadata, device and Hermes responses were simulated offline.
+
 ## Proposed v1.0 release notes
 
+- Business rules are optional for APK import and discovery. Omit `-Rules` for a new profile without rules. Existing profiles retain saved rules. An unsupported expectation stays `PENDING` until QA independently confirms it. Case approval alone cannot bypass this check.
 - Replay approved Android checks without model access. Optional official Hermes Agent supports discovery and action recovery. QA controls expected results. Choose standard cases or opt into a persona.
 - Re-export removes withdrawn registrations and updates version-scoped rule metadata. Re-export legacy generated cases before relying on the build guard. Check edited files manually, especially if the legacy generator header was removed before ownership tracking.
 - Runner and learner reject unrelated, duplicate and mispaired results. The independent reviewer identified an extra PASS that could enter history. `ce04dd2` closes that path and tests it on analysis and reload. Missing results, empty/all-skipped runs, setup and teardown errors return 2. Product-only failure returns 1. Exit 0 requires a real pass. Individual failures remain visible. Reports identify the differing field, AI usage and evidence.

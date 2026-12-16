@@ -8,7 +8,9 @@ cd D:\Project\mobile-app-automation
 
 ## Luồng A — APK mới, profile trắng
 
-1. Tạo file quy tắc và dữ liệu demo (copy cả khối):
+**Quy tắc nghiệp vụ là tùy chọn khi nhập APK và chạy discovery.** Với profile mới, bạn có thể bỏ phần tạo `rules.txt` ở bước 1 và bỏ `-Rules .cache\uat-m5\rules.txt` ở bước 2. Bước 3 vẫn chạy được. Với profile cũ, bỏ `-Rules` vẫn dùng các quy tắc đã lưu.
+
+1. Ví dụ tạo file quy tắc và dữ liệu demo:
 
 ```powershell
 New-Item -ItemType Directory -Force D:\Project\mobile-app-automation\.cache\uat-m5 | Out-Null
@@ -35,7 +37,7 @@ password=OwnerPass123
 ```
 
 Kỳ vọng: tạo `apps\bankdemo\app.json`, `apps\bankdemo\data.txt`, `apps\bankdemo\rules\rules.txt`,
-`apps\bankdemo\review.md` (chỉ có ví dụ). Exit 0.
+`apps\bankdemo\review.md` (chỉ có ví dụ). Nếu bỏ `-Rules`, không cần có `rules.txt` trong profile. Exit 0.
 
 3. Khám phá bằng Hermes Agent thật (tốn phí API, tối đa 25 request mặc định; key lấy từ cấu hình Hermes như M3):
 
@@ -54,7 +56,7 @@ hoặc hết giới hạn, lệnh vẫn kết thúc và giữ phần đã khám 
    - Mọi kỳ vọng do AI đề xuất đều bắt đầu bằng `PENDING`; AI không tự tạo được kỳ vọng xuất được.
    - `| PENDING rule LOGIN-01 (rules.txt:2)`: AI dẫn quy tắc LOGIN-01. Nếu đúng, xóa chữ `PENDING` (còn
      `| rule LOGIN-01 (rules.txt:2)`).
-   - `| PENDING`: chưa có căn cứ (ví dụ chữ chỉ thấy trên màn hình). Sửa thành `| QA` nếu bạn xác nhận, hoặc xóa dòng.
+   - `| PENDING`: chưa có căn cứ (ví dụ chữ chỉ thấy trên màn hình). Giữ `PENDING` đến khi QA kiểm tra độc lập rồi đổi thành `| QA`. Chỉ đổi `status: approved` vẫn chưa xuất được case.
    - `question:` là điều cần bạn quyết định (ví dụ hai quy tắc PWD-01/PWD-02 mâu thuẫn). Xóa dòng sau khi quyết.
    - `observed:` và `hermes:` chỉ để tham khảo, không phải kỳ vọng.
    - Đổi `status: pending` thành `status: approved` cho case muốn giữ.

@@ -11,7 +11,7 @@
 # Exit code: 0 done (a discovery that stopped early still keeps its evidence), 2 setup or infrastructure error,
 #            or case drafting failed / Hermes unavailable (the output prints the retry command).
 param([string]$App, [string]$Apk, [string]$Charter, [string[]]$Rules, [string]$Data, [switch]$AI,
-      [string]$Provider, [string]$Model, [string]$FromRun, [switch]$Export, [switch]$ShowWindow, [string]$AppiumPort)
+      [string]$Provider, [string]$Model, [string]$FromRun, [switch]$Export, [string]$ExportCase, [switch]$ShowWindow, [string]$AppiumPort)
 $ErrorActionPreference = 'Stop'
 if ($args.Count) {
     Write-Host "SETUP FAILED: unknown argument(s): $($args -join ' ')" -ForegroundColor Red
@@ -75,7 +75,9 @@ try {
 
     $outcome = 0
     if ($Export) {
-        Invoke-Mda @('mda.onboard', 'export', "--app=$App")
+        $exportArgs = @('mda.onboard', 'export', "--app=$App")
+        if ($ExportCase) { $exportArgs += "--export-case=$ExportCase" }
+        Invoke-Mda $exportArgs
     } elseif ($fromSavedRun) {
         $retry = @('mda.onboard', 'retry', "--app=$App", "--run=$($FromRun.Trim())")
         if ($Provider) { $retry += "--provider=$($Provider.ToLowerInvariant())" }

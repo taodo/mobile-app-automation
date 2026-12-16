@@ -68,7 +68,7 @@ def test_case_identity_partial_results_report_and_memory(tmp_path, monkeypatch):
         monkeypatch.setattr(sys, 'argv', ['learn.py', '--run', str(run)])
         assert learn.main() == 0
         report = (tmp_path / 'evidence/report.md').read_text(encoding='utf-8')
-        assert 'OTHER / test_missing: KHÔNG CÓ KẾT QUẢ' in report and meta['apk_sha256'] in report
+        assert 'OTHER / test_missing: NO RESULT' in report and meta['apk_sha256'] in report
         if number == 1:
             assert 'screen/add: expected True, observed False' in report
             assert 'Teardown ERROR: driver disconnected' in report

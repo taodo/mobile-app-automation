@@ -176,7 +176,7 @@ def test_learner_report_of_a_run_without_verdicts_does_not_read_as_a_pass(worksp
         assert not reports and 'ANALYSIS SKIPPED' in out
         return
     text = reports[0].read_text(encoding='utf-8')
-    assert '**0 PASS, 0 FAIL' in text and 'Không có lỗi' not in text
+    assert '**0 PASS, 0 FAIL' in text and 'No failures' not in text
 
 
 def test_upgrade_check_never_clears_data_between_seed_and_verify(tmp_path, monkeypatch, capsys):
@@ -370,7 +370,7 @@ def test_learner_skips_an_invalid_older_run(workspace, old_summary):
     code, out = run(workspace, 0, ['PASS'])
     assert code == 0 and 'ANALYSIS INCOMPLETE' not in out, out
     report = (workspace / 'evidence' / 'report.md').read_text(encoding='utf-8')
-    assert 'Bỏ qua run không đọc được' in report and '**1 PASS' in report
+    assert 'Skipping unreadable run' in report and '**1 PASS' in report
 
 
 def test_learner_accepts_the_bom_the_runner_accepts(workspace):

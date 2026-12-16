@@ -183,8 +183,8 @@ def test_recovery_is_verified_learned_and_reused_without_a_model_call(tmp_path, 
     assert (entry['status'], entry['source_run'], entry['source_seq'], entry['session_id']) == \
         ('verified', first.id, step['seq'], 'session-1')
     assert [e['type'] for e in result['learned'] if e['type'] == 'locator_alternative']
-    assert 'Phục hồi: 1 lần thử, 1 được xác minh | dùng lại locator đã xác minh: 0' in report
-    assert '1 lần gọi | yêu cầu model: 2 | token: 15' in report
+    assert 'Recovery: 1 attempts, 1 verified | verified locator reuses: 0' in report
+    assert '1 invocations | model requests: 2 | token: 15' in report
 
     agent.calls.clear()
     second = new_run(tmp_path, ai=False)
@@ -197,7 +197,7 @@ def test_recovery_is_verified_learned_and_reused_without_a_model_call(tmp_path, 
     check(second)
     _, report = analyse(tmp_path, second)
     assert not agent.calls and second.read_meta()['model_calls'] == 0
-    assert 'dùng lại locator đã xác minh: 1' in report and 'AI: không (không bật)' in report
+    assert 'verified locator reuses: 1' in report and 'AI: no (disabled)' in report
     assert [a['result'] for a in stored(tmp_path)[0]['applications']] == ['PASS']
 
     for path in first.dir.iterdir():  # archived teaching run: the verified reuse keeps the alternative
@@ -502,8 +502,8 @@ def test_ai_lines_only_when_ai_was_on_or_something_was_reused(tmp_path, capsys, 
     console = capsys.readouterr().out
     report = (tmp_path / 'out' / 'evidence' / 'report.md').read_text(encoding='utf-8')
     for text in (console, report):
-        assert 'Gọi AI: 0' in text
-        assert ('AI: không, không locator nào cần đến' in text) == ai and ('Phục hồi:' in text) == ai
+        assert 'Model calls: 0' in text
+        assert ('AI: no, no blocked locator' in text) == ai and ('Recovery:' in text) == ai
 
 
 def finished(tmp_path, status='PASS', fault=None):
@@ -520,12 +520,12 @@ FAULT = f"id={OLD['value']}"
 
 def test_a_controlled_run_is_labelled_first_in_report_and_console(tmp_path, capsys):
     run, _, report = finished(tmp_path, 'FAIL_PRODUCT', fault=FAULT)  # a failing one too
-    label = f'Lỗi giả lập có kiểm soát: {FAULT}'
-    assert report.startswith(label) and 'Lịch sử so sánh: không, run giả lập' in report
+    label = f'Controlled simulation: {FAULT}'
+    assert report.startswith(label) and 'Comparison history: excluded simulated run' in report
     assert learn.main(['--run', str(run.dir), '--runs', str(tmp_path / 'runs'), '--out', str(tmp_path / 'out')]) == 0
     assert capsys.readouterr().out.startswith(label)
     ordinary, _, report = finished(tmp_path)
-    assert 'giả lập' not in report
+    assert 'simulated' not in report
 
 
 def test_a_controlled_run_is_no_history_and_is_not_compared(tmp_path):
@@ -703,7 +703,7 @@ def test_a_missing_or_failing_agent_is_unavailable(tmp_path, clock, agent, monke
     step, = rows(run, 'ai_recovery')
     assert step['result'] == 'UNAVAILABLE' and run.read_meta()['ai_involved'] is False
     _, report = analyse(tmp_path, run, status='ERROR_INCONCLUSIVE')
-    assert 'AI: không, Hermes không chạy được' in report and 'Hermes Agent: 0 lần gọi' in report
+    assert 'AI: no, Hermes unavailable' in report and 'Hermes Agent: 0 invocations' in report
 
 
 def test_an_error_inside_recovery_keeps_the_original_error_and_warns_once(tmp_path, clock, agent):
@@ -812,15 +812,15 @@ def test_verdict_guard_under_a_real_app_conftest(tmp_path):
 def test_new_verified_alternative_is_learned_and_a_reuse_is_not(tmp_path, clock, agent):
     first = learned(tmp_path, clock, agent)
     _, report = analyse(tmp_path, first)  # re-analysis reports the teaching run as before
-    assert '1 locator thay thế đã xác minh' in report
+    assert '1 verified alternative locators' in report
     second = new_run(tmp_path, ai=False)
     driver = Driver()
     session(tmp_path, driver, second, ai=False)
     blocked_find(driver, clock)
     check(second)
     _, report = analyse(tmp_path, second)
-    assert 'locator thay thế đã xác minh' not in report.split('Học mới:')[1].splitlines()[0]
-    assert 'dùng lại locator đã xác minh: 1' in report
+    assert 'verified alternative locators' not in report.split('New learning:')[1].splitlines()[0]
+    assert 'verified locator reuses: 1' in report
 
 
 def test_first_analysis_lists_the_new_alternative_under_learning(tmp_path, clock, agent):
@@ -830,12 +830,12 @@ def test_first_analysis_lists_the_new_alternative_under_learning(tmp_path, clock
     blocked_find(driver, clock)
     check(run)
     _, report = analyse(tmp_path, run)
-    assert '1 locator thay thế đã xác minh' in report.split('Học mới:')[1].splitlines()[0]
+    assert '1 verified alternative locators' in report.split('New learning:')[1].splitlines()[0]
 
 
 @pytest.mark.parametrize('usage, header, agent_line', [
-    ({'agent_invocations': 1, 'session_id': 's'}, 'Gọi AI: Không rõ', 'yêu cầu model: Không rõ'),
-    ({'agent_invocations': 1, 'api_calls': 0, 'total_tokens': 0, 'session_id': 's'}, 'Gọi AI: 0', 'yêu cầu model: 0'),
+    ({'agent_invocations': 1, 'session_id': 's'}, 'Model calls: Unknown', 'model requests: Unknown'),
+    ({'agent_invocations': 1, 'api_calls': 0, 'total_tokens': 0, 'session_id': 's'}, 'Model calls: 0', 'model requests: 0'),
 ])
 def test_missing_request_count_is_unknown_and_a_reported_zero_stays_zero(tmp_path, clock, agent, usage, header,
                                                                        agent_line):
@@ -846,8 +846,8 @@ def test_missing_request_count_is_unknown_and_a_reported_zero_stays_zero(tmp_pat
     blocked_find(driver, clock)
     check(run)
     _, report = analyse(tmp_path, run)
-    assert header in report and agent_line in report and '1 lần gọi' in report
-    assert ('model calls: Không rõ' in report) == ('Không rõ' in header)
+    assert header in report and agent_line in report and '1 invocations' in report
+    assert ('model calls: Unknown' in report) == ('Unknown' in header)
 
 
 def test_hermes_that_could_not_start_is_a_known_zero(tmp_path, clock, agent):
@@ -861,7 +861,7 @@ def test_hermes_that_could_not_start_is_a_known_zero(tmp_path, clock, agent):
     meta = run.read_meta()
     assert meta['model_calls'] == 0 and meta['model_calls_unknown'] is False
     _, report = analyse(tmp_path, run, status='ERROR_INCONCLUSIVE')
-    assert 'Gọi AI: 0' in report
+    assert 'Model calls: 0' in report
 
 
 def test_reuse_after_the_teaching_run_is_archived_is_not_new_learning(tmp_path, clock, agent):
@@ -875,5 +875,5 @@ def test_reuse_after_the_teaching_run_is_archived_is_not_new_learning(tmp_path, 
         path.unlink()
     first.dir.rmdir()
     _, report = analyse(tmp_path, second)
-    assert report.split('Học mới:')[1].splitlines()[0].strip() == 'chưa có'
-    assert 'dùng lại locator đã xác minh: 1' in report
+    assert report.split('New learning:')[1].splitlines()[0].strip() == 'none'
+    assert 'verified locator reuses: 1' in report

@@ -150,7 +150,7 @@ def test_unfamiliar_app_is_observed_learned_applied_and_verified(tmp_path):
     assert candidate['status'] == 'candidate' and memory(tmp_path)['observed_steps'] == [STEP]
     system = [candidate['marker'], *candidate['other_possible_markers']]
     assert system and all(m.startswith(f'{PACKAGE}:id/') for m in system)  # system UI is never a marker
-    assert summary == result['hermes'] and summary[0] == 'Dùng lại: chưa có kiến thức nào được dùng trong run này.'
+    assert summary == result['hermes'] and summary[0] == 'Reuse: no knowledge reused in this run.'
     assert '## Hermes' in report and summary[2] in report
 
     second, _ = replay(tmp_path)
@@ -160,7 +160,7 @@ def test_unfamiliar_app_is_observed_learned_applied_and_verified(tmp_path):
     result, summary, _ = analyse(tmp_path, second)
     used, = memory(tmp_path)['candidates'][candidate['id']]['applications']
     assert used == {'run_id': second.id, 'seq': applied['seq'], 'test': TEST, 'result': 'PASS', 'verified': True}
-    assert '1 lần marker xuất hiện' in summary[0]
+    assert '1 markers present' in summary[0]
 
     analysis_files = lambda: [p.read_bytes() for p in sorted((tmp_path / 'out').rglob('*')) if p.is_file()]
     before = analysis_files()
@@ -254,7 +254,7 @@ def test_effectiveness_needs_three_separated_runs_per_side(tmp_path, without, wi
     measured = result['effectiveness']
     assert measured['duration_s'] == {'verdict': verdict, 'without': without, 'with': with_}
     assert measured['failed_lookups']['verdict'] == verdict
-    assert learn.VERDICT_VI[verdict] in summary[4] and measured['verdict_changes'] == []
+    assert learn.VERDICT_LABELS[verdict] in summary[4] and measured['verdict_changes'] == []
 
 
 def test_partial_selection_is_not_compared_and_nothing_is_marked_missing(tmp_path):
@@ -274,7 +274,7 @@ def test_damaged_history_and_timing_are_tolerated(tmp_path):
     current = write_run(root)
     (current.dir / 'timing.json').write_text('{"tests": {"x": 3}}', encoding='utf-8')
     result, summary, _ = analyse(tmp_path, current)
-    assert 'chưa có số liệu' in summary[3]
+    assert 'no measurements' in summary[3]
     assert sum('broken' in w or 'a-list' in w or 'timing.json' in w for w in result['warnings']) == 3
 
 
@@ -284,11 +284,11 @@ def test_main_prints_the_short_block_before_the_report_path(tmp_path, capsys):
     printed = capsys.readouterr().out.strip().splitlines()
     assert printed[0] == f'# {APP} 9.1 (4): 1 case' and printed[-1].startswith('Report: ')
     assert printed[2:-1] == [
-        'Kết quả: 1 chạy | 1 PASS | 0 lỗi sản phẩm | 0 lỗi khác (ERROR/thiếu kết quả)',
-        'Thời gian: 20s | Gọi AI: không ghi',
-        'Hermes: không dùng lại chỉ dấu màn hình nào',
-        'Học mới: chưa có',
-        'Hiệu quả: chưa chứng minh nhanh hơn hay ít retry hơn']
+        'Results: 1 run | 1 PASS | 0 product failures | 0 other errors (ERROR/missing results)',
+        'Duration: 20s | Model calls: unrecorded',
+        'Hermes: no screen markers reused',
+        'New learning: none',
+        'Effect: no demonstrated reduction in duration or retries']
     report = next((tmp_path / 'out').rglob('report-*.md')).read_text(encoding='utf-8')
     assert report.index(printed[-2]) < report.index(learn.DETAILS)
 
@@ -301,11 +301,11 @@ def test_short_block_lists_failures_and_never_credits_a_marker_with_a_later_chec
     save_summary(run, [{'test': TEST, 'case': 'O-1', 'status': 'FAIL_PRODUCT', 'message': 'pear ' * 80}])
     _, _, report = analyse(tmp_path, run)
     block = report.split(learn.DETAILS)[0]
-    assert block.startswith(f'# {APP} 9.1 (4): O-1, O-2') and '1 chạy | 0 PASS | 1 lỗi sản phẩm | 1 lỗi khác' in block
-    assert '- O-1: FAIL, mới: pear' in block and 'test_gone: KHÔNG CÓ KẾT QUẢ, thiếu kết quả' in block
+    assert block.startswith(f'# {APP} 9.1 (4): O-1, O-2') and '1 run | 0 PASS | 1 product failures | 1 other errors' in block
+    assert '- O-1: FAIL, new: pear' in block and 'test_gone: NO RESULT, missing results' in block
     assert max(map(len, block.splitlines())) < 250
-    assert 'dùng lại 2 chỉ dấu màn hình: 1 có mặt đúng lúc, 1 không (đã ngừng dùng)' in block
-    assert 'xác nhận' not in report
+    assert 'reused 2 screen markers: 1 present on time, 1 missed (retired)' in block
+    assert 'confirmation' not in report
 
 
 def test_short_block_states_a_measured_effect_with_run_counts(tmp_path):
@@ -315,8 +315,8 @@ def test_short_block_states_a_measured_effect_with_run_counts(tmp_path):
     for value in (80, 81, 82):
         last = write_run(root, seconds=value, failed_lookups=1, steps=[APPLIED])
     block = analyse(tmp_path, last)[2].split(learn.DETAILS)[0]
-    assert 'Hiệu quả: thời gian kém hơn (3 run không dùng / 3 run có dùng kiến thức)' in block
-    assert 'retry' not in block and 'Thời gian: 1m 22s' in block
+    assert 'Effect: duration worse (3 runs without / 3 runs with knowledge)' in block
+    assert 'retry' not in block and 'Duration: 1m 22s' in block
 
 
 # ---------- review findings ----------
@@ -365,7 +365,7 @@ def test_absurd_timing_values_are_ignored(tmp_path, value):
         '{"tests": {"t": {"failed_lookups": %s, "wait_timeouts": 0}}}' % value, encoding='utf-8')
     assert learn.main(['--run', str(run.dir), '--runs', str(tmp_path / 'runs'), '--out', str(tmp_path / 'out')]) == 0
     result = json.loads(next((tmp_path / 'out').rglob('analysis-*.json')).read_text(encoding='utf-8'))
-    assert 'chưa có số liệu' in result['hermes'][3] and any('timing.json' in w for w in result['warnings'])
+    assert 'no measurements' in result['hermes'][3] and any('timing.json' in w for w in result['warnings'])
 
 
 @pytest.mark.parametrize('fault', ['teardown_row', 'teardown_step', 'inconclusive', 'missing'])
@@ -428,7 +428,7 @@ def test_verified_status_needs_a_confirmed_application(tmp_path):
     result, _, report = analyse(tmp_path, run)
     assert memory(tmp_path)['candidates'][cid]['status'] == 'candidate'
     assert result['applied'][0]['verified'] is False
-    assert f'| `{cid}` | `None` | 1 | 0 | 0 | 0 |' in report and 'xác nhận' not in report
+    assert f'| `{cid}` | `None` | 1 | 0 | 0 | 0 |' in report and 'confirmation' not in report
 
 
 @pytest.mark.parametrize('failure', [WebDriverException, InvalidSelectorException])
@@ -458,7 +458,7 @@ def test_lookup_error_is_neither_promotion_nor_retirement(tmp_path):
     second, _ = replay(tmp_path, driver)
     assert rows(second, 'apply_knowledge')[0]['result'] == 'ERROR' and len(changing(driver)) == 3
     result, summary, _ = analyse(tmp_path, second)
-    assert memory(tmp_path)['candidates'][cid]['status'] == 'candidate' and '1 lần không kiểm tra được' in summary[0]
+    assert memory(tmp_path)['candidates'][cid]['status'] == 'candidate' and '1 driver errors during checks' in summary[0]
     third, _ = replay(tmp_path)
     assert rows(third, 'apply_knowledge')[0]['result'] == 'PASS'  # still in use
 
@@ -523,11 +523,11 @@ def test_reuse_line_accounts_for_every_application(tmp_path):
     results = ['PASS', 'NOT_MET', 'APP_CRASHED', 'APP_CRASHED', 'ERROR']
     run = write_run(tmp_path / 'runs', steps=[{**APPLIED, 'result': r} for r in results])
     line = analyse(tmp_path, run)[1][0]
-    assert '5 lần áp dụng' in line and '1 lần marker xuất hiện' in line and '1 lần không đạt' in line
-    assert '2 lần app crash khi đang kiểm (không tính cho kiến thức)' in line and '1 lần không kiểm tra được' in line
+    assert '5 knowledge checks' in line and '1 markers present' in line and '1 misses' in line
+    assert '2 app crashes during checks (excluded)' in line and '1 driver errors during checks' in line
     clean = write_run(tmp_path / 'runs', steps=[APPLIED])
     line = analyse(tmp_path, clean)[1][0]
-    assert 'crash' not in line and 'không kiểm tra được' not in line
+    assert 'crash' not in line and 'driver errors' not in line
 
 
 def test_adapter_transitions_do_not_make_a_learning_run(tmp_path):

@@ -65,7 +65,10 @@ def load_rules(paths, build):
     if not paths:
         return {'rules': [], 'conflicts': [], 'errors': []}
     from mda import rules
-    return rules.load(paths, build)
+    selection = os.environ.get("MDA_DESKTOP_RULES")
+    if selection is None:
+        return rules.load(paths, build)
+    return rules.load(paths, build, selected=set(json.loads(selection)))
 
 
 def _fill(text, data):

@@ -1,4 +1,6 @@
 """QA rules file: one `RULE <ID> [topic=x] [build=y]: text` per line, build scope and conflicts."""
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -15,7 +17,20 @@ def build_version(build):
     return str(build or '').split(' (', 1)[0].strip()
 
 
-def load(paths, build):
+def selection_key(name, number, rule):
+    content = json.dumps([name, number, rule], sort_keys=True)
+    return hashlib.sha256(content.encode()).hexdigest()
+
+
+def reference(path, lines, number):
+    if path.name.endswith(".rules.txt") and number > 1:
+        match = re.fullmatch(r"# Source (Line|Page|Paragraph) (\d+)", lines[number - 2])
+        if match:
+            return f"{path.name[:-10]} · {match[1]} {match[2]}"
+    return f"{path.name} · Line {number}"
+
+
+def load(paths, build, selected=None):
     """{"rules": applicable rules, "conflicts": [...], "errors": ["file:line: message"]}.
 
     build is the APK versionName; a trailing " (versionCode)" is ignored.
@@ -32,10 +47,14 @@ def load(paths, build):
             line = line.strip()
             if not line or line.startswith('#'):
                 continue
-            rule, problem = _rule(line)
+            rule, problem = parse_line(line)
             if problem:
                 errors.append(f'{path.name}:{number}: {problem}')
             elif rule['build'] in (None, version):
+                if selected is not None and selection_key(path.name, number, rule) not in selected:
+                    continue
+                if path.name.endswith('.rules.txt'):
+                    rule['reference'] = reference(path, lines, number)
                 rules.append({**rule, 'file': path.name, 'line': number})
     return {'rules': _unique(rules), 'conflicts': _conflicts(rules), 'errors': errors}
 
@@ -45,7 +64,7 @@ def build_dependent_ids(paths):
     found = []
     for path in map(Path, paths):
         for line in path.read_text(encoding='utf-8-sig', errors='replace').splitlines():
-            rule = _rule(line.strip())[0]
+            rule = parse_line(line.strip())[0]
             if rule:
                 found.append(rule)
     ids = {r['id'] for r in found if r['build']}
@@ -53,7 +72,7 @@ def build_dependent_ids(paths):
     return ids | {r['id'] for r in found if r['topic'] in topics}
 
 
-def _rule(line):
+def parse_line(line):
     match = LINE.match(line)
     if not match:
         return None, "expected 'RULE <ID> [topic=x] [build=y]: text'"  # never quote the line: it may hold data

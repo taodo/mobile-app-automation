@@ -537,3 +537,23 @@ def test_data_file(tmp_path):
     assert steps.load_data(tmp_path / 'none') == {}
     with pytest.raises(SetupError, match='data.txt:1'):
         steps.load_data(write(path, 'no separator\n'))
+
+
+def test_targeted_export_preserves_other_tests_and_suite(tmp_path, monkeypatch):
+    profile(tmp_path, monkeypatch=monkeypatch)
+    app = tmp_path / 'apps/demo'
+    first = '## CASE DEMO-001: first\nstatus: approved\nexpect visible text=First | QA\n'
+    second = '## CASE DEMO-002: second\nstatus: approved\npersona: diligent\nexpect visible text=Second | QA\n'
+    path = write(app / 'review.md', first)
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
+    original = app / 'tests/test_demo_001.py'
+    snapshot = original.read_bytes()
+    write(path, first.replace('First', 'Changed') + '\n' + second)
+    result, = export.run('demo', root=tmp_path, case_id='DEMO-002')
+    assert result['case'] == 'DEMO-002' and result['outcome'] == 'exported'
+    assert original.read_bytes() == snapshot
+    assert "@pytest.mark.persona('diligent')" in (app / 'tests/test_demo_002.py').read_text(encoding='utf-8')
+    suites = json.loads((app / 'app.json').read_text(encoding='utf-8'))['suites']
+    assert suites['qa'] == ['apps/demo/tests/test_demo_001.py', 'apps/demo/tests/test_demo_002.py']
+    with pytest.raises(SetupError, match='Unknown review case'):
+        export.run('demo', root=tmp_path, case_id='DEMO-099')

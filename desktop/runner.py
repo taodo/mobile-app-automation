@@ -95,9 +95,9 @@ def result_summary(output, code, replay):
     if replay:
         markers = RESULT.findall(output)
         if not markers or f"(exit {code})" not in markers[-1]:
-            return "Runner chưa xác nhận verdict · exit " + str(code)
+            return "Unconfirmed verdict · exit " + str(code)
         return markers[-1]
-    return "Hoàn tất" if code == 0 else f"Lệnh dừng · exit {code}"
+    return "Complete" if code == 0 else f"Command failed · exit {code}"
 
 
 def case_list(output):
@@ -137,6 +137,8 @@ def child_env(root, overrides, provider="", api_key=""):
     temp.mkdir(parents=True, exist_ok=True)
     env.update({"TEMP": str(temp), "TMP": str(temp), "PYTHONIOENCODING": "utf-8"})
     env.update({key: value.strip() for key, value in overrides.items() if value.strip()})
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+        env.pop(name, None)
     if api_key:
         env[{"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[provider]] = api_key
     return env
@@ -149,16 +151,43 @@ def check_avd(env):
     adb = Path(sdk) / "platform-tools" / "adb.exe"
     expected = (Path(avd_home) / "mda_api33.avd").resolve()
     if not adb.is_file() or not (expected / "config.ini").is_file():
-        raise RuntimeError("Không tìm thấy ADB hoặc AVD mda_api33. Kiểm tra đường dẫn trong Thiết lập.")
+        raise RuntimeError("Check the Android SDK and AVD folders in Settings.")
     kwargs = {"env": env, "capture_output": True, "text": True, "timeout": 15,
               "encoding": "utf-8", "errors": "replace", "creationflags": subprocess.CREATE_NO_WINDOW}
     active = subprocess.run([str(adb), "devices"], **kwargs)
     if active.returncode:
-        raise RuntimeError("ADB không liệt kê được thiết bị. " + active.stderr.strip())
+        raise RuntimeError("ADB could not list devices. " + active.stderr.strip())
     if not re.search(r"(?m)^emulator-5580\s", active.stdout):
         return
     info = subprocess.run([str(adb), "-s", "emulator-5580", "emu", "avd", "path"], **kwargs)
     paths = [line.strip() for line in info.stdout.splitlines() if line.strip().lower().endswith(".avd")]
     if info.returncode or len(paths) != 1 or Path(paths[0]).resolve() != expected:
-        raise RuntimeError("emulator-5580 đang dùng bản AVD khác hoặc không kiểm tra được đường dẫn. "
-                           "Tắt đúng emulator đang dùng rồi chạy lại.")
+        raise RuntimeError("Cannot verify emulator-5580 against the configured AVD. "
+                           "Select the matching AVD folder in Settings.")
+
+
+def identity(root, app, env):
+    """Read APK metadata and verify the active test AVD without booting it."""
+    kwargs = dict(env=env, cwd=root, encoding="utf-8", errors="replace", capture_output=True,
+                  timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if env.get("MDA_ANDROID_HOME"):
+        env["ANDROID_HOME"] = env["MDA_ANDROID_HOME"]
+    build = "APK unavailable · check profile and SDK"
+    try:
+        result = subprocess.run([str(root / ".venv/Scripts/python.exe"), "-m", "mda.apk", "check",
+                                 "--app", app], **kwargs)
+        if not result.returncode:
+            info = json.loads(result.stdout)
+            build = f"Build {info['version_name']} ({info['version_code']})"
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        pass
+    try:
+        check_avd(env)
+        sdk = Path(env.get("MDA_ANDROID_HOME") or r"D:\Android\Sdk")
+        status = subprocess.run([str(sdk / "platform-tools/adb.exe"), "-s", "emulator-5580",
+                                 "shell", "getprop", "sys.boot_completed"], **kwargs)
+        ready = status.stdout.strip() == "1"
+        device = "mda_api33 · " + ("Emulator ready" if ready else "Offline or starting")
+    except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        device = str(exc)
+    return build, device

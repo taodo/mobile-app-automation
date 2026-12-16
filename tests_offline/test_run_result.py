@@ -24,18 +24,25 @@ STUBS = {
     'scripts/start_emulator.ps1': "param([switch]$ShowWindow)\nWrite-Host 'STUB emulator start'\n'emulator-0'\n",
     '.tools/appium/node_modules/appium/index.js': '',
     'mda/__init__.py': '',
-    'mda/catalog.py': "print('{\"suite\": \"s\", \"case_ids\": [\"C-1\"], \"nodeids\": [\"t.py\"]}')\n",
+    'mda/catalog.py': "from pathlib import Path\n"
+                      "print((Path(__file__).parents[1] / 'plan.in').read_text(encoding='utf-8'))\n",
     'mda/apk.py': "import json, sys\nif sys.argv[1] == 'install':\n    print('STUB install', file=sys.stderr)\n"
                   "print(json.dumps({'version_name': '1', 'version_code': '1', 'build': '1 (1)', 'sha256': 'a',"
                   " 'path': 'x'}))\n",
     'pytest/__init__.py': '',
     # Writes the summary the test prepared and exits with the prepared code.
-    'pytest/__main__.py': "import os, sys\nfrom pathlib import Path\nroot = Path(__file__).parents[1]\n"
+    'pytest/__main__.py': "import json, os, sys\nfrom pathlib import Path\nroot = Path(__file__).parents[1]\n"
+                          "run = Path(os.environ['MDA_RUN_DIR'])\n"
                           "if (root / 'summary.in').exists():\n"
-                          "    (Path(os.environ['MDA_RUN_DIR']) / 'summary.json').write_bytes((root / 'summary.in').read_bytes())\n"
-                          "(Path(os.environ['MDA_RUN_DIR']) / 'run.json').write_text('{\"app_id\": \"demo\", \"kind\": \"replay\", '\n"
-                          "    '\"selected_tests\": [], \"pytest_exit\": %s}' % (root / 'exit.in').read_text())\n"
-                          "sys.exit(int((root / 'exit.in').read_text()))\n",
+                          "    (run / 'summary.json').write_bytes((root / 'summary.in').read_bytes())\n"
+                          "selection = json.loads((root / 'selected.in').read_text(encoding='utf-8'))\n"
+                          "code = int((root / 'exit.in').read_text())\n"
+                          "run_meta = dict(selection, app_id='demo', kind='replay', pytest_exit=code)\n"
+                          "(run / 'run.json').write_text(json.dumps(run_meta), encoding='utf-8')\n"
+                          "keys = ('MDA_AI', 'MDA_AI_PROVIDER', 'MDA_AI_MODEL', 'MDA_FAULT_LOCATOR')\n"
+                          "runtime = dict(args=sys.argv[1:], env={key: os.environ.get(key) for key in keys})\n"
+                          "(root / 'runtime.out').write_text(json.dumps(runtime), encoding='utf-8')\n"
+                          "sys.exit(code)\n",
 }
 
 
@@ -55,10 +62,22 @@ def workspace(tmp_path_factory):
     return root
 
 
-def run(root, pytest_exit, summary, *args, app='demo'):
+def write_selection(root, cases, selected=None):
+    test_names, case_ids = zip(*cases)
+    plan = {'suite': 's', 'case_ids': case_ids, 'nodeids': ['t.py']}
+    if selected is None:
+        selected = {'selected_tests': test_names, 'selected_case_ids': case_ids}
+    (root / 'plan.in').write_text(json.dumps(plan), encoding='utf-8')
+    (root / 'selected.in').write_text(json.dumps(selected), encoding='utf-8')
+
+
+def run(root, pytest_exit, summary, *args, app='demo', cases=None, selected=None):
     """summary: list of statuses, raw text, or None for no summary.json."""
     if isinstance(summary, list):
-        summary = json.dumps([{'test': f't{i}', 'case': 'C-1', 'status': s} for i, s in enumerate(summary)])
+        cases = [(f't{i}', f'C-{i + 1}') for i in range(max(1, len(summary)))]
+        summary = json.dumps([{'test': test, 'case': case, 'status': status}
+                              for (test, case), status in zip(cases, summary)])
+    write_selection(root, cases or [('t', 'C-1')], selected)
     (root / 'exit.in').write_text(str(pytest_exit))
     (root / 'summary.in').unlink(missing_ok=True)
     if summary is not None:
@@ -103,7 +122,6 @@ CASES = {
     'lone_surrogate_in_test_name': (0, '[{"test":"\\ud800","status":"PASS"}]', 2),
     'lone_surrogate_in_message': (1, '[{"test":"t","status":"FAIL_PRODUCT","message":"\\udfff"}]', 2),
     'lone_surrogate_in_nested_key': (0, '[{"test":"t","status":"PASS","origin":{"\\ud800":1}}]', 2),
-    'paired_surrogate': (0, '[{"test":"\\ud83d\\ude00","case":"C-1","status":"PASS"}]', 0),
     'utf8_bom': (0, '\ufeff[{"test":"t","case":"C-1","status":"PASS"}]', 0),
     # Owner rule (M1 closure): any error outranks a product failure, which outranks a pass.
     'mixed_pass_and_failure': (1, ['PASS', 'FAIL_PRODUCT'], 1),
@@ -124,6 +142,13 @@ def test_runner_exit_code_and_final_line(workspace, pytest_exit, summary, expect
     assert sum(ln.startswith('RESULT:') for ln in lines) == 1
     if expected:
         assert 'PASS' not in lines[-1] and 'passed' not in lines[-1]
+    assert 'WARNING: -InstallMode upgrade' not in out
+
+
+def test_paired_surrogate_is_a_valid_test_name(workspace):
+    code, out = run(workspace, 0, '[{"test":"\\ud83d\\ude00","case":"C-1","status":"PASS"}]',
+                    cases=[('\U0001f600', 'C-1')])
+    assert code == 0 and final_line(out).startswith(VERDICTS[0]), out
     assert 'WARNING: -InstallMode upgrade' not in out
 
 
@@ -210,6 +235,35 @@ def test_upgrade_check_never_clears_data_between_seed_and_verify(tmp_path, monke
     assert 'ERASED' in out and out.index('ERASED') < out.index('Upgraded')
 
 
+@pytest.mark.parametrize('args, enabled', [
+    ([], False),
+    (['-FaultLocator', 'accessibility id=Explicit control'], False),
+    (['-FaultLocator', 'id=p:id/explicit', '-AI', '-Provider', 'openai', '-Model', 'fixture-model'], True),
+], ids=['inherited-settings', 'explicit-ai-off', 'explicit-ai-on'])
+def test_runtime_requires_explicit_ai_and_fault_settings(workspace, monkeypatch, args, enabled):
+    monkeypatch.setenv('MDA_AI', '1')
+    monkeypatch.setenv('MDA_AI_PROVIDER', 'anthropic')
+    monkeypatch.setenv('MDA_AI_MODEL', 'inherited')
+    monkeypatch.setenv('MDA_FAULT_LOCATOR', 'id=p:id/inherited')
+    monkeypatch.setenv('PYTEST_ADDOPTS', '-p scripts.locator_fault')
+    code, out = run(workspace, 0, ['PASS'], *args)
+    assert code == 0, out
+    runtime = json.loads((workspace / 'runtime.out').read_text(encoding='utf-8'))
+    assert runtime['args'][-2:] == ['-p', 'scripts.locator_fault' if args else 'no:scripts.locator_fault']
+    assert runtime['env'] == {
+        'MDA_AI': '1' if enabled else None,
+        'MDA_AI_PROVIDER': 'openai' if enabled else None,
+        'MDA_AI_MODEL': 'fixture-model' if enabled else None,
+        'MDA_FAULT_LOCATOR': args[1] if args else None,
+    }
+
+
+def test_invalid_controlled_locator_fails_before_device_setup(workspace):
+    code, out = run(workspace, 0, ['PASS'], '-FaultLocator', 'id=')
+    assert code == 2 and '-FaultLocator requires using=value' in out, out
+    assert 'STUB emulator start' not in out
+
+
 def final_line(out):
     lines = [ln for ln in out.splitlines() if ln.strip()]
     assert sum(ln.startswith('RESULT:') for ln in lines) == 1, out
@@ -236,6 +290,7 @@ def invoke(root, flags):
     """The script called from inside PowerShell, where -Switch:$value is a boolean."""
     (root / 'exit.in').write_text('0')
     (root / 'summary.in').write_text('[{"test":"t","case":"C-1","status":"PASS"}]')
+    write_selection(root, [('t', 'C-1')])
     proc = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
                            f"$global:LASTEXITCODE = 99; & '{root}\\scripts\\run_tests.ps1' -App demo {flags}; exit $LASTEXITCODE"],
                           cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
@@ -359,14 +414,8 @@ def test_report_shows_the_same_result_line_as_the_console_and_keeps_failures(wor
 
 
 def test_a_selected_test_without_a_result_is_exit_2(workspace):
-    stub = workspace / 'pytest' / '__main__.py'
-    stub.write_text(STUBS['pytest/__main__.py'].replace('[], "pytest_exit', '["t0", "gone"], "pytest_exit'),
-                    encoding='utf-8')
-    try:
-        assert 'gone' in stub.read_text(encoding='utf-8')
-        code, out = run(workspace, 0, ['PASS'])
-    finally:
-        stub.write_text(STUBS['pytest/__main__.py'], encoding='utf-8')
+    code, out = run(workspace, 0, ['PASS'],
+                    selected={'selected_tests': ['t0', 'gone'], 'selected_case_ids': ['C-1', 'C-2']})
     assert code == 2 and '1 selected test(s) without a result' in out, out
 
 
@@ -383,19 +432,33 @@ def test_a_failed_force_stop_before_the_tests_is_an_error(tmp_path, adb_exit, st
 
 
 def test_a_planned_case_without_a_result_is_exit_2(workspace):
-    code, out = run(workspace, 0, '[{"test":"t","case":"C-2","status":"PASS"}]')  # the plan says C-1
+    code, out = run(workspace, 0, '[{"test":"t","case":"C-2","status":"PASS"}]',
+                    selected={'selected_tests': ['t'], 'selected_case_ids': ['C-2']})
     assert code == 2 and 'without a result' in out, out
 
 
-@pytest.mark.parametrize('selected', ['{}', '""', '[1]'])
+@pytest.mark.parametrize('result, reason', [
+    ([('a', 'C-1', 'SKIPPED'), ('b', 'C-2', 'PASS')], '1 result(s) outside the selection'),
+    ([('a', 'C-1', 'SKIPPED'), ('b', 'C-1', 'PASS')], 'a case ID appears in more than one result'),
+    ([('a', 'C-2', 'PASS')], 'a result names the wrong case ID for its test'),
+    ([('a', None, 'PASS')], 'a result has no valid case ID'),
+    ([('a', 1, 'PASS')], 'a result has no valid case ID'),
+], ids=['unselected-pass', 'duplicate-case', 'wrong-case', 'missing-case', 'numeric-case'])
+def test_runner_rejects_results_that_do_not_match_its_selection(workspace, result, reason):
+    summary = json.dumps([{'test': test, 'case': case, 'status': status} for test, case, status in result])
+    code, out = run(workspace, 0, summary, cases=[('a', 'C-1')])
+    assert code == 2 and reason in final_line(out), out
+
+
+def test_runner_rejects_swapped_case_ids(workspace):
+    summary = '[{"test":"a","case":"C-2","status":"PASS"},{"test":"b","case":"C-1","status":"PASS"}]'
+    code, out = run(workspace, 0, summary, cases=[('a', 'C-1'), ('b', 'C-2')])
+    assert code == 2 and 'a result names the wrong case ID for its test' in final_line(out), out
+
+
+@pytest.mark.parametrize('selected', [{}, '', [1]])
 def test_malformed_selection_record_is_exit_2(workspace, selected):
-    stub = workspace / 'pytest' / '__main__.py'
-    stub.write_text(STUBS['pytest/__main__.py'].replace('[], "pytest_exit', selected.replace('"', '\\"') + ', "pytest_exit'),
-                    encoding='utf-8')
-    try:
-        code, out = run(workspace, 0, ['PASS'])
-    finally:
-        stub.write_text(STUBS['pytest/__main__.py'], encoding='utf-8')
+    code, out = run(workspace, 0, ['PASS'], selected={'selected_tests': selected})
     assert code == 2 and 'which tests were selected' in out, out
 
 
@@ -415,12 +478,7 @@ def test_an_exception_escaping_pytest_is_not_reported_as_a_test_failure(tmp_path
 @pytest.mark.parametrize('case', ['QA,001', 'QA "1" x', 'Kiểm-1'], ids=['comma', 'quotes', 'non_ascii'])
 @pytest.mark.parametrize('pytest_exit, status, expected', [(0, 'PASS', 0), (1, 'FAIL_PRODUCT', 1)])
 def test_any_case_id_is_matched_against_the_plan(workspace, case, pytest_exit, status, expected):
-    catalog = workspace / 'mda' / 'catalog.py'
-    plan = json.dumps({'suite': 's', 'case_ids': [case], 'nodeids': ['t.py']})
-    catalog.write_text(f'print({plan!r})\n', encoding='utf-8')
-    try:
-        code, out = run(workspace, pytest_exit, json.dumps([{'test': 't', 'case': case, 'status': status}]))
-    finally:
-        catalog.write_text(STUBS['mda/catalog.py'], encoding='utf-8')
+    code, out = run(workspace, pytest_exit, json.dumps([{'test': 't', 'case': case, 'status': status}]),
+                    cases=[('t', case)])
     assert code == expected and 'without a result' not in out, out
 

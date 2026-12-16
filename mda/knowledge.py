@@ -22,11 +22,11 @@ MOVES = {Command.W3C_EXECUTE_SCRIPT, Command.W3C_EXECUTE_SCRIPT_ASYNC, Command.W
          MobileCommand.KEY_EVENT, MobileCommand.SHAKE, MobileCommand.LOCK, MobileCommand.UNLOCK, MobileCommand.SET_SCREEN_ORIENTATION,
          MobileCommand.SWITCH_TO_CONTEXT, Command.GET, Command.REFRESH}
 _not_met = set()  # (knowledge file, build, candidate or alternative) that already failed in this process
-probing = 0  # > 0 while a learned marker is looked up: recovery must not answer for it
+probing = 0  # > 0 inside a marker or business check: recovery must not answer for it
 
 
 @contextmanager
-def _probe():
+def original_locators_only():
     global probing
     probing += 1
     try:
@@ -122,7 +122,7 @@ def apply_ready_marker(found, step, knowledge, find, record):
     trace = {'candidate': found['id'], 'marker': found['marker'], 'step': step,
              'source_run': found['source_run'], 'knowledge_file': str(knowledge)}
     try:
-        with _probe():
+        with original_locators_only():
             find((AppiumBy.ID, found['marker']))
     except ProductFailure:
         _trace(record, 'apply_knowledge', 'APP_CRASHED', **trace)

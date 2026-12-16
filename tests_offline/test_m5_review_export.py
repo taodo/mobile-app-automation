@@ -477,10 +477,16 @@ def test_build_line_decides_which_scoped_rule_applies(tmp_path, monkeypatch):
     assert result['outcome'] == 'skipped'
     assert result['reason'].startswith('cannot tell which build rule LOGIN-01 applies to: add a build: line or use QA')
     write(tmp_path / 'evidence/runs/20300101T000000Z-exploratory/discovery.json', '{"build": "2.0 (3)"}')
-    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'unchanged'  # readable source evidence decides
+    generated = tmp_path / 'apps/demo/tests/test_demo_001.py'
+    assert "rule_build='1.0'" in generated.read_text(encoding='utf-8')
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
+    assert "rule_build='2.0'" in generated.read_text(encoding='utf-8')
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'unchanged'
     write(stored, 'RULE LOGIN-01: opens\n')
     (tmp_path / 'evidence/runs/20300101T000000Z-exploratory/discovery.json').unlink()
-    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'unchanged'  # unscoped rules need no build
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
+    assert 'rule_build=' not in generated.read_text(encoding='utf-8')
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'unchanged'
 
 
 @pytest.mark.parametrize('stored', [

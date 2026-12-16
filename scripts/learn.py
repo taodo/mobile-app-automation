@@ -60,10 +60,16 @@ def load_run(run_dir):
     if steps_file.exists():
         steps = [json.loads(ln) for ln in steps_file.read_text(encoding='utf-8').splitlines() if ln.strip()]
     run_id = meta.get('run_id') or run_dir.name
+    summary = summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None
+    if summary and 'selected_case_ids' in meta:
+        planned = meta.get('planned_case_ids', meta['selected_case_ids'])
+        _, surplus = summary_check.selection_counts(summary, meta, planned)
+        if surplus:
+            raise summary_check.InvalidSummary(f'{run_id}: results outside the selection')
     return {
         'id': run_id, 'dir': run_dir, 'meta': meta, 'steps': steps,
         # None: never written, []: no test ran. An invalid one raises: this run is rejected, or skipped as history.
-        'summary': summary_check.load(run_dir / 'summary.json') if (run_dir / 'summary.json').exists() else None,
+        'summary': summary,
         'app_id': meta.get('app_id') or DEFAULT_APP,
         'kind': meta.get('kind') or run_id.rsplit('-', 1)[-1],
         'started': start_time(meta, run_id),
@@ -179,13 +185,17 @@ def observations(run):
     result = {}
     for item in run['summary'] or []:
         failed = item['status'] == 'FAIL_PRODUCT'
-        result[item['test']] = {'run_id': run['id'], 'status': item['status'], 'message': item.get('message'),
+        result[item['test']] = {'run_id': run['id'], 'case': item.get('case'), 'status': item['status'],
+                                'message': item.get('message'), 'teardown_error': item.get('teardown_error'),
                                 'signature': signature(run, item) if failed else None}
     return result
 
 
 def compare(history, current):
     """history: observations of one test from older runs, oldest first. current: observation or None."""
+    # A test function can be reused for another case. Older runs may predate case IDs.
+    if current and current.get('case'):
+        history = [o for o in history if o.get('case') in (None, current['case'])]
     conclusive = [o for o in history if o['status'] in CONCLUSIVE]
     fails = [o for o in conclusive if o['status'] == 'FAIL_PRODUCT']
     last = conclusive[-1] if conclusive else None
@@ -439,7 +449,7 @@ def compare_run(current, old):
     names = sorted(set(old['tests']) | set(obs)) if current['kind'] == 'replay' else []
     selected = current['meta'].get('selected_tests')  # absent in older runs: they count as the full suite
     if selected is not None:  # a test nobody asked to run is neither missing, fixed nor regressed
-        names = [n for n in names if n in selected or n in obs]
+        names = sorted(set(selected) | set(obs))
     return obs, names, {n: compare(old['tests'].get(n, []), obs.get(n)) for n in names}
 
 
@@ -598,7 +608,8 @@ def analysis(current, before, after, warnings):
         o, row = obs.get(name), rows[name]
         sig = o and o['signature']
         totals[row['code']] = totals.get(row['code'], 0) + 1
-        cases.append({'test': name, 'status': o['status'] if o else None, 'comparison': row['code'],
+        cases.append({'test': name, 'case': o.get('case') if o else None,
+                      'status': o['status'] if o else None, 'comparison': row['code'],
                       'signature': case_signature(o),
                       'previous_run_id': row['refs'][-1]['run_id'] if row['refs'] else None,
                       'evidence': [str(current['dir'] / f) for f in sig['files']
@@ -621,6 +632,7 @@ def analysis(current, before, after, warnings):
                 'verified': held(current, s)}
                for s in current['steps'] if s.get('action') == 'apply_knowledge']
     result = {'hermes': [], 'run_id': current['id'], 'app_id': current['app_id'], 'build': current['build'],
+              'apk_sha256': current['meta'].get('apk_sha256'),
               'history_run_ids': [] if controlled(current) else old['runs'], 'cases': cases, 'totals': totals, 'learned': learned,
               'applied': applied, 'warnings': warnings}
     selected = selection_info(current, old)
@@ -655,6 +667,31 @@ def shorten(text):
     text = ' '.join(str(text).split())
     half = (MAX_MESSAGE - 5) // 2  # keep both ends: what was expected and what was observed
     return text if len(text) <= MAX_MESSAGE else f'{text[:half]} ... {text[-half:]}'
+
+
+def failure_message(current, name, observation):
+    sig = observation['signature']
+    if sig and sig['kind'] == 'crash':
+        return sig['text']
+    # The summary exception may already be truncated. Use the recorded assertion
+    # to lead with a differing field, without changing the full failure signature.
+    if sig and sig['kind'] == 'assertion':
+        for step in reversed(current['steps']):
+            if step.get('test') != name or step.get('result') != 'FAIL' or not step.get('check'):
+                continue
+            expected, actual = step.get('expected'), step.get('actual')
+            fields = []
+            while isinstance(expected, dict) and isinstance(actual, dict):
+                key = next((k for k in dict.fromkeys([*expected, *actual])
+                            if k not in expected or k not in actual or expected[k] != actual[k]), None)
+                if key is None:
+                    break
+                fields.append(key)
+                expected, actual = expected.get(key, '<missing>'), actual.get(key, '<missing>')
+            if fields:
+                return f"{'/'.join(fields)}: expected {expected!r}, observed {actual!r} ({step['check']})"
+            break
+    return observation['message']
 
 
 def reuse_text(current):
@@ -753,11 +790,9 @@ def persona_line(current):
 def short_block(current, runs, old, new, measured):
     meta = current['meta']
     obs, names, rows = compare_run(current, old)
-    if current['kind'] == 'replay' and not controlled(current):  # asked for, no result and no history: the comparison cannot list it
-        unseen = sorted(set(meta.get('selected_tests') or []) - set(names))
-        names, rows = names + unseen, {**rows, **{n: {'code': 'missing_result'} for n in unseen}}
     case_of = {i['test']: i.get('case') for r in sorted(runs, key=lambda r: r['started'])
                if r['started'] <= current['started'] for i in r['summary'] or [] if i.get('case')}
+    case_of.update(zip(meta.get('selected_tests') or [], meta.get('selected_case_ids') or []))
     ids = meta.get('selected_case_ids') or [case_of[t] for t in obs if t in case_of]
     if not ids or len(ids) > MAX_CASE_IDS:
         scope = f'{len(ids) or len(names)} case'
@@ -777,12 +812,16 @@ def short_block(current, runs, old, new, measured):
             o = obs.get(name)
             if o and o['status'] == 'PASS':
                 continue
-            sig = o and o['signature']
-            message = sig['text'] if sig and sig['kind'] == 'crash' else o and o['message']
+            message = failure_message(current, name, o) if o else None
             verdict = {None: 'KHÔNG CÓ KẾT QUẢ', 'FAIL_PRODUCT': 'FAIL', 'ERROR_INCONCLUSIVE': 'ERROR'}
             status = o['status'] if o else None
-            line = f"- {case_of.get(name) or name}: {verdict.get(status, status)}, {CHANGE_VI[rows[name]['code']]}"
+            label = case_of.get(name) or name
+            if o is None and label != name:
+                label = f'{label} / {name}'
+            line = f"- {label}: {verdict.get(status, status)}, {CHANGE_VI[rows[name]['code']]}"
             failures.append(line + (f': {shorten(message)}' if message else ''))
+            if o and o.get('teardown_error') and o['status'] == 'FAIL_PRODUCT':
+                failures.append(f"  - Teardown ERROR: {shorten(o['teardown_error'])}")
     else:
         verdicts = 'Kết quả: run exploratory, không có verdict pytest'
     runner = result_line(current)
@@ -839,6 +878,7 @@ def report(current, runs, before, after, warnings, report_dir, summary, measured
              f"- Run: `{current['id']}` ({current['kind']}, {'AI phục hồi' if 'ai_enabled' in meta else 'AI điều khiển'}: "
              f"{'có' if meta.get('ai_involved') else 'không'}, "
              f"model calls: {'Không rõ' if meta.get('model_calls_unknown') else meta.get('model_calls', 'không ghi')})",
+             f"- APK SHA-256: `{meta.get('apk_sha256') or 'không ghi'}`",
              f"- Evidence: `{current['dir']}`",
              f"- Thiết bị: {json.dumps(meta.get('device'), ensure_ascii=False)}",
              '- Lịch sử so sánh: không, run giả lập' if controlled(current) else
@@ -951,7 +991,7 @@ def write(path, text):
     tmp.replace(path)
 
 
-def analyse(run_dir, runs_root, out_root):
+def analyse(run_dir, runs_root, out_root, *, memory_root=None):
     warnings = []
     current = load_run(run_dir)
     if current['kind'] == 'replay':
@@ -969,7 +1009,7 @@ def analyse(run_dir, runs_root, out_root):
     upto = build_knowledge(current['app_id'], older + [current], warnings)
     everything = build_knowledge(current['app_id'], runs, [])
     out = Path(out_root).resolve()
-    memory = out / 'memory' / current['app_id'] / 'knowledge.json'
+    memory = (Path(memory_root).resolve() if memory_root else out / 'memory') / current['app_id'] / 'knowledge.json'
     retired = read_retired(memory, warnings)
     keep_retired(before, retired, lambda run_id: run_id < current['id'])  # run ids begin with their UTC time
     keep_retired(upto, retired, lambda run_id: run_id <= current['id'])
@@ -995,10 +1035,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--run', required=True)
     parser.add_argument('--runs', default=ROOT / 'evidence' / 'runs', help='run folders used as history')
-    parser.add_argument('--out', default=ROOT, help='root for memory/ and evidence/reports/')
+    parser.add_argument('--out', help='root for memory/ and evidence/reports/')
     args = parser.parse_args(argv)
     try:
-        path, _ = analyse(args.run, args.runs, args.out)
+        # An explicit --out is a self-contained analysis, even in a runner shell.
+        memory_root = None if args.out else os.environ.get('MDA_MEMORY')
+        path, _ = analyse(args.run, args.runs, args.out or ROOT, memory_root=memory_root)
         block = path.read_text(encoding='utf-8').split(f'\n{DETAILS}\n')[0]
     except Exception as err:  # QA must see that there is no analysis, not a stale report
         print(f'HERMES ANALYSIS NOT COMPLETED: {type(err).__name__}: {err}', file=sys.stderr)

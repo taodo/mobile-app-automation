@@ -1,14 +1,13 @@
 """CLI glue for scripts/onboard.ps1: profile and inputs, discovery, review file, export. No logic of its own."""
 import argparse
-import filecmp
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
 from mda import export, review, rules
 from mda.config import ROOT, SetupError, app_ids, load
+from mda.steps import load_data
 
 
 def _app_dir(app_id, root):
@@ -16,43 +15,72 @@ def _app_dir(app_id, root):
 
 
 def prepare(app_id, apk=None, data=None, rule_files=(), root=ROOT):
-    """Profile (new from the APK, or the existing one), then copies of the data and rules files inside it."""
-    if app_id in app_ids(root):
+    """Validate the inputs before creating or editing files in the app profile."""
+    existing = app_id in app_ids(root)
+    if existing:
         config = load(app_id, root)
         if apk:
             from mda import apk as apk_tools
             apk_tools.check(config, apk)  # same package, any build
-        print(f"Profile: apps/{app_id}/app.json (existing, {config['package']})")
     else:
         if not apk:
             raise SetupError(f"No profile '{app_id}' yet: give -Apk to create it")
-        config = export.create_profile(app_id, apk, root=root)
-        print(f"Profile: apps/{app_id}/app.json created for {config['package']}")
+        export.validate_app_id(app_id)
+
     folder = _app_dir(app_id, root)
+    inputs = {}
+    data_target = folder / 'data.txt'
     if data:
-        target = folder / 'data.txt'
-        if target.exists() and not filecmp.cmp(data, target, shallow=False):
+        path = Path(data)
+        content = path.read_bytes()
+        if data_target.exists() and data_target.read_bytes() != content:
             raise SetupError(f"apps/{app_id}/data.txt already exists with other values: edit that file instead")
-        shutil.copyfile(data, target)
-        print(f"Demo data: apps/{app_id}/data.txt")
+        load_data(path)
+        inputs[data_target] = content
+    else:
+        load_data(data_target)
+
+    rule_paths = {path.name.lower(): path for path in stored_rules(app_id, root)}
     for path in rule_files:
-        target = folder / 'rules' / Path(path).name
-        if target.exists() and not filecmp.cmp(path, target, shallow=False):
+        path = Path(path)
+        if path.suffix.lower() != '.txt':
+            raise SetupError(f'Rules files must have a .txt extension: {path.name}')
+        content = path.read_bytes()
+        key = path.name.lower()
+        target = folder / 'rules' / path.name
+        prior = rule_paths.get(key)
+        if prior and prior.read_bytes() != content:
             raise SetupError(f"apps/{app_id}/rules/{target.name} already exists with other rules: edit it there "
                              "or give the new file another name")
-        target.parent.mkdir(exist_ok=True)
-        shutil.copyfile(path, target)
-    rule_paths = stored_rules(app_id, root)
+        if prior is None:
+            rule_paths[key] = path
+            inputs[target] = content
     if rule_paths:
-        loaded = rules.load(rule_paths, None)
+        loaded = rules.load(rule_paths.values(), None)
         if loaded['errors']:
             raise SetupError('Rules file errors:\n  ' + '\n  '.join(loaded['errors']))
-        print(f"Rules: {', '.join(p.name for p in rule_paths)} checked (the build scope is applied at discovery)")
+
+    if not existing:
+        config = export.create_profile(app_id, apk, root=root)
+    for target, content in inputs.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with target.open('xb') as handle:
+                handle.write(content)
+        except FileExistsError:
+            if target.read_bytes() != content:
+                raise SetupError(f'{target} changed during import. Review it and retry.') from None
+    status = 'existing' if existing else 'created'
+    print(f"Profile: apps/{app_id}/app.json ({status}, {config['package']})")
+    if data:
+        print(f"Demo data: apps/{app_id}/data.txt")
+    if rule_paths:
+        print(f"Rules: {', '.join(p.name for p in rule_paths.values())} checked (build scope is applied at discovery)")
     return config
 
 
 def stored_rules(app_id, root=ROOT):
-    return sorted((_app_dir(app_id, root) / 'rules').glob('*.txt'))
+    return rules.stored(_app_dir(app_id, root) / 'rules')
 
 
 def _summary(result):
@@ -163,12 +191,16 @@ def main(argv=None):
     parser.add_argument('--ai', action='store_true')
     args = parser.parse_args(argv)
     try:
+        if (args.provider is not None or args.model is not None) and not args.ai:
+            raise SetupError('--provider and --model require --ai')
         if args.action == 'prepare':
             prepare(args.app, args.apk, args.data, args.rules)
         elif args.action == 'review':
             load(args.app)
             _summary(review.merge(args.app))
         elif args.action == 'discover':
+            if not args.ai or not args.charter or not args.charter.strip():
+                raise SetupError('Discovery requires --ai and a non-empty --charter')
             load(args.app)
             return discover(args.app, args.charter, args.provider, args.model)
         elif args.action == 'retry':

@@ -17,6 +17,7 @@ spec.loader.exec_module(learn)
 from mda.knowledge import ready_candidate  # noqa: E402
 
 SAUCE, BANK = 'saucelabs', 'banking'
+SAUCE_MARKER, BANK_MARKER = f'pkg.{SAUCE}:id/payNow', f'pkg.{BANK}:id/otp'
 
 
 def xml(*ids):
@@ -29,14 +30,15 @@ def make_run(runs, n, app=SAUCE, tests=(), sha=None, marker=None, apply=None, cr
     run_id = f'2026010{n}T000000{app}Z-replay'
     path = runs / run_id
     path.mkdir(parents=True)
-    meta = {'run_id': run_id, 'app_id': app, 'kind': 'replay', 'build': '1.0 (1)', 'package': f'pkg.{app}',
+    package = f'pkg.{app}'
+    meta = {'run_id': run_id, 'app_id': app, 'kind': 'replay', 'build': '1.0 (1)', 'package': package,
             'apk_sha256': sha or f'sha-{app}', 'started_at': f'2026-01-0{n}T00:00:00+00:00', 'model_calls': 0}
     (path / 'run.json').write_text(json.dumps(meta), encoding='utf-8')
     steps, seq = [], 0
     for name, status in tests:
         if marker:
-            (path / 'before.xml').write_text(xml(f'{app}:id/title'), encoding='utf-8')
-            (path / 'after.xml').write_text(xml(f'{app}:id/title', marker), encoding='utf-8')
+            (path / 'before.xml').write_text(xml(f'{package}:id/title'), encoding='utf-8')
+            (path / 'after.xml').write_text(xml(f'{package}:id/title', marker), encoding='utf-8')
             seq += 1
             steps.append({'seq': seq, 'test': name, 'action': 'transition', 'step': 'confirm', 'result': 'DONE',
                           'before': 'before.xml', 'after': 'after.xml', 'locator': 'text=Continue'})
@@ -112,27 +114,34 @@ def test_crash_identity_ignores_time_and_pid_but_not_exception(tmp_path):
 
 def test_two_apps_with_same_step_label_and_test_id_stay_apart(tmp_path):
     runs = tmp_path / 'runs'
-    make_run(runs, 1, SAUCE, [('confirm', 'PASS')], marker='sauce:id/payNow')
-    make_run(runs, 2, BANK, [('confirm', 'FAIL_PRODUCT')], marker='bank:id/otp')
-    make_run(runs, 3, BANK, [('confirm', 'FAIL_PRODUCT')], marker='bank:id/otp')
-    sauce = make_run(runs, 4, SAUCE, [('confirm', 'FAIL_PRODUCT')], marker='sauce:id/payNow')
+    make_run(runs, 1, SAUCE, [('confirm', 'PASS')], marker=SAUCE_MARKER)
+    make_run(runs, 2, BANK, [('confirm', 'FAIL_PRODUCT')], marker=BANK_MARKER)
+    make_run(runs, 3, BANK, [('confirm', 'FAIL_PRODUCT')], marker=BANK_MARKER)
+    sauce = make_run(runs, 4, SAUCE, [('confirm', 'FAIL_PRODUCT')], marker=SAUCE_MARKER)
     assert analyse(tmp_path, sauce)['by_test'] == {'confirm': 'new_failure'}  # banking's same failure is not history
-    bank = make_run(runs, 5, BANK, [('confirm', 'FAIL_PRODUCT')], marker='bank:id/otp')
+    bank = make_run(runs, 5, BANK, [('confirm', 'FAIL_PRODUCT')], marker=BANK_MARKER)
     result = analyse(tmp_path, bank)
     assert result['by_test'] == {'confirm': 'repeated_failure'} and len(result['history_run_ids']) == 2
-    for app, marker, count in ((SAUCE, 'sauce:id/payNow', 2), (BANK, 'bank:id/otp', 3)):
+    for app, marker, count in ((SAUCE, SAUCE_MARKER, 2), (BANK, BANK_MARKER, 3)):
         data = memory(tmp_path, app)['builds'][f'sha-{app}|1.0 (1)']
         (candidate,) = data['candidates'].values()
         assert candidate['marker'] == marker and len(data['locators']['text=Continue']['runs']) == count
     path = tmp_path / 'out' / 'memory'
-    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm', SAUCE)['marker'] == 'sauce:id/payNow'
+    assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-saucelabs|1.0 (1)', 'confirm', SAUCE)['marker'] == SAUCE_MARKER
     assert ready_candidate(path / SAUCE / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm', SAUCE) is None
     assert ready_candidate(path / BANK / 'knowledge.json', 'sha-banking|1.0 (1)', 'confirm', SAUCE) is None  # another app's file is never used
 
 
+def test_foreign_package_marker_is_not_learned(tmp_path):
+    run = make_run(tmp_path / 'runs', 1, tests=[('a', 'PASS')], marker=BANK_MARKER)
+    result = analyse(tmp_path, run)
+    assert all(entry['type'] != 'screen_ready' for entry in result['learned'])
+    assert memory(tmp_path, SAUCE)['builds']['sha-saucelabs|1.0 (1)']['candidates'] == {}
+
+
 def test_new_build_has_no_history_and_no_candidate(tmp_path):
     runs = tmp_path / 'runs'
-    make_run(runs, 1, tests=[('a', 'PASS')], marker='sauce:id/payNow')
+    make_run(runs, 1, tests=[('a', 'PASS')], marker=SAUCE_MARKER)
     newer = make_run(runs, 2, tests=[('a', 'FAIL_PRODUCT')], sha='sha-next')
     assert analyse(tmp_path, newer)['by_test'] == {'a': 'new_failure'}
     assert ready_candidate(tmp_path / 'out' / 'memory' / SAUCE / 'knowledge.json', 'sha-next|1.0 (1)', 'confirm', SAUCE) is None
@@ -142,7 +151,7 @@ def test_new_build_has_no_history_and_no_candidate(tmp_path):
                                            ('APP_CRASHED', 'candidate')])
 def test_candidate_status_follows_applications(tmp_path, result, status):
     runs = tmp_path / 'runs'
-    one = make_run(runs, 1, tests=[('a', 'PASS')], marker='sauce:id/payNow')
+    one = make_run(runs, 1, tests=[('a', 'PASS')], marker=SAUCE_MARKER)
     (learned,) = analyse(tmp_path, one)['learned'][:1]
     assert learned['status'] == 'candidate'
     two = make_run(runs, 2, tests=[('a', 'PASS')], apply=(learned['id'], result))

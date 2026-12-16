@@ -35,7 +35,8 @@ def test_upgrade_check_runs_the_steps_of_the_named_app(survives, code, verdict, 
                         SimpleNamespace(seed=lambda driver, run, test: 'seeded', verify=verify))
     monkeypatch.setattr(check, 'load', lambda app: {'app_id': app, 'package': 'p'})
     monkeypatch.setattr(check, 'install', lambda profile, adb, path=None, mode='default':
-                        calls.append((mode, path)) or {'sha256': mode * 8, 'build': mode})
+                        calls.append((mode, path)) or {'sha256': mode * 8, 'build': mode, 'path': path,
+                                                     'version_name': mode, 'version_code': '2' if path else '1'})
     monkeypatch.setattr(check, 'Adb', lambda serial: None)
     monkeypatch.setattr(check.device, 'emulator_adb', lambda serial: lambda *args: '')
     monkeypatch.setattr(check.device, 'connect', lambda profile, serial: SimpleNamespace(quit=lambda: None))
@@ -46,3 +47,5 @@ def test_upgrade_check_runs_the_steps_of_the_named_app(survives, code, verdict, 
     monkeypatch.setenv('MDA_APK_SHA256', '')
     assert check.main(['--app', 'demo', '--new-apk', 'new.apk']) == code
     assert calls == [('fresh', None), ('upgrade', 'new.apk'), ('verify', 'seeded')] and meta['result'] == verdict
+    assert meta['installed'] == 'versionName=upgrade' and meta['version_code'] == '2'
+    assert meta['apk_path'] == 'new.apk' and meta['install_mode'] == 'upgrade'

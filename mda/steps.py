@@ -19,6 +19,7 @@ from selenium.common.exceptions import StaleElementReferenceException, TimeoutEx
 from selenium.webdriver.support import expected_conditions as ec
 
 from mda.config import ROOT, SetupError
+from mda.knowledge import original_locators_only
 from mda.evidence import record
 from mda.screen import Screen
 from mda.testing import app_session
@@ -228,6 +229,7 @@ class Steps:
         self._record(f'swipe {direction}')
 
     @_masked
+    @original_locators_only()
     def expect(self, kind, locator, value=None):
         """kind: visible | absent | text. Mismatch: ProductFailure with screenshot and hierarchy."""
         target = self._locator(locator)
@@ -266,6 +268,13 @@ class Steps:
 @pytest.fixture
 def app(request):
     """Clean app, a driver and the app's demo data for one generated test."""
+    marker = request.node.get_closest_marker('origin')
+    required = marker.kwargs.get('rule_build') if marker else None
+    if required:
+        installed = request.config.mda.build_key.split('|', 1)[1].split(' (', 1)[0]
+        if installed != required:
+            raise SetupError(f'Rule approved for version {required}, installed {installed}. '
+                             'Review the rules for this version and export the case again.')
     with app_session(request) as session:
         app_id = session.profile['app_id']
         yield Steps(session.driver, session.run, session.test, session.profile['package'],

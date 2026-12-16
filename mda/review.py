@@ -103,6 +103,7 @@ def parse(path):
     def error(number, message):
         errors.append(f'{path.name}:{number}: {message}')
 
+    number = 0
     for number, raw in enumerate(path.read_text(encoding='utf-8-sig').splitlines(), 1):
         line = raw.strip()
         if comment:
@@ -129,14 +130,14 @@ def parse(path):
             continue
         if case is None:
             if not line.startswith('#'):
-                error(number, f'text outside a case block: {line[:80]}')
+                error(number, 'text outside a case block')
             continue
         key, separator, value = line.partition(':')
         value = value.strip()
         if line.startswith('expect '):
             _expect(case, line, number, error)
         elif not separator:
-            error(number, f'unknown line: {line[:80]}')
+            error(number, 'unrecognized case line')
         elif key == 'status':
             if value not in STATUSES or case['status']:
                 error(number, f"one 'status:' of {', '.join(STATUSES)} per case")
@@ -156,13 +157,13 @@ def parse(path):
             try:
                 parse_step(value)
                 case['steps'].append(value)
-            except ValueError as problem:
-                error(number, str(problem))
+            except ValueError:
+                error(number, 'invalid step (tap, type, scrollto, back or swipe)')
         elif key in ('precondition', 'observed', 'hermes', 'question'):
             field = f'{key}s' if key in ('precondition', 'question') else key
             case[field].append(value)
         else:
-            error(number, f'unknown line: {line[:80]}')
+            error(number, 'unrecognized case field')
     if comment:
         error(number, "comment '<!--' is never closed")
     for case in cases:
@@ -181,8 +182,8 @@ def _expect(case, line, number, error):
         return
     try:
         parse_check(check)
-    except ValueError as problem:
-        error(number, str(problem))
+    except ValueError:
+        error(number, 'invalid expect (visible, absent or text)')
         return
     case['expects'].append({'check': check.strip(), 'source': 'PENDING' if pending else 'rule' if rule else source,
                             'rule': rule[1] if rule else None, 'ref': source})

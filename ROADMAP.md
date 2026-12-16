@@ -15,11 +15,10 @@ A QA engineer can onboard an Android app, add cases from QA requirements or expl
 | M2 Hermes | **Accepted by owner** — integrated through the M2 pull request: readiness knowledge for any app, retirement, timing, short report; no speed gain shown (`docs/HANDOVER_M2.md`) | Learn, apply, evaluate and retire unsuitable knowledge |
 | M3 Optional AI | **Owner UAT passed (OpenAI live), integrated (PR #3, `89b2605`)** — official Hermes Agent 0.22.2 for locator recovery, verified zero-call reuse; Anthropic not verified live (`docs/HANDOVER_M3.md`) | Verified fallback and deterministic reuse |
 | M4 Optional personas | **Owner UAT passed, integrated (PR #4, `be20c64`)** (`docs/HANDOVER_M4.md`) | Distinct checks and evidence per strategy |
-| M5 Assisted onboarding | **Owner UAT passed with OpenAI. Integration into `main` awaits owner approval** (`docs/HANDOVER_M5.md`) | API Demos from a blank profile. Five proposals, two approved and exported, both passed replay with zero model calls. |
-| M6 End-to-end validation | PLANNED | Owner UAT and release decision |
+| M5 Assisted onboarding | **Owner UAT passed with OpenAI, integrated (PR #5, `18c5a44`)** (`docs/HANDOVER_M5.md`) | API Demos from a blank profile. Five proposals, two approved and exported, both passed replay with zero model calls. |
+| M6 End-to-end validation | **Implemented, tested and reviewed locally** ([handoff](docs/HANDOVER_M6.md)) | [Owner UAT](docs/UAT_M6_VI.md), integration and release decision pending |
 
-Product vision: `CORE_VISION.md`. It records business rule import and review for the M5 scope discussion; this is
-not implemented and not part of M1.
+Product vision is in `CORE_VISION.md`. M5 added business rule import and QA review.
 
 The latest local handover used Android 13 / API 33. Both replays used zero model calls.
 

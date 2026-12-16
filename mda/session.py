@@ -35,6 +35,8 @@ def selection_meta(items):
         asked = json.loads(os.environ['MDA_SELECTION'])
         meta['selection'] = {k: asked.get(k) for k in ('suite', 'case', 'filter')}
         meta['selection']['persona'] = asked.get('persona', 'standard')
+        if 'case_ids' in asked:
+            meta['planned_case_ids'] = asked['case_ids']
     return meta
 
 

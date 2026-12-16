@@ -6,12 +6,21 @@ LINE = re.compile(r'^RULE\s+([A-Za-z0-9_.-]+)((?:\s+\w+=[^\s:]+)*)\s*:\s*(\S.*)$
 ATTRIBUTES = ('topic', 'build')
 
 
+def stored(folder):
+    """Read the same .txt rule files on Windows and other hosts."""
+    return sorted(path for path in Path(folder).glob('*') if path.suffix.lower() == '.txt')
+
+
+def build_version(build):
+    return str(build or '').split(' (', 1)[0].strip()
+
+
 def load(paths, build):
     """{"rules": applicable rules, "conflicts": [...], "errors": ["file:line: message"]}.
 
     build is the APK versionName; a trailing " (versionCode)" is ignored.
     """
-    version = str(build or '').split(' (')[0]
+    version = build_version(build)
     rules, errors = [], []
     for path in map(Path, paths):
         try:

@@ -2,9 +2,9 @@
 
 Makes one locator stop matching, as if the app had renamed that element, without touching the app or the tests:
 
-    $env:MDA_FAULT_LOCATOR = 'id=<package>:id/<name>'      # exactly as the test asks for it ("using=value")
-    $env:PYTEST_ADDOPTS = '-p scripts.locator_fault'
-    scripts\run_tests.ps1 -App <app> -Case <id> -AI
+    scripts\run_tests.ps1 -App <app> -Case <id> -AI -FaultLocator 'id=<package>:id/<name>'
+
+For a reuse demonstration, pass the same -FaultLocator with AI disabled.
 
 The run records `controlled_fault` in run.json so no report can be mistaken for an ordinary run.
 """

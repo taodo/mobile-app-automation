@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 import dialogs as messagebox
+from review_file import PERSONAS
 
 
 KINDS = {"Visible": "visible", "Absent": "absent", "Text equals": "text"}
@@ -129,6 +130,9 @@ class ReviewPanel(ttk.Frame):
         side = ttk.Frame(self, padding=12)
         side.pack(side="left", fill="y")
         ttk.Label(side, text="Cases", style="Title.TLabel").pack(anchor="w", pady=(0, 10))
+        ttk.Button(side, text=f"Approve All Ready ({len(review.ready_indices)})",
+                   command=self.approve_all, state="normal" if review.ready_indices else "disabled"
+                   ).pack(anchor="w", pady=(0, 8))
         self.selector = ttk.Treeview(side, show="tree headings", columns=("Status",), selectmode="browse")
         self.selector.heading("#0", text="Case")
         self.selector.heading("Status", text="Review")
@@ -145,8 +149,8 @@ class ReviewPanel(ttk.Frame):
         pane.pack(side="left", fill="both", expand=True)
         assignment = ttk.Frame(pane)
         assignment.pack(side="top", fill="x", pady=(0, 8))
-        ttk.Label(assignment, text="Persona", style="Caption.TLabel").pack(side="left")
-        self.persona = ttk.Combobox(assignment, values=("Standard", "Perfectionist", "Diligent", "Chaotic"),
+        ttk.Label(assignment, text="Export to persona", style="Caption.TLabel").pack(side="left")
+        self.persona = ttk.Combobox(assignment, values=PERSONAS,
                                     state="readonly", width=16)
         self.persona.pack(side="left", padx=8)
         self.progress = ttk.Label(assignment, style="Caption.TLabel")
@@ -178,10 +182,13 @@ class ReviewPanel(ttk.Frame):
         self.details.configure(yscrollcommand=scrollbar.set)
         self.details.pack(fill="both", expand=True)
 
-        ttk.Label(checks, text="2. What should happen after the last step?", style="Caption.TLabel").pack(anchor="w")
-        ttk.Button(checks, text="Add check", command=self.add_check).pack(side="bottom", anchor="w", pady=(6, 0))
-        canvas = tk.Canvas(checks, highlightthickness=0, background="white", width=315)
-        scroll = ttk.Scrollbar(checks, command=canvas.yview)
+        ttk.Label(checks, text="Expected results", style="Caption.TLabel").pack(anchor="w")
+        self.check_summary = ttk.Label(checks, wraplength=380, justify="left")
+        self.edit_checks = ttk.Button(checks, text="Edit checks", command=self.show_check_editor)
+        self.editor = ttk.Frame(checks)
+        ttk.Button(self.editor, text="Add check", command=self.add_check).pack(side="bottom", anchor="w", pady=(6, 0))
+        canvas = tk.Canvas(self.editor, highlightthickness=0, background="white", width=315)
+        scroll = ttk.Scrollbar(self.editor, command=canvas.yview)
         scroll.pack(side="right", fill="y")
         canvas.configure(yscrollcommand=scroll.set)
         canvas.pack(fill="both", expand=True)
@@ -226,6 +233,17 @@ class ReviewPanel(ttk.Frame):
             self.add_check(item)
         if not self.rows:
             self.add_check()
+        if case["expects"] and not case["questions"]:
+            self.editor.pack_forget()
+            self.check_summary.configure(text="\n\n".join(
+                item["check"].removeprefix("expect ")
+                + ("\n" + item["ref"].removeprefix("PENDING ") if item.get("rule") else "")
+                for item in case["expects"]
+            ))
+            self.check_summary.pack(anchor="w", pady=10)
+            self.edit_checks.pack(anchor="w")
+        else:
+            self.show_check_editor()
         self.canvas.yview_moveto(0)
         self.confirmed.set(False)
         self.confirm.pack_forget()
@@ -233,6 +251,11 @@ class ReviewPanel(ttk.Frame):
             self.confirm.pack(side="left", padx=8)
         self.update_ready()
         self.evidence.configure(state="normal" if case["source"] else "disabled")
+
+    def show_check_editor(self):
+        self.check_summary.pack_forget()
+        self.edit_checks.pack_forget()
+        self.editor.pack(fill="both", expand=True)
 
     def update_ready(self):
         case = self.review.cases[self.index]
@@ -272,6 +295,8 @@ class ReviewPanel(ttk.Frame):
                 messagebox.showinfo("Evidence", "Discovery evidence folder unavailable.", parent=self)
 
     def approve(self):
+        if self.winfo_toplevel().busy:
+            return
         try:
             checks = [row.value() for row in self.rows]
             self.review.approve(self.index, checks, questions_resolved=self.confirmed.get(),
@@ -280,3 +305,43 @@ class ReviewPanel(ttk.Frame):
             messagebox.showerror("Cannot approve case", str(exc), parent=self)
             return
         self.export(self.review.cases[self.index]["id"])
+
+    def approve_all(self):
+        if self.winfo_toplevel().busy or not self.review.ready_indices:
+            return
+        eligible = [self.review.cases[i] for i in self.review.ready_indices]
+        blocked = sum(case["status"] == "pending" for case in self.review.cases) - len(eligible)
+        win = tk.Toplevel(self)
+        win.title("Approve all ready cases")
+        body = ttk.Frame(win, padding=20)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=f"Ready to approve and export ({len(eligible)})",
+                  style="Title.TLabel").pack(anchor="w")
+        ttk.Label(body, text=f"Pending cases still needing review: {blocked}", wraplength=440).pack(anchor="w", pady=6)
+        preview = tk.Listbox(body, height=min(8, len(eligible)), width=60)
+        for case in eligible:
+            preview.insert("end", f"{case['id']}  ·  {case['title']}")
+        preview.pack(fill="x", pady=6)
+        ttk.Label(body, text="Export to persona").pack(anchor="w")
+        keep = "Keep assigned personas"
+        assignment = ttk.Combobox(body, values=(keep, *PERSONAS), state="readonly", width=28)
+        assignment.set(keep)
+        assignment.pack(anchor="w", pady=6)
+        footer = ttk.Frame(body)
+        footer.pack(fill="x", pady=(10, 0))
+
+        def submit():
+            try:
+                persona = assignment.get()
+                ids = self.review.approve_all_ready(None if persona == keep else persona.lower())
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                win.destroy()
+                messagebox.showerror("Cannot approve cases", str(exc), parent=self)
+                return
+            win.destroy()
+            self.export(ids)
+
+        ttk.Button(footer, text="Approve & Export", style="Run.TButton", command=submit).pack(side="right")
+        cancel = ttk.Button(footer, text="Cancel", command=win.destroy)
+        cancel.pack(side="right", padx=8)
+        messagebox.present(win, cancel)

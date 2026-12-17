@@ -324,8 +324,10 @@ class Desktop(tk.Tk):
             ttk.Label(self.review_box, text=str(exc), padding=25).pack(fill="x")
 
     def export_cases(self, case):
-        self.last_export = case
-        self.launch("onboard.ps1", {"App": self.app.get(), "Export": True, "ExportCase": case}, "export")
+        self.last_export = (case,) if isinstance(case, str) else tuple(case)
+        if self.last_export:
+            self.launch("onboard.ps1", {"App": self.app.get(), "Export": True,
+                                        "ExportCase": list(self.last_export)}, "export")
 
     def provider_status(self):
         name = self.provider.get()
@@ -693,12 +695,21 @@ class Desktop(tk.Tk):
         elif kind == "export":
             self.profiles = runner.find_profiles(root)
             self.suites.configure(values=list(self.profiles[app]["suites"]) + ["all"])
-            self.load_review(self.last_export)
-            if not code and any(line in output.splitlines() for line in
-                                (f"{self.last_export}: exported", f"{self.last_export}: unchanged")):
+            requested = self.last_export or ()
+            lines = set(output.splitlines())
+            exported = [case for case in requested if
+                        f"{case}: exported" in lines or f"{case}: unchanged" in lines]
+            self.load_review((exported or requested or [None])[0])
+            if not code and len(exported) == len(requested) == 1:
                 self.mode.set("case")
-                self.case_id.set(self.last_export)
-                self.status.set(f"{self.last_export} exported. Open Run & Results to replay.")
+                self.case_id.set(exported[0])
+                self.status.set(f"{exported[0]} exported. Open Run & Results to replay.")
+            elif not code and requested:
+                text = f"{len(exported)} of {len(requested)} selected cases exported or already current."
+                if len(exported) < len(requested):
+                    remaining = [case for case in requested if case not in exported]
+                    text += f" Not exported: {', '.join(remaining[:3])}. See Detailed logs."
+                self.status.set(text)
             else:
                 self.status.set("Export incomplete. Check detailed logs and retry.")
         if kind in {"discovery", "replay"} and "Provider error:" in output:

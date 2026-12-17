@@ -261,7 +261,7 @@ class _Discovery:
         self.hermes = hermes
         self.invocations = []  # usage of each Hermes invocation
         self.unchanged_swipes = set()
-        self.seen = {}  # seq of a DONE step -> visible texts after it
+        self.seen = {}  # seq of a DONE step -> masked screen after it
         self.screen = None  # raw XML of the current screen, in memory only
         explore.SERVER = os.environ.get('MDA_APPIUM', explore.SERVER)
         session, self.run_id, found = explore.open_session(serial, profile)
@@ -358,7 +358,7 @@ class _Discovery:
         if name == "swipe" and not error and self.screen == before:
             self.unchanged_swipes.add(seq)
         if not error:
-            self.seen[seq] = _visible_texts(_masked_screen(self.screen, self.mask))
+            self.seen[seq] = self.prompt_screen()
 
     def crashed(self):
         return bool(own_crash(self.adb('logcat', '-d', '-b', 'crash'), self.package))
@@ -414,7 +414,8 @@ class _Discovery:
             print(f"Discovery progress: {row['label']} · {outcome}", flush=True)
 
     def propose(self, max_calls):
-        done = [{'seq': row['seq'], 'step': row['step'], 'seen': self.seen[row['seq']]}
+        done = [{'seq': row['seq'], 'step': row['step'],
+                 'seen': _visible_texts(self.seen[row['seq']]), 'screen_xml': self.seen[row['seq']]}
                 for row in self.doc['steps'] if row['seq'] in self.seen]
         if not done or len(self.invocations) >= max_calls:
             return
@@ -575,8 +576,9 @@ def _propose_from_run(app_id, run_id, *, provider=None, model=None, timeout=120,
             xml = _stored_screen(folder, row)
             screen = xml or screen
             if xml and row['result'] == 'DONE':
+                masked = _short_ids(_masked_screen(xml, mask), profile['package'])
                 done.append({'seq': row['seq'], 'step': row['step'],
-                             'seen': _visible_texts(_masked_screen(xml, mask))})
+                             'seen': _visible_texts(masked), 'screen_xml': masked})
         charter, data_names = mask(doc['charter']), doc['data_names']
         rules = _agreed(doc['rules'], doc['conflicts'])
         rule_ids = {rule['id'] for rule in rules}

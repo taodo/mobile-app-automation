@@ -525,8 +525,12 @@ _CASES_INSTRUCTION = (
     "numbers to replay in order, including navigation from launch. Omit redundant actions. All checks apply "
     "after the last step. expects is a list of objects with keys check, rule, reason. check is expect visible "
     "LOCATOR, expect absent LOCATOR, or expect text LOCATOR = VALUE, with LOCATOR written id=, aid=, text= or "
-    "xpath=. rule is the id of the given rule that requires the check, else null. Do not invent expected "
-    "results or derive them from observations. Put missing expectations and other QA decisions in questions. "
+    "xpath=. Draft a complete check when the charter or a rule states an expected outcome and the "
+    "checkpoint after the case's last step supplies a matching locator. The screen field is the last "
+    "screen of the entire exploration. Use it only for a case that ends there. Cite the applicable rule "
+    "id, or null for a charter expectation. QA approves the draft, so do not ask for confirmation as a "
+    "question when the complete check can already be drafted. Record actual gaps and conflicts as "
+    "questions. Observations identify locators; they do not establish the expected outcome. "
     "QA data appears as a name in curly braces."
 )
 
@@ -610,7 +614,7 @@ def next_action(app_id, *, charter, rules, data_names, history, screen_xml, run_
 
 def propose_cases(app_id, *, charter, rules, data_names, steps, screen_xml, run_dir,
                   provider=None, model=None, timeout=120, mask=None):
-    """Ask once for case drafts. steps: [{seq, step, seen: [screen texts after it]}] of the DONE steps.
+    """Ask once for case drafts using completed steps and their masked post-action screens.
 
     Returns {status, cases: list or None, explored, reason, usage, evidence}; the caller validates the cases.
     """
@@ -621,7 +625,22 @@ def propose_cases(app_id, *, charter, rules, data_names, steps, screen_xml, run_
             kept = _take(reversed(rows), 2600)[::-1]
             if len(kept) == len(rows):
                 break
-        return _discovery_prompt(_CASES_INSTRUCTION, charter, rules, data_names, {"steps": kept},
+        extra = {"steps": kept}
+        if fits:
+            checkpoints = []
+            for row in reversed(steps):
+                nodes = [
+                    {key: value for key, value in attrs.items() if key in ("resource-id", "text", "content-desc")}
+                    for attrs in _screen_nodes(row.get("screen_xml"))
+                ]
+                if facts := _take(_clean([node for node in nodes if node], redact, 160), 520):
+                    checkpoints.append({"seq": row["seq"], "nodes": facts})
+            extra["checkpoints"] = _take(checkpoints, 2500)[::-1]
+            while extra["checkpoints"] and not fits(
+                _discovery_prompt(_CASES_INSTRUCTION, charter, rules, data_names, extra, None, redact, None)
+            ):
+                extra["checkpoints"].pop(0)
+        return _discovery_prompt(_CASES_INSTRUCTION, charter, rules, data_names, extra,
                                  screen_xml, redact, fits)
 
     def parse(raw, redact):

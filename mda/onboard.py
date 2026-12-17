@@ -181,7 +181,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog='mda.onboard')
     parser.add_argument('action', choices=('prepare', 'review', 'discover', 'retry', 'export'))
     parser.add_argument('--app', required=True)
-    parser.add_argument('--export-case')
+    parser.add_argument('--export-case', action='append')
     parser.add_argument('--apk')
     parser.add_argument('--data')
     parser.add_argument('--rules', action='append', default=[])
@@ -209,7 +209,7 @@ def main(argv=None):
             return retry(args.app, args.run, args.provider, args.model, ai=args.ai)
         else:
             load(args.app)
-            results = export.run(args.app, case_id=args.export_case)
+            results = export.run(args.app, case_ids=args.export_case)
             if any(r['outcome'] == 'exported' for r in results):
                 print(f"Run one: scripts\\run_tests.ps1 -App {args.app} -Case <ID>")
     except (SetupError, OSError, ValueError) as error:  # unreadable inputs or files: setup, never a verdict

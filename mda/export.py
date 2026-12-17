@@ -24,7 +24,7 @@ pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_se
 '''
 
 
-def run(app_id, root=ROOT, *, case_id=None):
+def run(app_id, root=ROOT, *, case_id=None, case_ids=None):
     """Export approved cases. Returns (and prints) [{"case", "outcome", "reason"}].
 
     outcome: exported | unchanged | kept-edited | skipped.
@@ -37,8 +37,16 @@ def run(app_id, root=ROOT, *, case_id=None):
     parsed = review.parse(path)
     if parsed['errors']:
         raise SetupError('Fix the review file first:\n' + '\n'.join(parsed['errors']))
-    if case_id is not None and not any(c['id'] == case_id for c in parsed['cases']):
-        raise SetupError(f'Unknown review case: {case_id}')
+    if case_id is not None and case_ids is not None:
+        raise SetupError('Select case_id or case_ids.')
+    selected = None
+    if case_id is not None or case_ids is not None:
+        selected = set(case_ids if case_ids is not None else (case_id,))
+        if not selected:
+            raise SetupError('Select at least one review case.')
+        unknown = selected - {c['id'] for c in parsed['cases']}
+        if unknown:
+            raise SetupError(f"Unknown review case: {', '.join(sorted(unknown))}")
     markers = review.case_markers(app_id, root, strict=True)
     data = review.app_data(app_id, root)
     owned = _exported_files(config, root)
@@ -57,7 +65,7 @@ def run(app_id, root=ROOT, *, case_id=None):
         if not _not_ready(case, checks[case['id']][0]):
             shared.setdefault(_file_name(case), []).append(case['id'])
     for case in parsed['cases']:
-        if case_id is not None and case['id'] != case_id:
+        if selected is not None and case['id'] not in selected:
             continue
         name = _file_name(case)
         relative = f"{config['tests']}/{name}"
@@ -77,7 +85,7 @@ def run(app_id, root=ROOT, *, case_id=None):
             reason += f'; the earlier {relative} is still there'
         results.append({'case': case['id'], 'outcome': outcome, 'reason': reason})
         print(f"{case['id']}: {outcome}" + (f' ({reason})' if reason else ''))
-    _register(config, path.with_name('app.json'), files, owned, partial=case_id is not None)
+    _register(config, path.with_name('app.json'), files, owned, partial=selected is not None)
     return results
 
 

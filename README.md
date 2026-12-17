@@ -6,7 +6,7 @@ and the local Hermes learner need no model account or API key.
 
 For the Windows interface, run `python desktop/AdaptiveDesktop.py` from the checkout
 root with Python and Tk installed. Select your configured workspace in Desktop.
-See the [Desktop guide](desktop/README-VI.md) for setup and review steps.
+See the [Desktop guide](desktop/README.md) for setup and review steps.
 
 ## 1. Install and run one case
 

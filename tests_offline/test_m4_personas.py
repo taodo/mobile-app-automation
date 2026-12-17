@@ -175,7 +175,7 @@ def test_report_persona_counts_in_short_block_and_names_in_details(tmp_path, sta
     if standard:
         assert persona_lines == []
     else:
-        assert persona_lines == ['Persona: perfectionist 2 PASS | diligent 1 PASS, 1 lỗi sản phẩm | chaotic 1 PASS']
+        assert persona_lines == ['Persona: perfectionist 2 PASS | diligent 1 PASS, 1 product failures | chaotic 1 PASS']
         assert report.index('Persona:') < report.index('| Test |')
     for name, persona, status in zip(names, personas, statuses):
         assert f'| `{name}` ({persona}) | {status} |' in report

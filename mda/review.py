@@ -142,6 +142,10 @@ def parse(path):
             if value not in STATUSES or case['status']:
                 error(number, f"one 'status:' of {', '.join(STATUSES)} per case")
             case['status'] = value
+        elif key == 'persona':
+            if 'persona' in case or value not in ('standard', 'perfectionist', 'diligent', 'chaotic'):
+                error(number, 'expected one persona: standard, perfectionist, diligent or chaotic')
+            case['persona'] = value
         elif key == 'build':
             if case['build'] is not None:
                 error(number, "one 'build:' per case")
@@ -299,6 +303,8 @@ def _block(case_id, title, proposal, run_id, seqs, done, discovery, data):
         expects += 1
         if kind == 'text':
             reasons.append('Verify the proposed text against a requirement or an independent QA check.')
+        if rule and rule.get('reference') and not disputed:
+            reasons.append("Rule source: " + clean(rule['reference']))
         if expect.get('reason'):
             reasons.append(clean(expect['reason']))
     if not expects:

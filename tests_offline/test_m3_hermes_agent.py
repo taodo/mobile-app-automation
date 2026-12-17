@@ -70,6 +70,9 @@ if mode == "no_credentials":
 if mode == "no_provider":
     print("No LLM provider configured. Run hermes model to choose one.", file=sys.stderr)
     sys.exit(1)
+if mode == "bad_model":
+    print("Provider said: HTTP 400: Invalid model ID.")
+    sys.exit(2)
 if mode == "exit_error":
     print("Agent turn failed", file=sys.stderr)
     sys.exit(2)
@@ -162,6 +165,7 @@ def test_success_configures_isolated_profile_and_sanitizes_prompt_and_evidence(f
 @pytest.mark.parametrize(("mode", "status", "api_calls", "exit_code"), [
     ("invalid", "invalid", 2, 0),
     ("exit_error", "failed", 2, 2),
+    ("bad_model", "failed", 2, 2),
     ("no_usage", "ok", None, 0),
     ("no_credentials", "unavailable", None, 1),
     ("no_provider", "unavailable", None, 1),
@@ -172,6 +176,8 @@ def test_cli_failures(fake_launcher, tmp_path, monkeypatch, mode, status, api_ca
     monkeypatch.setenv("FAKE_HERMES_MODE", mode)
     result = _suggest(tmp_path, timeout=1 if mode == "timeout" else 15)
     assert result["status"] == status
+    if mode == "bad_model":
+        assert result["reason"].startswith("Provider error: Model unavailable")
     assert result["usage"]["api_calls"] == api_calls
     assert result["usage"]["agent_invocations"] == 1
     log = json.loads((tmp_path / "run" / result["evidence"]).read_text(encoding="utf-8"))
@@ -291,3 +297,16 @@ def test_real_launcher_version(tmp_path):
                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     assert result.returncode == 0, result.stderr
     assert "hermes" in result.stdout.lower()
+
+
+@pytest.mark.parametrize("name,provider,model", [
+    ("OpenAI", "openai-api", "gpt-6-luna"),
+    ("Anthropic", "anthropic", "claude-haiku-5-5"),
+])
+def test_desktop_model_defaults(fake_launcher, tmp_path, name, provider, model):
+    from desktop.runner import DEFAULT_MODELS
+
+    result = _suggest(tmp_path, provider=name.lower(), model=DEFAULT_MODELS[name])
+    assert result["status"] == "ok"
+    args = json.loads((tmp_path / "args.json").read_text(encoding="utf-8"))
+    assert args[-4:] == ["--provider", provider, "--model", model]

@@ -24,7 +24,7 @@ pytest_configure, pytest_collection_finish, pytest_runtest_makereport, pytest_se
 '''
 
 
-def run(app_id, root=ROOT):
+def run(app_id, root=ROOT, *, case_id=None, case_ids=None):
     """Export approved cases. Returns (and prints) [{"case", "outcome", "reason"}].
 
     outcome: exported | unchanged | kept-edited | skipped.
@@ -37,6 +37,16 @@ def run(app_id, root=ROOT):
     parsed = review.parse(path)
     if parsed['errors']:
         raise SetupError('Fix the review file first:\n' + '\n'.join(parsed['errors']))
+    if case_id is not None and case_ids is not None:
+        raise SetupError('Select case_id or case_ids.')
+    selected = None
+    if case_id is not None or case_ids is not None:
+        selected = set(case_ids if case_ids is not None else (case_id,))
+        if not selected:
+            raise SetupError('Select at least one review case.')
+        unknown = selected - {c['id'] for c in parsed['cases']}
+        if unknown:
+            raise SetupError(f"Unknown review case: {', '.join(sorted(unknown))}")
     markers = review.case_markers(app_id, root, strict=True)
     data = review.app_data(app_id, root)
     owned = _exported_files(config, root)
@@ -55,6 +65,8 @@ def run(app_id, root=ROOT):
         if not _not_ready(case, checks[case['id']][0]):
             shared.setdefault(_file_name(case), []).append(case['id'])
     for case in parsed['cases']:
+        if selected is not None and case['id'] not in selected:
+            continue
         name = _file_name(case)
         relative = f"{config['tests']}/{name}"
         target = root / relative
@@ -73,7 +85,7 @@ def run(app_id, root=ROOT):
             reason += f'; the earlier {relative} is still there'
         results.append({'case': case['id'], 'outcome': outcome, 'reason': reason})
         print(f"{case['id']}: {outcome}" + (f' ({reason})' if reason else ''))
-    _register(config, path.with_name('app.json'), files, owned)
+    _register(config, path.with_name('app.json'), files, owned, partial=selected is not None)
     return results
 
 
@@ -190,6 +202,8 @@ def render(case, data=None, *, rule_build=None):
              f"@pytest.mark.origin(run={origin['run']!r}, steps={origin['steps']!r}, "
              f"finding={redact(case['title'], data)!r}{scope})",
              f"def test_{re.sub(r'[^a-z0-9]+', '_', case['id'].lower())}(app):"]
+    if case.get('persona', 'standard') != 'standard':
+        lines.insert(-1, f"@pytest.mark.persona({case['persona']!r})")
     for text in case['steps']:
         action, *args = parse_step(redact_step(text, data))
         lines.append(f"    app.{action}({', '.join(map(repr, args))})")
@@ -213,9 +227,10 @@ def _exported_files(config, root):
     return owned
 
 
-def _register(config, path, files, owned):
+def _register(config, path, files, owned, *, partial=False):
     exported = owned | set(files)
-    retired = owned - set(files)
+    # Only a full export can withdraw previously registered tests.
+    retired = set() if partial else owned - set(files)
     suites = {}
     for suite, group in config['suites'].items():
         active = [file for file in group if file not in retired]

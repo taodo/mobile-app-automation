@@ -73,7 +73,9 @@ def test_grammar():
     assert steps.parse_step('type id=a | {user}') == ('type', 'id=a', '{user}')
     assert steps.parse_step('scrollto Terms of use') == ('scrollto', 'Terms of use')
     assert steps.parse_check("expect text xpath=//a[@b = 'c'] = 5") == ('text', "xpath=//a[@b = 'c']", '5')
-    for bad in ('tap Accounts', 'swipe left', 'run x', 'back now', 'type id=a'):
+    for direction in ('up', 'down', 'left', 'right'):
+        assert steps.parse_step(f'swipe {direction}') == ('swipe', direction)
+    for bad in ('tap Accounts', 'swipe diagonal', 'run x', 'back now', 'type id=a'):
         with pytest.raises(ValueError):
             steps.parse_step(bad)
     with pytest.raises(ValueError):
@@ -537,3 +539,49 @@ def test_data_file(tmp_path):
     assert steps.load_data(tmp_path / 'none') == {}
     with pytest.raises(SetupError, match='data.txt:1'):
         steps.load_data(write(path, 'no separator\n'))
+
+
+def test_targeted_export_preserves_other_tests_and_suite(tmp_path, monkeypatch):
+    profile(tmp_path, monkeypatch=monkeypatch)
+    app = tmp_path / 'apps/demo'
+    first = '## CASE DEMO-001: first\nstatus: approved\nexpect visible text=First | QA\n'
+    second = '## CASE DEMO-002: second\nstatus: approved\npersona: diligent\nstep: swipe left\nstep: swipe right\nexpect visible text=Second | QA\n'
+    path = write(app / 'review.md', first)
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
+    original = app / 'tests/test_demo_001.py'
+    snapshot = original.read_bytes()
+    write(path, first.replace('First', 'Changed') + '\n' + second)
+    result, = export.run('demo', root=tmp_path, case_id='DEMO-002')
+    assert result['case'] == 'DEMO-002' and result['outcome'] == 'exported'
+    assert original.read_bytes() == snapshot
+    generated = (app / 'tests/test_demo_002.py').read_text(encoding='utf-8')
+    assert "@pytest.mark.persona('diligent')" in generated
+    assert "app.swipe('left')" in generated and "app.swipe('right')" in generated
+    suites = json.loads((app / 'app.json').read_text(encoding='utf-8'))['suites']
+    assert suites['qa'] == ['apps/demo/tests/test_demo_001.py', 'apps/demo/tests/test_demo_002.py']
+    with pytest.raises(SetupError, match='Unknown review case'):
+        export.run('demo', root=tmp_path, case_id='DEMO-099')
+
+
+def test_batch_export_preserves_unselected_tests(tmp_path, monkeypatch):
+    profile(tmp_path, monkeypatch=monkeypatch)
+    app = tmp_path / 'apps/demo'
+    first = '## CASE DEMO-001: first\nstatus: approved\nexpect visible text=First | QA\n'
+    path = write(app / 'review.md', first)
+    assert export.run('demo', root=tmp_path)[0]['outcome'] == 'exported'
+    original = app / 'tests/test_demo_001.py'
+    snapshot = original.read_bytes()
+    cases = ('DEMO-002', 'DEMO-003')
+    write(path, first.replace('First', 'Changed') + ''.join(
+        f'\n## CASE {case}: next\nstatus: approved\npersona: diligent\nexpect visible text=Menu | QA\n'
+        for case in cases))
+
+    results = export.run('demo', root=tmp_path, case_ids=cases)
+
+    assert [(row['case'], row['outcome']) for row in results] == [(case, 'exported') for case in cases]
+    assert original.read_bytes() == snapshot
+    assert json.loads((app / 'app.json').read_text(encoding='utf-8'))['suites']['qa'] == [
+        'apps/demo/tests/test_demo_001.py',
+        'apps/demo/tests/test_demo_002.py',
+        'apps/demo/tests/test_demo_003.py',
+    ]
